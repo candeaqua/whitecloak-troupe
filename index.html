@@ -701,6 +701,79 @@
       @media (max-width:640px){ .bag-grid{ grid-template-columns:repeat(3,1fr); } .gear-cell{ min-height:86px; } }
       /* 營地子分頁 */
       .camp-subpage{ display:none; } .camp-subpage.active{ display:block; }
+
+      /* ---------- v0.2.5 Joyce 檢查意見 ---------- */
+      .main-tabs{ grid-template-columns:repeat(5,1fr); }
+      /* 區域與場次：平常收束一行，點開才選 */
+      .zone-bar{ padding:2px 12px; }
+      .zone-bar-head{ width:100%; background:none; border:none; font-family:inherit; cursor:pointer; text-align:left; color:var(--ink); padding:6px 0; align-items:center; }
+      .zone-bar-head small{ color:var(--ink); font-size:14px; font-weight:700; }
+      .zone-toggle-hint{ margin-left:auto; font-size:12.5px; font-weight:800; color:var(--accent-ink); white-space:nowrap; }
+      .zone-bar.collapsed .zone-tabs{ display:none; }
+      .zone-bar:not(.collapsed){ padding-bottom:9px; }
+      /* 像素圖清晰：原圖為無損 PNG，髒是最近鄰縮小掉像素——改平滑縮放 */
+      canvas#game{ image-rendering:auto; }
+      .fhero img.ffull,.fghost img.ffull{ image-rendering:auto; }
+      .atb-token img{ image-rendering:auto; }
+      .atb-token.enemy.sprite-warg-mount img{ transform:scale(2.7); transform-origin:16% 70%; object-position:16% 70%; }
+      /* 危險旅途：點選頭像指派，不用下拉選單；只留 ⓘ */
+      .journey-role .rule-tip{ border-bottom:none; font-size:14px; }
+      .jrole-picks{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:2px; }
+      .jrole-pick{ font-family:inherit; cursor:pointer; border:2px solid var(--line); background:var(--panel); color:var(--ink-soft);
+        padding:6px 2px 5px; text-align:center; border-radius:2px; }
+      .jrole-pick img{ width:40px; height:40px; object-fit:cover; display:block; margin:0 auto 3px; border:2px solid var(--line-dark); background:var(--panel3); }
+      .jrole-pick .jn{ display:block; font-size:12.5px; font-weight:800; line-height:1.25; }
+      .jrole-pick .jw{ display:block; font-size:11px; font-weight:700; color:var(--ink-faint); }
+      .jrole-pick.sel{ background:var(--green-soft); border-color:var(--green); color:var(--ink); outline:2px solid color-mix(in srgb, var(--green) 35%, transparent); }
+      .jrole-pick:focus-visible{ outline:3px solid var(--accent); outline-offset:1px; }
+      /* 裝備紙娃娃：欄位繞著身體、圖示為主 */
+      .paperdoll{ position:relative; height:368px; background:var(--panel2); border:2px solid var(--line); overflow:hidden; }
+      .paperdoll .pd-body{ position:absolute; left:50%; bottom:6px; transform:translateX(-50%); height:252px; max-width:52%; object-fit:contain; }
+      .paperdoll .gear-cell{ position:absolute; min-height:0; padding:5px 3px 4px; background:color-mix(in srgb, var(--panel) 88%, transparent); }
+      .paperdoll .pd-armor{ left:50%; top:8px; transform:translateX(-50%); width:98px; height:104px; }
+      .paperdoll .pd-melee{ left:8px; top:96px; width:84px; height:176px; }
+      .paperdoll .pd-shield{ right:8px; top:96px; width:84px; height:128px; }
+      .paperdoll .pd-bow{ right:8px; bottom:8px; width:84px; height:128px; }
+      .gear-cell .gc-icon{ flex:1 1 auto; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; }
+      .gear-cell .gc-icon svg{ width:100%; height:100%; max-height:100%; }
+      .gear-cell .gc-name{ font-size:11.5px; }
+      .gear-cell.empty-slot .gc-icon{ opacity:.35; }
+      /* 背包格子：物品佔不同大小，圖示為主、名字小字壓底 */
+      .bag-grid{ grid-template-columns:repeat(6,1fr); grid-auto-rows:46px; grid-auto-flow:dense; gap:5px;
+        background:var(--panel2); border:2px solid var(--line); padding:6px; }
+      .bag-grid .gear-cell{ min-height:0; height:100%; padding:3px 2px 2px; }
+      .bag-grid .gc-name{ font-size:10.5px; line-height:1.2; }
+      .gc-carrier{ position:absolute; top:2px; right:2px; min-width:17px; height:17px; line-height:17px; padding:0 3px;
+        border-radius:999px; background:var(--panel3); border:1.5px solid var(--line-dark);
+        font-size:10px; font-weight:800; color:var(--ink-soft); pointer-events:none; }
+      .bag-legend{ font-size:12px; color:var(--ink-soft); margin:7px 0 0; line-height:1.55; }
+      /* 法術書：可展開、按環數分組 */
+      .spellbook{ margin-top:12px; border:2px solid var(--line-dark); background:var(--panel2); padding:4px 12px 12px; }
+      .spellbook summary{ cursor:pointer; font-weight:800; font-size:15.5px; padding:8px 0 4px; color:var(--ink); }
+      .spell-ring{ margin-top:10px; }
+      .spell-ring .sr-name{ font-weight:800; font-size:13.5px; color:var(--accent-ink); margin-bottom:6px; }
+      /* 設定頁 */
+      .settings-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start; }
+      .settings-grid .panel + .panel{ margin-top:0; }
+      .settings-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+      .settings-btns .btn{ flex:1 1 120px; }
+      .vol-row{ display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1.5px dashed var(--line); font-size:13.5px; }
+      .vol-row .info{ flex:0 0 auto; } .vol-row .ds{ white-space:nowrap; }
+      .vol-row .ds{ font-size:12px; color:var(--ink-soft); line-height:1.5; }
+      .vol-row input[type="range"]{ flex:1 1 120px; min-width:70px; accent-color:var(--accent); height:36px; }
+      .vol-val{ font-weight:800; min-width:42px; text-align:right; }
+      @media (max-width:860px){ .settings-grid{ grid-template-columns:1fr; } }
+      @media (max-width:640px){
+        .main-tab{ font-size:12.5px; }
+        .paperdoll{ height:338px; }
+        .paperdoll .pd-body{ height:222px; }
+        .paperdoll .pd-armor{ width:86px; height:94px; }
+        .paperdoll .pd-melee{ width:70px; height:158px; top:88px; }
+        .paperdoll .pd-shield,.paperdoll .pd-bow{ width:70px; height:116px; }
+        .paperdoll .pd-shield{ top:88px; }
+        .bag-grid{ grid-auto-rows:42px; }
+        .zone-bar-head small{ font-size:13px; }
+      }
     </style>
   </head>
   <body>
@@ -832,6 +905,7 @@
           <button class="main-tab" data-main-tab="team" role="tab" aria-selected="false">👥 隊伍<span class="tab-badge" id="badgeTeam">!</span></button>
           <button class="main-tab" data-main-tab="character" role="tab" aria-selected="false">👤 人物<span class="tab-badge" id="badgeChar">0</span></button>
           <button class="main-tab" data-main-tab="camp" role="tab" aria-selected="false">🏕️ 營地</button>
+          <button class="main-tab" data-main-tab="settings" role="tab" aria-selected="false">⚙️ 設定</button>
         </nav>
       </div>
 
@@ -854,8 +928,8 @@
           <button class="btn" id="btnNotes" type="button">📜 更新說明</button>
         </div>
       </div>
-      <section class="zone-bar" aria-label="區域與出發場次">
-        <div class="zone-bar-head"><span>🗺 區域與出發場次</span><small id="zoneSummary"></small></div>
+      <section class="zone-bar collapsed" id="zoneBar" aria-label="區域與出發場次">
+        <button type="button" class="zone-bar-head" id="zoneToggle" aria-expanded="false" aria-controls="zoneTabs"><span aria-hidden="true">🗺</span><small id="zoneSummary"></small><span class="zone-toggle-hint" id="zoneToggleHint">換區域／場次 ▸</span></button>
         <div class="zone-tabs" id="zoneTabs"></div>
       </section>
       <div class="stage-wrap">
@@ -909,7 +983,7 @@
             </div>
             <div class="journey-roles">
               <h3 class="pxfont">🧭 踏上危險旅途（旅途職責）</h3>
-              <p class="sub" style="margin-bottom:0">每場戰鬥之間（離營出發也算）三職責各擲一次。不可兼任，選到別人正在擔任的職責會自動交換。口糧回營自動買滿。各職責的規則數字放在卡片的「規則」提示裡。</p>
+              <p class="sub" style="margin-bottom:0">每場戰鬥之間三職責各擲一次。點頭像指派，不可兼任、會自動交換。</p>
               <div class="journey-role-grid" id="journeyRoles"></div>
               <div class="formation-status" id="journeyRoleStatus" aria-live="polite" style="margin-top:8px"></div>
             </div>
@@ -948,15 +1022,14 @@
           <div class="subpage" id="subpage-gear">
             <section class="panel">
               <h2 class="pxfont">裝備與背包</h2>
-              <p class="sub">拖拉背包格子到裝備格穿上，拖已裝備回背包卸下；也可以先點選一格、再點目標格。</p>
-              <details class="gear-rules"><summary>說明：裝備與背包規則</summary><p class="sub">打怪掉落的新武器／盔甲／盾牌會先進<b>背包</b>，在這裡穿上；換下來的舊裝備回背包。傷害骰綁武器（短劍 d6、短矛 d6、鏽蝕短劍／彎刀 d4、簡陋短弓 d4、短弓 d6、法杖／長杖 d6…），掉落只出敵人實際使用的裝備（短矛／鏽蝕短劍／彎刀／簡陋短弓／木盾／哥布林皮甲），誰裝都用該骰，差異來自屬性修正；武器也決定距離標籤與速度。<b>雙手武器</b>（法杖、長杖、弓…）不可同時裝盾牌，穿上時會提示並自動卸下衝突裝備回背包。盔甲與盾牌加護甲。所有欄位都能換，起始武器也能換下回背包（空手時砍劈／無遠程武器時射擊會自動跳過）。<b>射擊是全員基本 move</b>：任何人裝上弓／弩就能在戰術排射擊（擲敏捷）。<b>敵人是哥布林軍團</b>：分三級：135（HP3／護甲0）・200（HP3／護甲1）・600（HP12／護甲1，盾牌型護甲2），武器有投石短程1d3、短矛及遠1d4、鏽蝕短劍／彎刀觸及1d4、簡陋短弓遠程1d4、破網及遠捕捉（絆住完全不能行動，輪到她時擲力量掙脫）、強酸法球遠程1d10+1無視護甲；呼喚分兩種：菁英呼喚第 3 次行動發動、呼喚低一級哥布林（不看人數、每場最多 1 次），一般盾牌兵呼喚須人數少於我方、間隔至少 3 次行動、每場最多 2 次；敵方上限 8 格。座狼騎兵與座狼分開血池：砍劈只能打座狼、射擊騎兵 −1，座狼倒下騎兵下地。獸穴不出騎兵，有鋒刃野豬（獠牙1d10穿甲3）當坦克；最深處犬魔 Barghest 會吞食瀕死哥布林成長、恐懼嚎叫使砍劈 −1（古斯比琪解除心智控制可解）。菁英（隊長／長老）HP+4／護甲+1／第一骰升階。哥布林皮甲護甲 1、被攻擊面對危險擲 6− 累計 3 次損壞。每件物品有<b>重量</b>：負重上限＝職業基底（法師 7、詩人／海茵潔 9）＋力量修正，已裝備＋背包中屬於她的物品＋口糧等計入，超重所有 move 速度 +10%；背包無容量上限。消耗品是<b>個人持有</b>（口糧每人上限 5 份、藥草與解毒劑歸海茵潔、箭矢由持遠程武器者各自持有、治療藥水每人各帶），回營依個人自動扣金幣補滿到上限（口糧 1 金/份）；藥草上限 2 份，菁英掉落滿了改給等值金幣補償、不超過上限。哥布林皮甲賣出照剩餘耐久比例（滿耐久 5 金），賣出只能在營地。</p></details>
+              <p class="sub">拖拉或點選穿脫。背包全隊共用，消耗品個人持有。</p>
               <div id="charGear"></div>
             </section>
           </div><!-- /subpage-gear -->
           <div class="subpage" id="subpage-skills">
           <section class="panel">
             <h2 class="pxfont">升級 move 與法術</h2>
-            <p class="sub">每升一級可選一個新 <b>move</b>；施法者也可改選新<b>法術</b>（法術不是 move）。待選 move 與待選法術分開列出，兩者共用同一次升級選擇，選了一邊，另一邊的次數就用掉了。香卓莉爾 7 個 move＋秘法法術（隱形術改升級可選、Lv.3 火球／鏡影／睡眠、Lv.5 力場監牢／怪物招喚）、古斯比琪 8 個 move（含施法）、海茵潔 5 個 move＋Lv.6 後復甦草藥。魔法飛彈靠劇情得到，不進升級池。未選的次數保留。屬性點請到「詳細資料」分配。</p>
+            <p class="sub">升級選一個新 move，施法者也可改選法術（共用同一次選擇）。</p>
             <div id="skillPointBanner"></div>
             <div id="skillTree"></div>
           </section>
@@ -971,73 +1044,75 @@
           <button class="sub-tab" data-camp-sub="loot" role="tab" aria-selected="false">🎁 戰利品</button>
         </div>
         <div class="camp-subpage active" id="camp-sub-enhance">
+          <section class="panel shop">
+            <h2 class="pxfont">本趟強化（金幣）</h2>
+            <p class="sub">本趟遠征有效，回營歸零。消耗品回營自動補滿。</p>
+            <div id="supplies"></div>
+          </section>
+        </div>
+        <div class="camp-subpage" id="camp-sub-altar">
           <div class="camp-grid">
             <div class="camp-col">
-          <section class="panel shop">
-            <h2 class="pxfont">營地強化（金幣・本趟加成）</h2>
-            <p class="sub">消耗品回營自動補滿（見上方）；這裡買的是本趟遠征的臨時加成，回營地（或全滅／打贏首領）即歸零，不帶進下一趟；菁英掉落的本趟加成（如橡木心護甲 +1）同樣回營清除。</p>
-            <div id="supplies"></div>
+          <section class="panel">
+            <h2 class="pxfont">符文強化（斗篷草・永久）</h2>
+            <p class="sub">立即生效，永不重置。</p>
+            <div id="upgrades"></div>
           </section>
             </div>
             <div class="camp-col">
-          <section class="panel">
-            <h2 class="pxfont">斗篷草強化（永久）</h2>
-            <p class="sub">斗篷草換的永久小加成，立即生效、永不重置。</p>
-            <div id="upgrades"></div>
+          <section class="panel shop">
+            <h2 class="pxfont">祭壇成長（斗篷草・永久）</h2>
+            <p class="sub">斗篷草來自擲出 6−、羈絆、全滅與擊敗首領。</p>
+            <div id="altar"></div>
           </section>
             </div>
           </div>
         </div>
-        <div class="camp-subpage" id="camp-sub-altar">
-          <section class="panel shop">
-            <h2 class="pxfont">斗篷草祭壇（永久成長）</h2>
-            <p class="sub">斗篷草來自：擲出 6−（+1）、羈絆解開（+10）、全滅依到達波次（波次 × 0.6）、擊敗 Barghest（首殺 20／重複 8），再乘斗篷草共鳴倍率。祭壇永久保留。</p>
-            <div id="altar"></div>
-          </section>
-        </div>
         <div class="camp-subpage" id="camp-sub-loot">
           <section class="panel">
-            <h2 class="pxfont">戰利品（loot）</h2>
-            <p class="sub">一般敵人掉金幣；菁英掉消耗品／本趟加成／永久裝備，裝備先進背包（由負重最輕者攜帶、計入她的負重）、到「人物 → 裝備」穿上，也可在這裡賣出換金幣（售價約買價半價；哥布林皮甲照剩餘耐久比例、滿耐久 5 金）。賣出只能在營地使用，戰鬥中不可賣。哥布林皮甲護甲 1、穿戴者被攻擊面對危險擲 6− 累計 3 次損壞消失。</p>
+            <h2 class="pxfont">戰利品</h2>
+            <p class="sub">掉落裝備進共同背包，到「人物 → 裝備」穿上；賣出只能在營地。</p>
             <div class="relic-list" id="relics"><span class="empty">尚未拾獲遺物。</span></div>
           </section>
         </div>
         <section class="panel" style="margin-top:12px">
-          <h2 class="pxfont">營地休整與入帳</h2>
-          <p class="sub">回營時暫時經驗入池升級、HP 回滿，消耗品依個人持有（每人口糧上限 5 份、1 金/份，持遠程武器者的箭矢、海茵潔藥草與解毒劑、每人治療藥水）自動扣金幣補滿並顯示一行；錢不夠才跳提示選先補哪樣。出發時可自由選到過的場次，進度記號不退步。</p>
+          <h2 class="pxfont">營地休整</h2>
+          <p class="sub">回營 HP 回滿、經驗結算升級、消耗品自動補滿。</p>
           <div id="campRespec"></div>
           <div class="death-rules" style="margin-top:10px">
-            <b>經驗與斗篷草：</b>打怪給經驗（升級用）；擲出 6− 給斗篷草 +1、羈絆解開給斗篷草 +10、全滅依波次與擊敗 Barghest 照舊給斗篷草（永久成長用）。倒下＝失去意識，戰鬥中可被治療拉起；不用臨死一息。<br>
-            全隊倒下時，公會會把大家拖回營地——但不是免費的：<br>
-            <span class="keep">保留（永不重置）：</span>已入池的等級與經驗、已學 move、斗篷草、祭壇、永久裝備、你寫好的戰術與站位。<br>
-            <span class="lose">失去：</span>暫時經驗的一半、<b id="lossPct">40%</b> 的金幣、本趟遺物與補給強化，並退回關卡起點。<br>
-            主動「回營地」什麼都不失去，暫時經驗全數入池。
+            <span class="keep">保留：</span>等級與經驗、已學 move、斗篷草與祭壇、裝備、戰術與站位。<br>
+            <span class="lose">全滅失去：</span>暫時經驗的一半、<b id="lossPct">40%</b> 金幣與本趟加成。主動回營什麼都不失去。
           </div>
         </section>
-        <div class="camp-grid" style="margin-top:12px">
-          <div class="camp-col">
+      </div><!-- /page-camp -->
+
+      <div class="page" id="page-settings">
+        <div class="settings-grid">
           <section class="panel">
-            <h2 class="pxfont">羈絆</h2>
-            <p class="sub">三人之間的羈絆像成就一樣在戰鬥中累積；解開給斗篷草 +10，並自動接下一條。</p>
-            <div id="bondsPanel"></div>
+            <h2 class="pxfont">存檔與主畫面</h2>
+            <div class="save-note" id="saveNote"></div>
+            <div class="settings-btns">
+              <button class="btn" id="btnManualSave" type="button">💾 存檔</button>
+              <button class="btn" id="btnManualLoad" type="button">📂 讀檔</button>
+              <button class="btn" id="btnGoTitle" type="button">🏠 回主畫面</button>
+            </div>
+            <p class="sub" style="margin:10px 0 0">進度也會自動存檔。讀檔會覆蓋目前進度，按兩次確認；回主畫面會先存檔。</p>
           </section>
-          </div>
-          <div class="camp-col">
+          <section class="panel">
+            <h2 class="pxfont">音量與開關</h2>
+            <div id="settingsPanel"></div>
+          </section>
           <section class="panel">
             <h2 class="pxfont">冒險統計</h2>
             <div class="stat-list" id="stats"></div>
           </section>
-          </div>
+          <section class="panel">
+            <h2 class="pxfont">重置進度</h2>
+            <p class="sub">清掉整個存檔，回到標題主畫面從 Lv.1 重新開始。</p>
+            <button class="btn" id="btnRestart" type="button">🗑 重置進度（回主畫面重新開始）</button>
+          </section>
         </div>
-
-        <section class="panel" style="margin-top:12px">
-          <h2 class="pxfont">冒險設定</h2>
-          <p class="sub">倍速／暫停在冒險頁上方控制列；這裡是自動輪迴、陣亡自動回營與音效開關。進度會自動存進這台裝置的瀏覽器，重新整理或關掉重開都能接著玩。</p>
-          <div id="settingsPanel"></div>
-          <div class="save-note" id="saveNote" style="margin-top:8px"></div>
-          <button class="btn small" id="btnRestart" style="margin-top:8px">🗑 重置進度（回主畫面重新開始）</button>
-        </section>
-      </div><!-- /page-camp -->
+      </div><!-- /page-settings -->
 
     </div>
 
@@ -1107,6 +1182,19 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.5（2026-12-25）</h3>
+          <ul>
+            <li>區域與出發場次改為可收束：平常只顯示一行，點開才選區域與場次。</li>
+            <li>新增「設定」頁：存檔、讀檔、回主畫面、音量調整、開關與冒險統計都在這裡；重置進度從營地搬到設定頁（二次確認照舊）。</li>
+            <li>裝備頁重做：紙娃娃欄位繞著人物身體，背包格子物品依大小佔格、圖示為主；背包標示為全隊共用（攜帶者只計負重），消耗品維持個人持有。</li>
+            <li>技能說明改簡短敘述，不再照抄規則；法術改為可展開的法術書，按環數分組呈現。</li>
+            <li>座狼在行動條改用狼頭頭像，不再用「座」字。</li>
+            <li>踏上危險旅途只留 ⓘ 提示，職責改點頭像指派，不用下拉選單。</li>
+            <li>像素圖清晰化：原圖為無損 PNG，髒是縮小方式造成的，改平滑縮放後站位、戰場與行動條都恢復清晰。</li>
+            <li>營地整理：移除「入帳」等冗字，羈絆搬到人物詳細資料，冒險統計搬到設定頁，斗篷草的符文強化與祭壇成長集中在祭壇分頁、不再與強化分頁重複。</li>
+            <li>裝備與技能頁規則字再減少；首領密集場名牌改三層錯開，不再重疊。</li>
+            <li>存檔相容（音量為新增欄位，舊存檔自動補預設）；經驗與敵人數量不動。</li>
+          </ul>
           <h3>v0.2.4（2026-12-25）</h3>
           <ul>
             <li>修正倒地回營不一致（DW023-001）：任一隊員倒下，本場打完後一律自動回營休整，不再帶著倒下者進下一場；對話框兩個按鈕都只是確認（繼續打完本場／打完回營），未選也不影響回營，治療拉起後仍打完回營。首領戰有人倒下時，結算卡「繼續冒險」同樣改為回營。對話框沒有逾時自動消失——它在戰鬥結束（回營時）、倒下者被拉起、或按下按鈕時關閉。</li>
@@ -1229,7 +1317,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.4（2026-12-25）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.5（2026-12-25）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -1289,63 +1377,63 @@ const PF_XP = [0,0,2000,5000,9000,15000,23000,35000,51000,75000,105000,155000,22
 const E_T = ["frontEnemy","lowestEnemy","strongestEnemy","shamanEnemy","riderEnemy","wargEnemy","hammerEnemy","archerEnemy","bossEnemy"];
 const SKILLS = {
 hackShort: { name:"砍劈・短劍", basic:true, type:"hack", stat:"str", range:"close", time:2.2, targets:E_T,
-desc:"擲 2d6+力量：10+ 傷害骰+1d6 且無傷；7–9 傷害骰+1d6，自己也受反擊；6− 互相造成傷害。"},
+desc:"用近戰武器砍劈敵人，成功打得更痛，失手會被反擊。"},
 volley: { name:"射擊", basic:true, type:"volley", stat:"dex", range:"near", time:3.4, targets:E_T,
-desc:"全員基本 move：裝備遠程武器（弓／弩）即可射擊，擲 2d6+敏捷，傷害骰照武器。10+ 命中且對方無法反擊；7–9 命中，但搆得到的敵人會反擊；6− 浪費 1 支箭。古斯比琪專屬分支：第 1 格射擊往後退一格、6− 改為 50% 為了射中移到第 1 格／50% 多扣 1 支箭。平常射擊不耗箭矢；戰鬥結束自動回收未射中的箭（每支 50%，射中的損毀）。"},
+desc:"裝上弓弩就能射擊；失手浪費箭矢。"},
 arcaneHeal: { name:"奧術技藝・治療", basic:true, type:"arcaneHeal", stat:"cha", time:4.2, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
-desc:"擲 2d6+魅力：7–9 治療 1d8；10+ 還能擴散到另一名同伴（不能是自己）；6− 50% 效果擴散到敵人（幫敵人回血）／50% 引發可打到她的敵人攻擊。"},
+desc:"用歌聲治療隊友，大成功還能多照顧一人。"},
 arcaneDmg: { name:"奧術技藝・增傷", basic:true, type:"arcaneDmg", stat:"cha", time:4.2, targets:["allyXiang","allyHai","allyGus","lowestAlly","self"],
-desc:"擲 2d6+魅力：7–9 目標盟友下一次傷害 +1d4（魔法飛彈也吃得到）；10+ 50% 擴散到另一名同伴、50% 目標接下來 2 次傷害各 +1d4；6− 50% 擴散到敵人／50% 引發敵人攻擊。"},
+desc:"用歌聲讓隊友下一次攻擊更痛。"},
 arcaneAid: { name:"奧術技藝・援助", basic:true, type:"arcaneAid", stat:"cha", time:4.2, targets:["allyXiang","allyHai","allyGus","lowestAlly","self"],
-desc:"擲 2d6+魅力：7–9 目標盟友下一次擲骰 +2；10+ 還能擴散到另一名同伴；6− 50% 擴散到敵人（敵人下一次傷害 +2）／50% 引發可打到她的敵人攻擊。"},
+desc:"用歌聲讓隊友下一次行動更順。"},
 arcaneDispel: { name:"奧術技藝・解除心智控制", basic:true, type:"arcaneDispel", stat:"cha", time:4.2, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
-desc:"擲 2d6+魅力：7–9 成功解除心智控制／負面狀態（犬魔恐懼嚎叫的恐懼＝砍劈 −1，可由此解除；破網是物理束縛，不能）；10+ 還能擴散到另一名同伴；6− 失敗並引發可打到她的敵人攻擊。"},
+desc:"用歌聲解除隊友的心智控制與負面狀態。"},
 missile: { name:"施法・魔法飛彈", basic:true, type:"missile", stat:"int", range:"far", time:4.6, targets:E_T,
-desc:"必中 2d4 傷害（扣護甲）。擲 2d6+智力決定施法結果：6− 成功但往前移動兩格；7–9 成功；10+ 下一次施法 +1。香卓莉爾起始持有；古斯比琪須先學升級 move「施法」才開放（魔法飛彈靠劇情得到，不進升級池）。"},
+desc:"必中的魔法飛彈，施法結果決定額外效果。"},
 invis: { name:"施法・隱形術", type:"invis", stat:"int", time:4.6, targets:["self","lowestAlly","allyXiang","allyGus","allyHai"],
-desc:"秘法法術（升級可選，不再起始持有）：選定目標隱形，不能被看到、不能被攻擊或被當作目標，直到隱形者發動攻擊。擲 2d6+智力，施法結果同魔法飛彈（6− 往前兩格、10+ 下一次施法 +1）。"},
+desc:"讓目標隱形，直到她主動攻擊。"},
 hackStaff: { name:"砍劈・法杖", basic:true, type:"hack", stat:"str", range:"reach", time:2.7, targets:E_T,
-desc:"法杖砍劈，擲 2d6+力量，結果同砍劈。"},
+desc:"用法杖砍劈敵人。"},
 herb: { name:"治療藥草", basic:true, type:"herb", stat:"wis", time:3.6, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
-desc:"消耗海茵潔自己的 1 份藥草，擲 2d6+睿智：10+ 回復 7+1d6；7–9 固定回復 7；6− 無效（藥草照樣消耗）。對倒下者有效，可拉起隊友。藥草回營補滿。"},
+desc:"消耗藥草治療隊友，也能拉起倒下者。"},
 hackLongstaff: { name:"砍劈・長杖", basic:true, type:"hack", stat:"str", range:"reach", time:2.7, targets:E_T,
-desc:"長杖砍劈，擲 2d6+力量，結果同砍劈。"},
+desc:"用長杖砍劈敵人。"},
 potion: { name:"喝藥水", basic:true, type:"potion", time:2.4, targets:["lowestAlly","self","allyGus","allyHai","allyXiang"],
-desc:"消耗自己持有的 1 瓶治療藥水，回復目標 2d4+2 HP（不擲骰）。每人各帶各的，回營依個人補滿。速度 2.4 秒/輪。"},
+desc:"喝下自己的治療藥水回復 HP。"},
 antidote: { name:"用解毒劑", basic:true, type:"antidote", time:2.4, targets:["lowestAlly","self","allyGus","allyHai","allyXiang"],
-desc:"消耗自己持有的 1 份解毒劑（解毒劑由海茵潔持有），解除目標的負面狀態（恍惚／降攻／降速）。速度 2.4 秒/輪。"},
+desc:"用解毒劑解除負面狀態。"},
 mageArmor: { name:"施法・法師護甲", type:"mageArmor", stat:"int", time:4.6, targets:["self"],
-desc:"秘法法術（Lv.2 升級可選）：護甲 +2，直到戰鬥結束。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"法術護甲保護自己到戰鬥結束。"},
 fireball: { name:"施法・火球術", type:"fireball", stat:"int", range:"far", time:4.6, targets:E_T,
-desc:"秘法法術（Lv.3 後升級可選）：火球命中目標與其相鄰格的敵人，各受 2d6 火焰傷害、無視護甲。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"火球炸傷目標與相鄰的敵人。"},
 mirrorImage: { name:"施法・鏡影術", type:"mirrorImage", stat:"int", time:4.6, targets:["self"],
-desc:"秘法法術（Lv.3 後升級可選）：創造一個幻影；被攻擊時擲 1d6，4–6 時該攻擊打中幻象而非你（幻象消失），1–3 照常結算。可用戰術條件「自身無鏡影」設定沒鏡影時先放。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"創造幻影，替自己擋下攻擊。"},
 sleepSpell: { name:"施法・睡眠術", type:"sleepSpell", stat:"int", range:"far", time:4.6, targets:E_T,
-desc:"秘法法術（Lv.3 後升級可選）：讓 1d4 個敵人陷入沉睡（犬魔不會睡著）；沉睡者不能行動，因痛苦（受傷）或噪音（金屬咆哮／超越極限／恐懼嚎叫）醒來。戰術可用「目標非沉睡」條件避開沉睡目標，保底攻擊也會先打醒著的。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"讓一群敵人沉睡，受傷或噪音會吵醒。"},
 forceCage: { name:"施法・力場監牢", type:"forceCage", stat:"int", range:"far", time:4.6, targets:E_T,
-desc:"秘法法術（Lv.5 後升級可選）：目標被力場囚禁，無法行動、也無法被攻擊（無法離開或進入），直到戰鬥結束；維持期間施法者不能施放其他法術（可砍劈／喝藥水等）。場上只剩被囚禁的敵人時監牢自動解除。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"把目標關進力場，維持期間不能再施法。"},
 summonElement: { name:"施法・怪物招喚術", type:"summonElement", stat:"int", time:4.6, targets:["self"],
-desc:"秘法法術（Lv.5 後升級可選）：招喚一隻元素（霧／燼／苔／風）助戰，所有屬性修正 +1、HP 1；招喚時擲 1d6 次強化，每次隨機擇一：某屬性修正改為 +2／傷害骰升階（1d4→1d6→1d8→1d10→2d6→2d8→3d6）／額外 +施法者等級×2 HP。元素自動攻擊最前排敵人，直到戰鬥結束或被擊散。擲 2d6+智力，施法結果同魔法飛彈。"},
+desc:"招喚元素助戰到戰鬥結束。"},
 logicThink: { name:"邏輯思考", type:"logicThink", stat:"int", time:4.2, targets:["allAllies"],
-desc:"升級 move：擲 2d6+智力，看出目前環境可利用的地方。10+：隊友們下一次擲骰各 +1（每人一次）；7–9：隊友們下一次擲骰各 +1，但自己下一次擲骰 −1；6−：無效。"},
+desc:"看出環境破綻，讓隊友下一次出手更準。"},
 beyondLimit: { name:"超越極限", type:"beyondLimit", stat:"cha", time:4.2, targets:E_T,
-desc:"升級 move：令人瘋狂的表演，選一個能聽見聲音的目標擲 2d6+魅力。10+：目標攻擊距離它最近的同伴；7–9：目標攻擊距離它最近的對象（不分敵我）；6−：引起目標注意與憤怒，下一次行動速度減半（更快）且只打古斯比琪。噪音會吵醒沉睡的敵人。"},
+desc:"瘋狂表演，讓敵人失控攻擊身邊的人。"},
 metalRoar: { name:"金屬咆哮", type:"metalRoar", stat:"con", time:4.2, targets:E_T,
-desc:"升級 move：充滿力量地大喊或彈奏驚天動地的音符，選一個目標擲 2d6+體質。10+：目標受 1d10 傷害且耳聾（聽不到呼喚、不能呼喚支援，下一次傷害 −1，持續整場）；7–9：目標受同樣效果，聲波失控，前／後一格的對象（50% 擇一）也受同樣效果；6−：引起目標注意與憤怒，下一次行動速度減半（更快）且只打古斯比琪。噪音會吵醒沉睡的敵人。"},
+desc:"驚天咆哮震傷並震聾敵人。"},
 witherCurse: { name:"枯槁詛咒", type:"witherCurse", stat:"wis", time:3.6, targets:E_T,
-desc:"升級 move：讓敵人雙手萎縮，擲 2d6+睿智。10+／7–9：目標傷害 −1，持續整場戰鬥（7–9 時目標若搆得到她會立刻反擊）；6−：無效並引來反擊。"},
+desc:"讓敵人雙手萎縮，攻擊變弱。"},
 witherLegs: { name:"萎足詛咒", type:"witherLegs", stat:"wis", time:3.6, targets:E_T,
-desc:"升級 move：讓敵人雙腿萎縮，擲 2d6+睿智。10+／7–9：目標行動速度 −20%，持續整場戰鬥（7–9 時目標若搆得到她會立刻反擊）；6−：無效並引來反擊。"},
+desc:"讓敵人雙腿萎縮，行動變慢。"},
 reviveHerb: { name:"復甦草藥", type:"reviveHerb", stat:"wis", time:3.6, targets:["lowestAlly","allyGus","allyHai","allyXiang"],
-desc:"升級 move（Lv.6 後可選，前置：草藥師專家）：消耗 1 份藥草，擲 2d6+睿智復活倒下隊友。10+：回復 7+1d6（草藥師專家再 +1d6）並解除負面狀態；7–9：回復 7；6−：無效（藥草照樣消耗）。"},
+desc:"消耗藥草，復活倒下的隊友。"},
 spellDefense: { name:"法術防禦", type:"spellDefense", stat:"int", reactive:true, time:0, targets:["self","anyAlly"],
-desc:"升級 move（反應技）：被攻擊時擲 2d6+智力用法術能量擋。10+：擋住攻擊；7–9：擋住傷害，但自己的行動條歸零；6−：照常受全額傷害。預設優先於面對危險，可在戰術反應區排規則改條件或停用。"},
+desc:"被攻擊時用法術能量擋下。"},
 charge: { name:"衝鋒", basic:true, type:"charge", stat:"str", time:2.2, targets:E_T,
-desc:"基本 move（v0.2.1，預設不排入戰術）：衝到我方第 1 格（與佔位者交換），並以近戰武器攻擊目標，擲 2d6+力量、結果同砍劈（10+／7–9 傷害骰+1d6，7–9／6− 受反擊）。沒裝近戰武器或衝到第 1 格仍搆不到目標時，只移動不攻擊。可用條件「自身不在第 1 格」避免已在前排時重複衝。"},
+desc:"衝到前排並以近戰武器攻擊。"},
 returnHome: { name:"回到初始站位", basic:true, type:"returnHome", time:2.2, targets:["self"],
-desc:"基本 move（v0.2.1）：回到開戰時的編組格位（隊伍編輯的站位，與佔位者交換）。已在初始站位時不會觸發；可用條件「自身不在初始站位」排在戰術前面，被推離站位後自動歸位。"},
+desc:"回到開戰時的站位。"},
 defend: { name:"保衛", basic:true, type:"defend", stat:"con", reactive:true, time:0, targets:["anyAlly","lowestAlly","allyXiang","allyHai","allyGus"],
-desc:"前面的人擋後面的人。隊友被攻擊時擲 2d6+體質：6− 改成自己受到全額傷害；7–9 該夥伴受的傷減半；10+ 減半並對攻擊者造成等於等級的傷害。"}
+desc:"擋在隊友前面，替她承受攻擊。"}
 };
 /* ---- 升級 move 系統（Joyce 2026-12-23 決策單）----
    每升一級：+1 屬性點自由分配（上限 18，體質提升 HP 跟著漲）＋選一個新 move；
@@ -1354,41 +1442,41 @@ desc:"前面的人擋後面的人。隊友被攻擊時擲 2d6+體質：6− 改�
 const SPELL_TYPES = ["missile","invis","mageArmor","fireball","mirrorImage","sleepSpell","forceCage","summonElement"];
 const ARCANE_TYPES = ["arcaneHeal","arcaneDmg","arcaneAid","arcaneDispel"];
 const SPELL_POOL = [
-{ id:"invis", kind:"spell", reqLv:1, name:"隱形術", desc:"秘法法術・等級一：目標隱形直到發動攻擊（起始不再持有，升級可選）。" },
-{ id:"mageArmor", kind:"spell", reqLv:2, name:"法師護甲", desc:"秘法法術：護甲 +2，直到戰鬥結束。" },
-{ id:"fireball", kind:"spell", reqLv:3, name:"火球術", desc:"秘法法術・等級三：目標與相鄰格敵人各受 2d6 火焰傷害、無視護甲。" },
-{ id:"mirrorImage", kind:"spell", reqLv:3, name:"鏡影術", desc:"秘法法術・等級三：創造幻影，被攻擊擲 1d6，4–6 打中幻象。" },
-{ id:"sleepSpell", kind:"spell", reqLv:3, name:"睡眠術", desc:"秘法法術・等級三：1d4 個敵人沉睡，痛苦或噪音會吵醒。" },
-{ id:"forceCage", kind:"spell", reqLv:5, name:"力場監牢", desc:"秘法法術・等級五：囚禁目標，維持期間不能施放其他法術。" },
-{ id:"summonElement", kind:"spell", reqLv:5, name:"怪物招喚術", desc:"秘法法術・等級五：招喚元素助戰，屬性修正全 +1、HP 1，擲 1d6 次強化。" }
+{ id:"invis", kind:"spell", reqLv:1, ring:1, name:"隱形術", desc:"讓目標隱形，直到她主動攻擊。" },
+{ id:"mageArmor", kind:"spell", reqLv:2, ring:1, name:"法師護甲", desc:"法術護甲保護自己到戰鬥結束。" },
+{ id:"fireball", kind:"spell", reqLv:3, ring:3, name:"火球術", desc:"火球炸傷目標與相鄰的敵人。" },
+{ id:"mirrorImage", kind:"spell", reqLv:3, ring:3, name:"鏡影術", desc:"創造幻影，替自己擋下攻擊。" },
+{ id:"sleepSpell", kind:"spell", reqLv:3, ring:3, name:"睡眠術", desc:"讓一群敵人沉睡，受傷或噪音會吵醒。" },
+{ id:"forceCage", kind:"spell", reqLv:5, ring:5, name:"力場監牢", desc:"把目標關進力場，維持期間不能再施法。" },
+{ id:"summonElement", kind:"spell", reqLv:5, ring:5, name:"怪物招喚術", desc:"招喚元素助戰到戰鬥結束。" }
 ];
 const LEVELUP_POOL = {
 xiang: [
-{ id:"spellMax", kind:"move", reqLv:2, name:"法術極效", desc:"施法擲出 10+ 時，法術的傷害（或治療）擲骰直接取最大值。" },
-{ id:"spellEmpower", kind:"move", reqLv:2, name:"法術增效", desc:"施法擲出 10+ 時，法術的傷害（或治療）擲骰數值變成 1.5 倍（無條件捨去小數）。與法術極效同時學會時先取最大再乘 1.5。" },
-{ id:"spellHaste", kind:"move", reqLv:2, name:"法術瞬發", desc:"施法擲出 10+ 時，下一次施法的行動時間減半（更快出手）。" },
-{ id:"counterspell", kind:"move", reqLv:2, name:"反制法術", desc:"因敵人法術（強酸法球）需要面對危險時，改擲 2d6+智力反制。10+：成功反制並將法術彈回施法者身上；7–9：成功反制、無傷；6−：失敗照常受傷，且下一次擲骰 −1。" },
-{ id:"combatCasting", kind:"move", reqLv:2, name:"戰鬥施法", desc:"施法擲骰 +1。" },
-{ id:"spellDefense", kind:"move", reqLv:2, name:"法術防禦", desc:"反應技：被攻擊時擲 2d6+智力。10+ 擋住；7–9 擋住但行動條歸零；6− 照常受傷。預設優先於面對危險，戰術反應區可設條件或停用。" },
-{ id:"logicThink", kind:"move", reqLv:2, name:"邏輯思考", desc:"擲 2d6+智力看出環境可利用之處：隊友們下一次擲骰各 +1（每人一次）。7–9 時自己下一次擲骰 −1；6− 無效。排進戰術主動區使用。" }
+{ id:"spellMax", kind:"move", reqLv:2, name:"法術極效", desc:"施法大成功時，法術效果拉到最強。" },
+{ id:"spellEmpower", kind:"move", reqLv:2, name:"法術增效", desc:"施法大成功時，法術效果再放大。" },
+{ id:"spellHaste", kind:"move", reqLv:2, name:"法術瞬發", desc:"施法大成功後，下一發法術更快出手。" },
+{ id:"counterspell", kind:"move", reqLv:2, name:"反制法術", desc:"反制敵人法術，大成功還能彈回去。" },
+{ id:"combatCasting", kind:"move", reqLv:2, name:"戰鬥施法", desc:"施法更穩。" },
+{ id:"spellDefense", kind:"move", reqLv:2, name:"法術防禦", desc:"被攻擊時用法術能量擋下。" },
+{ id:"logicThink", kind:"move", reqLv:2, name:"邏輯思考", desc:"看出環境破綻，讓隊友下一次出手更準。" }
 ].concat(SPELL_POOL),
 gus: [
-{ id:"healSong", kind:"move", reqLv:2, name:"治癒之歌", desc:"使用奧術技藝治療時，每名被治療的隊友再額外回復 +1d8。" },
-{ id:"vileNoise", kind:"move", reqLv:2, name:"惡毒噪音", desc:"使用奧術技藝提供額外傷害時，增傷從 +1d4 提升為 +2d4。" },
-{ id:"beyondLimit", kind:"move", reqLv:2, name:"超越極限", desc:"瘋狂表演擲 2d6+魅力：10+ 目標攻擊最近的同伴；7–9 攻擊最近的對象（不分敵我）；6− 目標下一次行動速度減半且只打古斯比琪。排進戰術主動區使用。" },
-{ id:"metalRoar", kind:"move", reqLv:2, name:"金屬咆哮", desc:"擲 2d6+體質：10+ 目標 1d10 傷害＋耳聾；7–9 前／後一格對象也受同樣效果；6− 目標下一次行動速度減半且只打古斯比琪。耳聾＝聽不到呼喚、不能呼喚支援，下一次傷害 −1。排進戰術主動區使用。" },
-{ id:"duelistParry", kind:"move", reqLv:2, name:"決鬥者招架", desc:"進行砍劈動作後，下一次受擊護甲 +1（直到被打中或戰鬥結束）。" },
-{ id:"gusCast", kind:"move", reqLv:2, name:"施法", desc:"與香卓莉爾相同的施法能力（擲 2d6+智力，她的智力修正 +0）：學會後可施放魔法飛彈，並可在之後升級時改選秘法法術。" },
-{ id:"nimbleBlock", kind:"move", reqLv:2, name:"靈巧格擋", desc:"物理攻擊的面對危險改擲敏捷（不用原本的屬性）。" },
-{ id:"encore", kind:"move", reqLv:2, name:"安可", desc:"奧術技藝擲出 10+ 時，下一次奧術技藝的行動時間減半。" }
+{ id:"healSong", kind:"move", reqLv:2, name:"治癒之歌", desc:"奧術治療時，每人再多回復一些。" },
+{ id:"vileNoise", kind:"move", reqLv:2, name:"惡毒噪音", desc:"奧術增傷的效果更強。" },
+{ id:"beyondLimit", kind:"move", reqLv:2, name:"超越極限", desc:"瘋狂表演，讓敵人失控攻擊身邊的人。" },
+{ id:"metalRoar", kind:"move", reqLv:2, name:"金屬咆哮", desc:"驚天咆哮震傷並震聾敵人。" },
+{ id:"duelistParry", kind:"move", reqLv:2, name:"決鬥者招架", desc:"砍劈後，下一次受擊更能招架。" },
+{ id:"gusCast", kind:"move", reqLv:2, name:"施法", desc:"學會施法，可放魔法飛彈，之後也能選法術。" },
+{ id:"nimbleBlock", kind:"move", reqLv:2, name:"靈巧格擋", desc:"面對物理攻擊時改用敏捷閃避。" },
+{ id:"encore", kind:"move", reqLv:2, name:"安可", desc:"奧術大成功後，下一次奧術更快出手。" }
 ].concat(SPELL_POOL.map(sp => Object.assign({}, sp, { pre:"gusCast" }))),
 hai: [
-{ id:"herbApprentice", kind:"move", reqLv:2, name:"草藥師見習", desc:"治療藥草（與復甦草藥）擲骰 +1。" },
-{ id:"herbExpert", kind:"move", reqLv:2, name:"草藥師專家", desc:"治療藥草成功時額外治療 +1d6。" },
-{ id:"witherCurse", kind:"move", reqLv:2, name:"枯槁詛咒", desc:"讓敵人雙手萎縮：傷害 −1，持續整場戰鬥。排進戰術主動區使用（擲 2d6+睿智）。" },
-{ id:"witherLegs", kind:"move", reqLv:2, name:"萎足詛咒", desc:"讓敵人雙腿萎縮：行動速度 −20%，持續整場戰鬥。排進戰術主動區使用（擲 2d6+睿智）。" },
-{ id:"staffGuard", kind:"move", reqLv:2, name:"長杖守護", desc:"保衛擲骰 +1。" },
-{ id:"reviveHerb", kind:"move", reqLv:6, pre:"herbExpert", name:"復甦草藥", desc:"Lv.6 後可選（前置：草藥師專家）：消耗藥草復活倒下隊友，10+ 回復 7+1d6 並解除負面狀態、7–9 回復 7、6− 無效。排進戰術主動區使用。" }
+{ id:"herbApprentice", kind:"move", reqLv:2, name:"草藥師見習", desc:"治療藥草更穩。" },
+{ id:"herbExpert", kind:"move", reqLv:2, name:"草藥師專家", desc:"治療藥草成功時多回復一些。" },
+{ id:"witherCurse", kind:"move", reqLv:2, name:"枯槁詛咒", desc:"讓敵人雙手萎縮，攻擊變弱。" },
+{ id:"witherLegs", kind:"move", reqLv:2, name:"萎足詛咒", desc:"讓敵人雙腿萎縮，行動變慢。" },
+{ id:"staffGuard", kind:"move", reqLv:2, name:"長杖守護", desc:"保衛隊友時更穩。" },
+{ id:"reviveHerb", kind:"move", reqLv:6, pre:"herbExpert", name:"復甦草藥", desc:"消耗藥草，復活倒下的隊友。" }
 ]
 };
 function poolFor(charId){ return LEVELUP_POOL[charId] || []; }
@@ -1550,7 +1638,7 @@ bow:{ kind:"weapon", slot:"bow", name:"短弓", range:"near", dmgDie:6, twoHande
 attrs:{ str:8, dex:15, con:12, int:9, wis:13, cha:16},
 skills:["hackShort","volley","arcaneHeal","arcaneDmg","arcaneAid","arcaneDispel","potion","antidote","charge","returnHome","defend"],
 allSkills:["hackShort","volley","arcaneHeal","arcaneDmg","arcaneAid","arcaneDispel","beyondLimit","metalRoar","missile","invis","mageArmor","fireball","mirrorImage","sleepSpell","forceCage","summonElement","potion","antidote","charge","returnHome","defend"],
-passive:"吟遊詩人 HP 18・短劍 d6／短弓 d6（傷害骰綁武器）・護甲 0。魅力 +2 的奧術技藝（治療／增傷／援助 +2／解除心智控制）與弓箭射擊是主力；她的射擊有專屬分支（第 1 格退一步、6− 50/50）。升級可選 8 個 move（含施法，擲智力）。保衛擋在隊友前面（反應區自行排）。",
+passive:"半精靈吟遊詩人。奧術技藝與弓箭是主力，保衛可排在反應區。",
 look:{ skin:"#f6cfa4", hair:"#eec25e", hairLong:true, ear:"half", outfit:"#b03327", accent:"#e9b93c", eye:"#7a4a1e", hat:"scarf", earring:"gold", weapon:"bow"},
 defaultTactics:[
 { cond:"allyLow50", cond2:"none", skill:"arcaneHeal", target:"lowestAlly", on:true},
@@ -1563,7 +1651,7 @@ hp:13, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"法杖", range:"rea
 attrs:{ str:8, dex:13, con:9, int:16, wis:12, cha:15},
 skills:["missile","hackStaff","volley","potion","antidote","charge","returnHome","defend"],
 allSkills:["missile","invis","mageArmor","fireball","mirrorImage","sleepSpell","forceCage","summonElement","logicThink","hackStaff","volley","potion","antidote","charge","returnHome","defend","spellDefense"],
-passive:"法師 HP 13・法杖 d6（雙手，傷害骰綁武器）・護甲 0。智力 +2 施法：魔法飛彈必中 2d4（劇情取得，起始持有）；隱形術改為升級可選的秘法法術，升級也可選 7 個 move 或其他法術。法杖及遠砍劈與射擊（裝遠程武器）都是基本 move。",
+passive:"精靈法師。魔法飛彈起始持有，升級可選 move 或法術。",
 look:{ skin:"#f6dcc4", hair:"#22382c", hairLong:true, ear:"elf", outfit:"#47703f", accent:"#8a5a34", eye:"#c22e24", hat:"none", bow:true, earring:"crystal", weapon:"staff"},
 defaultTactics:[
 { cond:"always", cond2:"none", skill:"missile", target:"lowestEnemy", on:true},
@@ -1574,7 +1662,7 @@ hp:18, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"長杖", range:"rea
 attrs:{ str:13, dex:9, con:12, int:15, wis:16, cha:8},
 skills:["herb","hackLongstaff","volley","potion","antidote","charge","returnHome","defend"],
 allSkills:["herb","reviveHerb","witherCurse","witherLegs","hackLongstaff","volley","potion","antidote","charge","returnHome","defend"],
-passive:"草藥師 HP 18・長杖 d6（雙手，傷害骰綁武器）・護甲 0。睿智 +2 治療藥草（2 份，回營補滿；10+ 回 7+1d6、7–9 固定 7、6− 無效）、長杖及遠砍劈；射擊是全員基本 move，裝遠程武器即可。升級可選草藥與詛咒 move。",
+passive:"人類草藥師。治療藥草是主力，升級可選草藥與詛咒 move。",
 look:{ skin:"#f0c69c", hair:"#6e4526", hairLong:true, ear:"human", outfit:"#7a5230", accent:"#efe3c2", sleeve:"#efe3c2", eye:"#5a3a22", hat:"hood", hood:"#3f6b46", weapon:"longstaff"},
 defaultTactics:[
 { cond:"allyLow65", cond2:"none", skill:"herb", target:"lowestAlly", on:true},
@@ -1684,7 +1772,7 @@ const G = {
   healCharges: 0, healPurchases: 0,
   run: { wave:0, bestWave:0 }, runActive: false, bestWaveAll: 0,
   barghestKills: 0, barghestKilledThisRun: false,
-  settings: { muted:false, autoRetry:true, autoCampOnDeath:false },
+  settings: { muted:false, volume:1, autoRetry:true, autoCampOnDeath:false },
   optimizer: { backup:{}, dirtyByHero:{} },
   fx: { songT:0, rhapT:0 },
   snapshot: null, settleOpen: false, _autoCamped: false,
@@ -1845,7 +1933,7 @@ const wornW = worn.reduce((sum, it) => sum + itemWeight(it), 0);
 rows.push({ label:"已裝備", weight:wornW, note:worn.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
 const bag = (G.backpack || []).filter(it => it.owner === u.defId);
 const bagW = bag.reduce((sum, it) => sum + itemWeight(it), 0);
-rows.push({ label:"背包（她攜帶）", weight:bagW, note:bag.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
+rows.push({ label:"共同背包（她攜帶份）", weight:bagW, note:bag.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
 const rationW = Math.ceil(Math.max(0, u.rations || 0) / 5);
 rows.push({ label:"口糧 " + (u.rations || 0) + "/" + RATION_CAP, weight:rationW, note:"5 份重量 1" });
 if (u.bow || u.ammo > 0) rows.push({ label:"箭矢束", weight:u.ammo > 0? 1: 0, note:"箭矢 " + u.ammo + " 份" });
@@ -4123,7 +4211,7 @@ function drawEnemySprite(name, cx, groundY, h, flash, bob){
   const rec = name && GOB_SPRITES[name];
   if (!rec || !rec.ready) return false;
   const w = h * (rec.img.naturalWidth / rec.img.naturalHeight);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; /* 原圖無損 PNG；最近鄰縮小掉像素才是髒的原因 */
   ctx.drawImage(flash && rec.white? rec.white: rec.img, cx - w/2, groundY - h - bob, w, h);
   return true;
 }
@@ -4146,6 +4234,7 @@ function drawHeroSprite(u, x, groundY){
   const h = rec.img.naturalHeight * HERO_SPRITE_SCALE;
   const top = groundY - h - bob;
   const baseAlpha = u.alive ? 1 : 0.45;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.save();
   /* 鏡影分身（半透明 PNG，站本體左後方） */
   if (u.mirror > 0){
@@ -4494,9 +4583,10 @@ function drawPendingLabel(u, x, y, color){
   if (!pn) return;
   ctx.font = "700 10.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
   const pw = ctx.measureText(pn).width + 10;
+  const px2 = Math.max(pw/2 + 2, Math.min(W - pw/2 - 2, x));
   ctx.fillStyle = "rgba(16,16,12,.62)";
-  ctx.fillRect(x - pw/2, y - 11, pw, 14);
-  ctx.fillStyle = color || "#ffd76e"; ctx.fillText(pn, x, y);
+  ctx.fillRect(px2 - pw/2, y - 11, pw, 14);
+  ctx.fillStyle = color || "#ffd76e"; ctx.fillText(pn, px2, y);
   ctx.textAlign = "left";
 }
 function drawScene(){
@@ -4611,22 +4701,23 @@ function drawScene(){
     drawEnemy(e, e.x, gy, P);
     if (e.alive || e.deadT < 0.4){
       const topY = gy - (e.barghest ? 114 : (e.rider && !e.dismounted && e.alive) ? 100 : e.boss ? 104 : e.tier >= 600 || e.elite ? 90 : 78);
-      /* DW023-003：敵格間距 58px，名牌寬常逾 90px，相鄰必疊——名牌縮短（全名見紀錄）、
-         加 HP 數字、偶數格整組標籤（名牌／狀態／招式）上移錯層，HP 條縮窄不碰鄰格。 */
-      const labelY = topY - ((e.slot % 2 === 0) ? 22 : 0);
+      /* v0.2.5：首領密集場（8 格塞滿）名牌改三層錯開——相鄰格差 34px 大於名牌高 29px，
+         同層相隔 3 格（174px）不碰；名牌縮短（全名見紀錄），HP 條不動。 */
+      const labelY = topY - ((e.slot % 3) * 34);
       const shortName = e.name.replace(/^菁英・哥布林・?/, "★").replace(/^菁英・/, "★").replace(/^哥布林・/, "")
-        .replace(/^哥布林(?=盾|術士)/, "").replace(/^座狼騎兵・/, "騎兵・");
+        .replace(/^哥布林(?=盾|術士)/, "").replace(/^座狼騎兵/, "騎兵").replace(/^犬魔 Barghest$/, "犬魔");
       const hpDice = Math.max(0, Math.ceil(e.hp)) + "/" + e.maxHp + "・" + enemyDiceText(e); /* HP 數字＋傷害骰，短格式不疊鄰格 */
       unitBars(e, e.x, topY, e.boss ? 64 : 52);
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
       ctx.fillStyle = "rgba(10,10,8,.6)";
       const nw = Math.max(ctx.measureText(shortName).width, ctx.measureText(hpDice).width) + 10;
-      ctx.fillRect(e.x - nw/2, labelY - 31, nw, 29);
+      const lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, e.x));
+      ctx.fillRect(lx - nw/2, labelY - 31, nw, 29);
       ctx.fillStyle = e.boss ? "#ffb0a0" : "#f0e8d2";
-      ctx.fillText(shortName, e.x, labelY - 19);
+      ctx.fillText(shortName, lx, labelY - 19);
       ctx.font = "700 10px system-ui,sans-serif";
       ctx.fillStyle = "#ffd76e";
-      ctx.fillText(hpDice, e.x, labelY - 6);
+      ctx.fillText(hpDice, lx, labelY - 6);
       ctx.textAlign = "left";
       if (e.rider && !e.dismounted && e.mount && e.mount.alive)
         unitBars(e.mount, e.x, topY + 9, 52); /* 座狼血條（雙血池） */
@@ -4635,8 +4726,9 @@ function drawScene(){
         ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
         ctx.fillStyle = "rgba(16,16,12,.65)";
         const sw = ctx.measureText(eStatus).width + 12;
-        ctx.fillRect(e.x - sw/2, labelY - 52, sw, 15);
-        ctx.fillStyle = "#d8b8f0"; ctx.fillText(eStatus, e.x, labelY - 40);
+        const sx = Math.max(sw/2 + 2, Math.min(W - sw/2 - 2, e.x));
+        ctx.fillRect(sx - sw/2, labelY - 52, sw, 15);
+        ctx.fillStyle = "#d8b8f0"; ctx.fillText(eStatus, sx, labelY - 40);
         ctx.textAlign = "left";
       }
       if (e.alive && e.pending) drawPendingLabel(e, e.x, labelY - (eStatus ? 58 : 40), "#ffb0a0");
@@ -4682,8 +4774,8 @@ function drawScene(){
     if (top === null) top = drawHumanoid(u, u.x, gy, 3.6, false);
     ctx.globalAlpha = 1;
     if (u.alive || u.deadT < 0.4) unitBars(u, u.x, top - 16, 50);
-    /* DW023-003：我方格間距 54px，招式／狀態標籤依格號奇偶錯層不疊鄰格 */
-    const hStagger = (u.slot % 2 === 0) ? 18 : 0;
+    /* v0.2.5：我方招式／狀態標籤依格號三層錯開不疊鄰格 */
+    const hStagger = (u.slot % 3) * 20;
     if (u.alive && u.pending) drawPendingLabel(u, u.x, top - 22 - hStagger, "#ffd76e"); /* 準備中即顯示，不等行動條跑滿 */
     /* 破網絆住／恐懼標記 */
     if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget)){
@@ -4762,9 +4854,9 @@ function __renderCharTabs(){
   const tt = document.getElementById("tacCharTabs"); if(tt) tt.innerHTML = __charTabsHTML(__tacChar,"tac");
   const ct = document.getElementById("charTabs"); if(ct) ct.innerHTML = __charTabsHTML(__charSel,"char");
   const banner = document.getElementById("skillPointBanner");
-if(banner){ const u=G.party[__charSel]; if(u) banner.innerHTML = '<div class="sp-banner"><span style="font-weight:800">'+u.name+' · '+u.en+'</span><span>目前等級 <b>Lv.'+u.lv+'</b></span><span>待選 move <span class="big-sp pxfont">'+u.skillPoints+'</span> 次</span>' + (__hasSpellPool(u) ? '<span>待選法術 <span class="big-sp pxfont">'+u.skillPoints+'</span> 次</span><span style="color:var(--ink-soft);font-size:12.5px">move 與法術分開列出、共用同一次升級選擇，選一邊另一邊就用掉了</span>' : '') + '</div>';}
+if(banner){ const u=G.party[__charSel]; if(u) banner.innerHTML = '<div class="sp-banner"><span style="font-weight:800">'+u.name+' · Lv.'+u.lv+'</span><span>待選 <span class="big-sp pxfont">'+u.skillPoints+'</span> 次' + (__hasSpellPool(u) ? '（move／法術共用）' : '') + '</span></div>';}
   const cr = document.getElementById("campRespec");
-if(cr){ cr.innerHTML = G.party.map((u,ci)=>'<div class="upg"><div class="info"><div class="nm">'+u.name+' <span style="color:var(--ink-faint);font-size:12px">Lv.'+u.lv+'｜待分配屬性 '+(u.attrPoints||0)+' 點（詳細資料）｜待選 move '+u.skillPoints+' 次' + (__hasSpellPool(u) ? '｜待選法術 '+u.skillPoints+' 次（與 move 共用）' : '') + '（技能）</span></div><div class="ds">每升一級 +1 屬性點（上限 18，在「人物 → 詳細資料」分配）＋選一個新 move（施法者可改選法術，在「人物 → 技能」選）；未選的點數與次數會保留、不會遺失。</div></div>'+((u.learned.length||Object.values(u.attrAllocated||{}).some(v=>v>0))?'<button class="btn small" data-camp-respec="'+ci+'" '+(G.mode!=="camp"?"disabled":"")+'>重置升級選擇</button>':"")+'</div>').join("");}
+if(cr){ cr.innerHTML = G.party.map((u,ci)=>'<div class="upg"><div class="info"><div class="nm">'+u.name+' <span style="color:var(--ink-faint);font-size:12px">Lv.'+u.lv+'｜待分配屬性 '+(u.attrPoints||0)+' 點（詳細資料）｜待選 move '+u.skillPoints+' 次' + (__hasSpellPool(u) ? '｜待選法術 '+u.skillPoints+' 次（與 move 共用）' : '') + '（技能）</span></div><div class="ds">屬性點在「人物 → 詳細資料」分配，move／法術在「人物 → 技能」選。</div></div>'+((u.learned.length||Object.values(u.attrAllocated||{}).some(v=>v>0))?'<button class="btn small" data-camp-respec="'+ci+'" '+(G.mode!=="camp"?"disabled":"")+'>重置升級選擇</button>':"")+'</div>').join("");}
   __updateBadges();
 }
 function __updateBadges(){
@@ -4796,7 +4888,8 @@ function __switchMainTab(name){
   document.querySelectorAll(".page").forEach(pg=>{ pg.classList.toggle("active", pg.id==="page-"+name); });
   if(name==="team"){ if(typeof renderFormation==="function") renderFormation(); if(typeof renderTactics==="function") renderTactics(); }
   if(name==="character"){ __renderCharTabs(); renderCharacter(); if(typeof renderSkillTree==="function") renderSkillTree(); }
-  if(name==="camp"){ __switchCampSub(__campSub); if(typeof renderBonds==="function") renderBonds(); if(typeof renderStats==="function") renderStats(); if(typeof renderSettings==="function") renderSettings(); }
+  if(name==="camp"){ __switchCampSub(__campSub); }
+  if(name==="settings"){ if(typeof renderSettings==="function") renderSettings(); if(typeof renderStats==="function") renderStats(); if(typeof updateSaveNote==="function") updateSaveNote(); }
   try{ sessionStorage.setItem("fz_mainTab_session", name); }catch(e){}
   window.scrollTo({top:0, behavior:"instant"});
 }
@@ -4929,7 +5022,9 @@ function renderCharacter(){
     '<div class="char-box"><h3 class="pxfont">個人統計</h3><div class="stat-list">' +
       stats.map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join("") +
     '</div><p class="passive">斗篷草只計她自己擲出 6− 與觸發羈絆賺到的；全滅／首領的斗篷草是全隊的，不分到個人。</p></div>' +
-    '</div>';
+    '</div>' +
+    '<div class="char-box" style="margin-top:12px"><h3 class="pxfont">羈絆</h3><div id="bondsPanel"></div></div>';
+  if (typeof renderBonds === "function") renderBonds();
 }
 
 /* 詳細資料頁屬性分配（v0.2.3 自技能頁移來；邏輯與原技能頁相同） */
@@ -5020,15 +5115,30 @@ function afterGearChange(){
 let __gearSel = null;      /* { type:"bag", idx } | { type:"equip", slot } */
 let __gearSelHero = -1;
 let __gearMsg = "";
-function gearIconSVG(it){
+function gearIconSVG(it, slot){
+  const name = it ? it.name : "";
+  let key = slot || (it ? gearSlotOf(it) : "melee");
+  if (/矛/.test(name)) key = "spear";
+  else if (/杖/.test(name)) key = "staff";
+  else if (/弓|弩/.test(name)) key = "bow";
+  else if (/匕首/.test(name)) key = "dagger";
   const p = {
-    melee: '<path d="M36 6 L16 26"/><path d="M36 6 L40 14 L28 24"/><path d="M13 29 L19 35"/><path d="M16 26 L8 34"/><circle cx="7" cy="41" r="3.2"/>',
-    bow: '<path d="M34 5 Q10 24 34 43"/><path d="M34 5 L34 43"/><path d="M12 24 L38 24"/><path d="M38 24 L31 19 M38 24 L31 29"/>',
-    shield: '<path d="M24 5 L39 10 V24 Q39 37 24 44 Q9 37 9 24 V10 Z"/><path d="M24 12 V37"/>',
-    armor: '<path d="M17 7 L10 12 L13 20 L15 18 V41 H33 V18 L35 20 L38 12 L31 7 Q24 13 17 7 Z"/><path d="M15 28 H33"/>'
+    melee: '<path d="M41 3 L35 16 L21 29 L16 24 L30 10 Z" fill="currentColor" stroke="none"/><path d="M12 23 L25 36"/><path d="M17 29 L9 37"/><circle cx="6.5" cy="40.5" r="3.2" fill="currentColor" stroke="none"/>',
+    dagger: '<path d="M38 6 L33 17 L22 27 L18 23 L29 12 Z" fill="currentColor" stroke="none"/><path d="M14 24 L24 34"/><path d="M18 29 L12 35"/><circle cx="9.5" cy="38" r="2.8" fill="currentColor" stroke="none"/>',
+    spear: '<path d="M24 14 V43"/><path d="M24 3 L29 14 L24 11 L19 14 Z"/><path d="M18 20 H30"/>',
+    staff: '<path d="M24 16 V44"/><circle cx="24" cy="10" r="6"/><path d="M24 4 V16 M18 10 H30"/>',
+    bow: '<path d="M35 4 Q9 24 35 44"/><path d="M35 4 L35 44"/><path d="M11 24 L40 24"/><path d="M40 24 L32 18 M40 24 L32 30"/>',
+    shield: '<path d="M24 4 L40 9 V23 Q40 37 24 44 Q8 37 8 23 V9 Z"/><path d="M24 11 V37 M14 18 H34"/>',
+    armor: '<path d="M17 6 L9 12 L13 21 L15 18 V42 H33 V18 L35 21 L39 12 L31 6 Q24 13 17 6 Z"/><path d="M15 29 H33 M24 14 V42"/>'
   };
-  const key = !it ? "melee" : it.kind === "weapon" ? (it.slot === "bow" ? "bow" : "melee") : it.kind;
   return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[key] || p.melee) + '</svg>';
+}
+function gearFootprint(it){
+  /* Diablo 式佔格：弓／長柄 1×3、短武器 1×2、盔甲／盾牌 2×2 */
+  if (!it) return [1, 1];
+  if (it.kind === "armor" || it.kind === "shield") return [2, 2];
+  if (it.slot === "bow" || /矛|杖|戟/.test(it.name)) return [1, 3];
+  return [1, 2];
 }
 function gearSlotLabel(slot){ return slot === "melee" ? "武器" : slot === "bow" ? "遠程武器" : slot === "armor" ? "盔甲" : "盾牌"; }
 function renderGear(){
@@ -5043,39 +5153,43 @@ function renderGear(){
   const slotCell = (slot) => {
     const it = equippedIn(u, slot);
     const sel = __gearSel && __gearSel.type === "equip" && __gearSel.slot === slot;
-    if (!it) return '<button type="button" class="gear-cell empty-slot" data-drop-slot="' + slot + '" aria-label="' + gearSlotLabel(slot) + '格（空），把背包物品拖到這裡穿上">' +
-      '<span class="gc-slot">' + gearSlotLabel(slot) + '</span><span class="gc-name">（未裝備）</span></button>';
-    return '<button type="button" class="gear-cell' + (sel? " selected": "") + '" data-drop-slot="' + slot + '" data-drag-equip="' + slot + '" ' +
-      'title="' + it.name + '：' + itemDesc(it) + '（拖回背包卸下，或點選後點背包格）" ' +
+    if (!it) return '<button type="button" class="gear-cell empty-slot pd-' + slot + '" data-drop-slot="' + slot + '" aria-label="' + gearSlotLabel(slot) + '格（空），把背包物品拖到這裡穿上">' +
+      '<span class="gc-slot">' + gearSlotLabel(slot) + '</span><span class="gc-icon">' + gearIconSVG(null, slot) + '</span><span class="gc-name">（空）</span></button>';
+    return '<button type="button" class="gear-cell pd-' + slot + (sel? " selected": "") + '" data-drop-slot="' + slot + '" data-drag-equip="' + slot + '" ' +
+      'title="' + it.name + '：' + itemDesc(it) + '（拖回背包卸下）" ' +
       'aria-label="已裝備' + gearSlotLabel(slot) + '：' + it.name + '，' + itemDesc(it) + '。拖回背包卸下">' +
       '<span class="gc-slot">' + gearSlotLabel(slot) + '</span><span class="gc-icon">' + gearIconSVG(it) + '</span>' +
       '<span class="gc-name">' + it.name + '</span></button>';
   };
-  const worn = '<div class="equip-slots">' + slotCell("melee") + slotCell("bow") + slotCell("armor") + slotCell("shield") + '</div>' +
-    '<div class="gear-row"><span class="slot">護甲值</span><span class="it">' + armorOf(u) +
+  const worn = '<div class="paperdoll">' +
+    '<img class="pd-body" src="' + u.sprite + '" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false">' +
+    slotCell("armor") + slotCell("melee") + slotCell("shield") + slotCell("bow") + '</div>' +
+    '<div class="gear-row"><span class="slot">護甲</span><span class="it">' + armorOf(u) +
     '<small>盔甲 ' + ((u.equip && u.equip.armor) || 0) + '＋盾牌 ' + ((u.shieldItem && u.shieldItem.armor) || 0) +
-    (relicMod("rDef")? '＋本趟加成橡木心 1': '') + '；被攻擊時先扣護甲</small></span></div>' +
+    (relicMod("rDef")? '＋本趟加成 1': '') + '</small></span></div>' +
     (() => { const load = loadOf(u), capL = loadCap(u), over = load > capL;
       return '<div class="gear-row"><span class="slot">負重</span><span class="it' + (over? ' load-over': '') + '">' + load + ' / ' + capL +
-      (over? '（超重！所有 move 速度 +10% 變慢）': '') +
-      '<small>上限＝職業基底 ' + (LOAD_BASE[u.defId] || 9) + '＋力量修正 ' + (attrMod(u.attrs.str) >= 0? "+": "") + attrMod(u.attrs.str) +
-      '；' + loadBreakdown(u).map(r => r.label + ' ' + r.weight).join('＋') +
-      '。藥水、解毒劑重量 0；背包無容量上限，超重只影響速度。營地「戰利品」可賣出背包物品（約半價）。</small></span></div>'; })();
+      (over? '（超重，速度變慢）': '') +
+      '<small>' + loadBreakdown(u).map(r => r.label + ' ' + r.weight).join('＋') + '</small></span></div>'; })();
+  let bagArea = 0;
   const bagCells = G.backpack.map((it, idx) => {
     const sel = __gearSel && __gearSel.type === "bag" && __gearSel.idx === idx;
     const owner = (G.party.find(x => x.defId === it.owner) || {}).name || "—";
     const conflict = equipConflictNote(u, it);
+    const fp = gearFootprint(it); bagArea += fp[0] * fp[1];
     return '<button type="button" class="gear-cell' + (sel? " selected": "") + '" data-bag-idx="' + idx + '" data-drag-bag="' + idx + '" ' +
-      'title="' + it.name + '：' + itemDesc(it) + '・由' + owner + '攜帶・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '・⚠ ' + conflict: '') + '（拖到' + gearSlotLabel(gearSlotOf(it)) + '格給' + u.name + '穿上）" ' +
-      'aria-label="背包：' + it.name + '，' + itemDesc(it) + '，由' + owner + '攜帶。拖到' + gearSlotLabel(gearSlotOf(it)) + '格穿上">' +
-      '<span class="gc-icon">' + gearIconSVG(it) + '</span><span class="gc-name">' + it.name + '</span>' +
-      '<span class="gc-owner">' + owner + '攜帶</span></button>';
+      'style="grid-column:span ' + fp[0] + ';grid-row:span ' + fp[1] + '" ' +
+      'title="' + it.name + '：' + itemDesc(it) + '・共同背包，由' + owner + '攜帶（只計負重）・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '・⚠ ' + conflict: '') + '" ' +
+      'aria-label="共同背包：' + it.name + '，' + itemDesc(it) + '，由' + owner + '攜帶。拖到' + gearSlotLabel(gearSlotOf(it)) + '格給' + u.name + '穿上">' +
+      '<span class="gc-carrier" title="攜帶者：' + owner + '（只計負重）">' + owner.charAt(0) + '</span>' +
+      '<span class="gc-icon">' + gearIconSVG(it) + '</span><span class="gc-name">' + it.name + '</span></button>';
   }).join("");
-  const emptyCount = Math.max(0, 12 - G.backpack.length);
+  const emptyCount = Math.max(0, 24 - bagArea);
   const emptyCells = Array.from({ length: emptyCount }, () =>
     '<div class="gear-cell empty-cell" data-drop-bag="1" aria-hidden="true"></div>').join("");
   const bag = '<div class="bag-grid" id="bagGrid" data-drop-bag="1">' + bagCells + emptyCells + '</div>' +
-    (G.backpack.length? "" : '<p class="sub" style="margin:8px 0 0">背包是空的。菁英／首領掉落的裝備、哥布林皮甲會進到這裡。</p>');
+    '<p class="bag-legend">右上角小字＝攜帶者，只計她的負重，誰都能穿。' +
+    (G.backpack.length? "" : '背包是空的，掉落裝備會進到這裡。') + '</p>';
   let detail = "";
   if (__gearSel && __gearSel.type === "bag"){
     const it = G.backpack[__gearSel.idx];
@@ -5083,32 +5197,30 @@ function renderGear(){
       const owner = (G.party.find(x => x.defId === it.owner) || {}).name || "—";
       const conflict = equipConflictNote(u, it);
       detail = '<div class="gear-detail"><b>' + it.name + '</b>（' + gearSlotLabel(gearSlotOf(it)) + '）：' + itemDesc(it) +
-        '・由' + owner + '攜帶（計入她的負重）・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '<br>⚠ ' + conflict: '') +
-        '<br>拖到左邊「' + gearSlotLabel(gearSlotOf(it)) + '」格，或直接點該格，給' + u.name + '穿上。' +
+        '・由' + owner + '攜帶・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '<br>⚠ ' + conflict: '') +
         ' <button type="button" class="btn small" data-gear-action="equip">給' + u.name + '穿上</button></div>';
     }
   } else if (__gearSel && __gearSel.type === "equip"){
     const it = equippedIn(u, __gearSel.slot);
     if (it) detail = '<div class="gear-detail"><b>' + it.name + '</b>（已裝備・' + gearSlotLabel(__gearSel.slot) + '）：' + itemDesc(it) +
-      '<br>拖回背包格，或點任一背包空格，卸下收回背包。' +
       ' <button type="button" class="btn small" data-gear-action="unequip">卸下收回背包</button></div>';
   }
-  const cap = (n, c) => n + ' / ' + c + (n > c? '（掉落額外持有）': '');
+  const cap = (n, c) => n + ' / ' + c + (n > c? '（額外持有）': '');
   const consumRows = [
-    ["🍞 口糧", cap(u.rations || 0, RATION_CAP), u.name + "自己持有；踏上危險旅途時軍需官擲骰決定消耗與分級回復（10+ 全員各 1d6／7–9 血量比例最低者（目前 HP ÷ 最大 HP 最低） 1d6／6− 不回復），回營 1 金/份買滿"],
-    ["🧪 治療藥水", cap(u.potions || 0, POTION_CAP), u.name + "自己持有；戰術排「喝藥水」消耗自己的，回復 2d4+2 HP"]
+    ["🍞 口糧", cap(u.rations || 0, RATION_CAP), "旅途消耗與回復"],
+    ["🧪 治療藥水", cap(u.potions || 0, POTION_CAP), "戰術「喝藥水」回復 HP"]
   ];
   if (u.defId === "hai"){
-    consumRows.push(["🌿 藥草", cap(u.herbs, 2), "海茵潔治療藥草消耗 1 份"]);
-    consumRows.push(["🧴 解毒劑", cap(u.antidotes || 0, 3), "海茵潔持有；戰術排「用解毒劑」解除負面狀態"]);
+    consumRows.push(["🌿 藥草", cap(u.herbs, 2), "治療藥草消耗"]);
+    consumRows.push(["🧴 解毒劑", cap(u.antidotes || 0, 3), "解除負面狀態"]);
   }
-  if (u.bow || u.ammo > 0) consumRows.push(["🏹 箭矢", cap(u.ammo, AMMO_CAP), u.name + "持有（持遠程武器者各自持有）；射擊平常不耗，6− 時浪費 1 支" + (u.defId === "gus"? "（古斯比琪 6− 50/50 分支）": "") + "，戰鬥結束未射中的箭 50% 回收，回營補滿"]);
+  if (u.bow || u.ammo > 0) consumRows.push(["🏹 箭矢", cap(u.ammo, AMMO_CAP), "射擊失手才耗"]);
   const consum = consumRows.map(r => '<div class="gear-row"><span class="it">' + r[0] + '<small>' + r[2] + '</small></span><b>' + r[1] + '</b></div>').join("");
   el.innerHTML =
     '<div class="gear-cols">' +
     '<div class="char-box"><h3 class="pxfont">' + u.name + ' 已裝備</h3>' + worn + '</div>' +
-    '<div class="char-box"><h3 class="pxfont">背包（' + G.backpack.length + ' 件）</h3>' + bag +
-    '<h3 class="pxfont" style="margin-top:14px">' + u.name + ' 的消耗品（回營補滿到上限）</h3>' + consum + '</div>' +
+    '<div class="char-box"><h3 class="pxfont">共同背包（全隊共用・' + G.backpack.length + ' 件）</h3>' + bag +
+    '<h3 class="pxfont" style="margin-top:14px">' + u.name + ' 的消耗品（個人持有）</h3>' + consum + '</div>' +
     '</div>' + detail +
     '<div class="gear-status" aria-live="polite">' + __gearMsg + '</div>';
 }
@@ -5241,8 +5353,12 @@ function atbTokenFor(u){
   if (el) return el;
   el = document.createElement("div");
   if (u.isEnemy){
-    el.className = "atb-token enemy" + (u.sprite? " sprite-" + u.sprite: "") + (u.boss? " boss": u.elite? " elite": "");
-    if (u.sprite && ENEMY_FACE_DATA[u.sprite]) el.innerHTML = '<img src="' + ENEMY_FACE_DATA[u.sprite] + '" alt="">';
+    /* 座狼沒有獨立圖：用騎兵圖下半的狼頭裁切當頭像，不用「座」字 */
+    const isWarg = u.kind === "warg";
+    const spriteKey = u.sprite || (isWarg ? ((u.riderRef && u.riderRef.sprite) || "warg-rider-spear") : null);
+    el.className = "atb-token enemy" + (isWarg ? " sprite-warg-mount" : spriteKey ? " sprite-" + spriteKey : "") + (u.boss? " boss": u.elite? " elite": "");
+    if (isWarg && ENEMY_SPRITE_DATA[spriteKey]) el.innerHTML = '<img src="' + ENEMY_SPRITE_DATA[spriteKey] + '" alt="">';
+    else if (spriteKey && ENEMY_FACE_DATA[spriteKey]) el.innerHTML = '<img src="' + ENEMY_FACE_DATA[spriteKey] + '" alt="">';
     else { el.textContent = u.name.replace("菁英・", "").charAt(0); el.style.background = u.color; }
   } else {
     el.className = "atb-token hero";
@@ -5337,21 +5453,23 @@ function renderFormation(msg){
   if (st) st.textContent = msg || formationSummary();
   renderJourneyRoles();
 }
-/* 旅途職責指派：三個下拉選單，不可兼任——選到別人正在擔任的職責時兩人自動交換 */
+/* 旅途職責指派：點頭像指派（不用下拉選單），不可兼任——點到別人正在擔任的職責時兩人自動交換 */
 function renderJourneyRoles(msg){
   const el = $("journeyRoles");
   if (!el) return;
   G.journeyRoles = normalizeJourneyRoles(G.journeyRoles);
   el.innerHTML = JOURNEY_ROLE_DEF.map(d => {
     const cur = G.journeyRoles[d.key];
-    const opts = G.party.map(u => {
+    const picks = G.party.map(u => {
       const m = attrMod(u.attrs.wis);
-      return '<option value="' + u.defId + '"' + (u.defId === cur? " selected": "") + '>' +
-        u.name + '（睿智 ' + u.attrs.wis + '，' + (m >= 0? "+": "") + m + '）</option>';
+      const sel = u.defId === cur;
+      return '<button type="button" class="jrole-pick' + (sel? " sel": "") + '" data-journey-role="' + d.key + '" data-hero-id="' + u.defId + '" aria-pressed="' + (sel? "true": "false") + '" aria-label="指派' + u.name + '擔任' + d.name + '">' +
+        '<img src="' + u.face + '" alt=""><span class="jn">' + u.name + '</span>' +
+        '<span class="jw">睿智 ' + u.attrs.wis + '（' + (m >= 0? "+": "") + m + '）</span></button>';
     }).join("");
-    return '<div class="journey-role"><label for="jrole-' + d.key + '">' + d.icon + ' ' + d.name + '</label>' +
-      '<div class="jdesc">' + d.text + ' <span class="rule-tip" tabindex="0" data-tip="' + d.desc + '">規則 ⓘ</span></div>' +
-      '<select id="jrole-' + d.key + '" data-journey-role="' + d.key + '" aria-label="指派' + d.name + '">' + opts + '</select></div>';
+    return '<div class="journey-role"><label>' + d.icon + ' ' + d.name + '</label>' +
+      '<div class="jdesc">' + d.text + ' <span class="rule-tip" tabindex="0" role="img" aria-label="' + d.name + '規則" data-tip="' + d.desc + '">ⓘ</span></div>' +
+      '<div class="jrole-picks" role="group" aria-label="指派' + d.name + '">' + picks + '</div></div>';
   }).join("");
   const st = $("journeyRoleStatus");
   if (st) st.textContent = msg || ("目前職責：" + journeyRolesSummary() + "。指派會自動存檔。");
@@ -5359,11 +5477,11 @@ function renderJourneyRoles(msg){
 (function bindJourneyRoles(){
   const el = $("journeyRoles");
   if (!el) return;
-  el.addEventListener("change", (ev) => {
-    const sel = ev.target.closest("[data-journey-role]");
-    if (!sel) return;
-    const key = sel.dataset.journeyRole;
-    const newId = sel.value;
+  el.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-journey-role][data-hero-id]");
+    if (!btn) return;
+    const key = btn.dataset.journeyRole;
+    const newId = btn.dataset.heroId;
     G.journeyRoles = normalizeJourneyRoles(G.journeyRoles);
     const oldId = G.journeyRoles[key];
     if (newId === oldId) return;
@@ -5640,30 +5758,37 @@ const el = $("skillTree");
 if (!el) return;
 __renderCharTabs();
 el.innerHTML = G.party.map((u, ci) => { if(ci!==__charSel) return "";
-const basic = u.allSkills.filter(k => SKILLS[k].basic && !(u.defId === "gus" && k === "missile")).map(k => '<div class="node learned"><div class="nn">' + SKILLS[k].name + '</div><div class="nd">' + SKILLS[k].desc + '</div><div class="req">基本 move（起始持有）</div></div>').join("");
-/* 古斯比琪魔法飛彈：不是基本 move、不是起始持有；學會升級 move「施法」後才開放，不進升級池 */
-const gusMissile = u.defId === "gus"? '<div class="branch"><div class="bname">劇情法術</div><div class="nodes"><div class="node' + (hasMove(u, "gusCast")? " learned": " locked") + '"><div class="nn">施法・魔法飛彈</div><div class="nd">' + SKILLS.missile.desc + '</div><div class="req">' + (hasMove(u, "gusCast")? "已開放（已學會「施法」，可排進戰術）": "未學會——先學升級 move「施法」後開放") + '</div></div></div></div>': "";
+const basic = u.allSkills.filter(k => SKILLS[k].basic && !(u.defId === "gus" && k === "missile")).map(k => '<div class="node learned"><div class="nn">' + SKILLS[k].name + '</div><div class="nd">' + SKILLS[k].desc + '</div><div class="req">基本 move</div></div>').join("");
+/* 古斯比琪魔法飛彈：學會升級 move「施法」後才開放，不進升級池 */
+const gusMissile = u.defId === "gus"? '<div class="branch"><div class="bname">劇情法術</div><div class="nodes"><div class="node' + (hasMove(u, "gusCast")? " learned": " locked") + '"><div class="nn">施法・魔法飛彈</div><div class="nd">' + SKILLS.missile.desc + '</div><div class="req">' + (hasMove(u, "gusCast")? "已開放": "先學「施法」後開放") + '</div></div></div></div>': "";
 const nodeHTML = (n) => {
 const learned = hasMove(u, n.id);
 const preOk = !n.pre || hasMove(u, n.pre);
 const lvOk = u.lv >= n.reqLv;
 const can = !learned && u.skillPoints > 0 && preOk && lvOk;
-const reqText = learned? "已學會" : !lvOk? "需要 Lv." + n.reqLv + "（目前 Lv." + u.lv + "）" : !preOk? "前置：先學「" + nodeName(n.pre) + "」" : u.skillPoints <= 0? "待選次數不足（升級後可選）" : "可選擇（消耗 1 次待選）";
-return '<div class="node' + (learned? " learned": can? "": " locked") + '"><div class="nn">' + n.name + (n.kind === "spell"? ' <span style="font-size:11px;color:var(--accent-ink)">法術</span>': "") + '</div>' +
-'<div class="nd">' + n.desc + '</div><div class="req">Lv.' + n.reqLv + ' 後可選｜' + reqText + '</div>' +
+const reqText = learned? "已學會" : !lvOk? "需要 Lv." + n.reqLv : !preOk? "前置：「" + nodeName(n.pre) + "」" : u.skillPoints <= 0? "待選次數不足" : "可選擇";
+return '<div class="node' + (learned? " learned": can? "": " locked") + '"><div class="nn">' + n.name + '</div>' +
+'<div class="nd">' + n.desc + '</div><div class="req">' + reqText + '</div>' +
 (learned? "": '<button class="btn small" data-learn="' + n.id + '" data-c="' + ci + '" ' + (can? "": "disabled") + '>選擇</button>') + '</div>';
 };
 const pool = poolFor(u.defId);
 const moves = pool.filter(n => n.kind === "move").map(nodeHTML).join("");
-const spells = pool.filter(n => n.kind === "spell").map(nodeHTML).join("");
+const spellPool = pool.filter(n => n.kind === "spell");
+const ringName = { 1:"一環", 2:"二環", 3:"三環", 4:"四環", 5:"五環" };
+const spellbook = spellPool.length
+  ? '<details class="spellbook"' + (u.skillPoints > 0 ? " open" : "") + '><summary>📖 法術書（待選 ' + u.skillPoints + ' 次・與 move 共用' + (u.defId === "gus" && !hasMove(u, "gusCast") ? '・學「施法」後可選' : '') + '）</summary>' +
+    [1,2,3,4,5].map(ring => {
+      const inRing = spellPool.filter(n => (n.ring || n.reqLv) === ring);
+      if (!inRing.length) return "";
+      return '<div class="spell-ring"><div class="sr-name">' + ringName[ring] + '法術</div><div class="nodes">' + inRing.map(nodeHTML).join("") + '</div></div>';
+    }).join("") + '</details>'
+  : "";
 const legacy = (u.legacyLearned && u.legacyLearned.length)? '<div style="font-size:12.5px;color:var(--ink-soft);margin-top:8px">舊版已學技能（' + u.legacyLearned.length + ' 招）保留紀錄。</div>': "";
 const canRespec = G.mode === "camp" && (u.learned.length || Object.values(u.attrAllocated || {}).some(v => v > 0));
 return '<div class="tree-char"><h3 class="pxfont"><img class="tavatar" src="' + u.avatar + '" alt="">' + u.name + ' <span style="font-size:12px;letter-spacing:.12em;color:var(--accent-ink)">' + u.en.toUpperCase() + '</span>' +
-'<span style="font-size:13px">Lv.' + u.lv + '｜待選 move <b>' + u.skillPoints + '</b> 次' + (spells? '｜待選法術 <b>' + u.skillPoints + '</b> 次（與 move 共用）': '') + '</span></h3>' +
-'<div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px">在這裡選升級 move；施法者也可改選新法術（法術不是 move）。待選 move 與待選法術分開列出、共用同一次升級選擇。魔法飛彈靠劇情得到，不在升級池。未選的次數會保留。</div>' +
-'<div class="branch"><div class="bname">升級 move（' + pool.filter(n => n.kind === "move").length + ' 個｜待選 ' + u.skillPoints + ' 次）</div><div class="nodes">' + moves + '</div></div>' +
-(spells? '<div class="branch"><div class="bname">秘法法術（待選 ' + u.skillPoints + ' 次，與 move 共用同一次選擇；不計入 move 數量）</div><div class="nodes">' + spells + '</div></div>': "") +
-gusMissile +
+'<span style="font-size:13px">Lv.' + u.lv + '｜待選 <b>' + u.skillPoints + '</b> 次</span></h3>' +
+'<div class="branch"><div class="bname">升級 move</div><div class="nodes">' + moves + '</div></div>' +
+spellbook + gusMissile +
 '<div class="branch"><div class="bname">基本 move</div><div class="nodes">' + basic + '</div></div>' + legacy +
 (canRespec? '<div style="margin-top:10px"><button class="btn small" data-respec="' + ci + '">在營地重置升級選擇</button></div>': "") +
 '</div>';
@@ -5741,7 +5866,7 @@ G.party.forEach(u => { ensureGear(u); parts.push('<div>' + itemIcon(u.weapon) + 
 parts.push('<div>消耗品（個人持有）：' + consumSummary() + '</div>');
 if (G.backpack.length) G.backpack.forEach((it, idx) => {
 const inCamp = G.mode === "camp";
-parts.push('<div>🎒 背包：' + itemIcon(it) + ' ' + it.name + '（' + itemDesc(it) + '・由' + ((G.party.find(x => x.defId === it.owner) || {}).name || "—") + '攜帶） <button class="btn small" data-sell-idx="' + idx + '"' + (inCamp ? "" : ' disabled title="賣出只能在營地使用"') + '>' + (inCamp ? "賣出（" + sellPrice(it) + " 金）" : "回營地賣出（" + sellPrice(it) + " 金）") + '</button></div>');
+parts.push('<div>🎒 共同背包：' + itemIcon(it) + ' ' + it.name + '（' + itemDesc(it) + '・由' + ((G.party.find(x => x.defId === it.owner) || {}).name || "—") + '攜帶） <button class="btn small" data-sell-idx="' + idx + '"' + (inCamp ? "" : ' disabled title="賣出只能在營地使用"') + '>' + (inCamp ? "賣出（" + sellPrice(it) + " 金）" : "回營地賣出（" + sellPrice(it) + " 金）") + '</button></div>');
 });
 else parts.push('<div><span class="empty">背包是空的——掉落裝備進背包，到「人物 → 裝備」穿上。</span></div>');
 if (G.relics.length) G.relics.forEach(id => { const r = RELICS.find(x => x.id === id); if (r) parts.push('<div>🎁 <b>' + r.name + '</b> — ' + r.desc + '</div>');});
@@ -5765,11 +5890,12 @@ renderRelics(); if (typeof renderGear === "function") renderGear(); syncControls
 function renderBonds(){
 const el = $("bondsPanel");
 if (!el) return;
+const selId = (G.party[__charSel] || {}).defId;
 const rows = [
-{ key:"haiXiang", text:"海茵潔 → 香卓莉爾：「香卓莉爾答應教我黑魔法，我想證明自己學得會」", cond:"學會第一個黑魔法（之後才學）", count:null},
-{ key:"gusHai", text:"古斯比琪 → 海茵潔：「她的藥草救過我，我會擋在她前面」", cond:"保衛海茵潔累計", need:10},
-{ key:"xiangGus", text:"香卓莉爾 → 古斯比琪：「她的歌讓我安心施法」", cond:"古斯比琪增傷香卓莉爾累計", need:10}
-];
+{ key:"haiXiang", who:["hai","xiang"], text:"海茵潔 → 香卓莉爾：「香卓莉爾答應教我黑魔法，我想證明自己學得會」", cond:"學會第一個黑魔法（之後才學）", count:null},
+{ key:"gusHai", who:["gus","hai"], text:"古斯比琪 → 海茵潔：「她的藥草救過我，我會擋在她前面」", cond:"保衛海茵潔累計", need:10},
+{ key:"xiangGus", who:["xiang","gus"], text:"香卓莉爾 → 古斯比琪：「她的歌讓我安心施法」", cond:"古斯比琪增傷香卓莉爾累計", need:10}
+].filter(r => !selId || r.who.includes(selId));
 el.innerHTML = rows.map(r => {
 const b = G.bonds[r.key] || { stage:0, count:0};
 const prog = r.need? (b.count + " / " + (r.need * (b.stage + 1)) + " 次"): "尚未開始";
@@ -5824,13 +5950,23 @@ h += '<span class="zone-hint">到過的場次都能選，進度記號（最遠�
 }
 $("zoneTabs").innerHTML = h;
 }
+function setZoneBar(open){
+  const bar = $("zoneBar"), btn = $("zoneToggle"), hint = $("zoneToggleHint");
+  if (!bar || !btn) return;
+  bar.classList.toggle("collapsed", !open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (hint) hint.textContent = open ? "收起 ▾" : "換區域／場次 ▸";
+}
+$("zoneToggle").addEventListener("click", () => {
+  setZoneBar($("zoneBar").classList.contains("collapsed"));
+});
 $("zoneTabs").addEventListener("click", (ev) => {
 const stEl = ev.target.closest("[data-stage]");
 if (stEl &&!stEl.disabled && G.mode === "camp"){
 const st = +stEl.dataset.stage;
 G.encountersInZone = st - 1;
 log("🗺 出發場次選定：" + ZONES[G.zone].name + " 第 " + st + " 場" + (st === BOSS_EVERY? "（首領）": "") + "。", "sys");
-renderZoneTabs(); syncControls(); scheduleSave();
+renderZoneTabs(); syncControls(); scheduleSave(); setZoneBar(false); /* 選好場次收回一行 */
 return;
 }
 const el = ev.target.closest("[data-zone]");
@@ -5996,7 +6132,8 @@ requestAnimationFrame(frame);
 let _ac = null;
 const _lastSfx = {};
 function sfx(name){
-  if (G.settings.muted) return; /* 靜音時不建立、不觸發任何 oscillator */
+  const vol = typeof G.settings.volume === "number" ? Math.max(0, Math.min(1, G.settings.volume)) : 1;
+  if (G.settings.muted || vol <= 0) return; /* 靜音時不建立、不觸發任何 oscillator */
   try {
     if (!_ac){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; _ac = new AC(); }
     if (_ac.state === "suspended") _ac.resume();
@@ -6004,7 +6141,7 @@ function sfx(name){
     if (_lastSfx[name] && now - _lastSfx[name] < 70) return;
     _lastSfx[name] = now;
     const t = _ac.currentTime;
-    const g = _ac.createGain(); g.gain.value = 0.12; g.connect(_ac.destination);
+    const g = _ac.createGain(); g.gain.value = 0.12 * vol; g.connect(_ac.destination);
     const tone = (freq, t0, dur, type, slideTo) => {
       const o = _ac.createOscillator(); o.type = type || "square";
       o.frequency.setValueAtTime(freq, t + t0);
@@ -6060,7 +6197,7 @@ inventory: Object.assign({}, G.inventory),
 maxStage: G.maxStage.slice(),
 run: { wave:G.run.wave, bestWave:G.run.bestWave, campSupplies:{ atk:G.supplies.atk, hp:G.supplies.hp, spd:G.supplies.spd }, runActive:G.runActive },
 waveStartSnapshot: G.snapshot,
-settings: { speed:G.speed, muted:G.settings.muted, autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath },
+settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath },
 optimizer: { backup:G.optimizer.backup, dirtyByHero:G.optimizer.dirtyByHero },
 logEntries: logEntries.slice(-500), logCount: logCount, /* 紀錄歷史進存檔（S2-002）：最近 500 條，重新整理後還原 */
 extra: { zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun }
@@ -6121,6 +6258,7 @@ function applySave(d){
   }
   if (d.settings){
     G.settings.muted = !!d.settings.muted;
+    G.settings.volume = Math.max(0, Math.min(1, num(d.settings.volume, 1))); /* 舊存檔無音量欄位 → 預設全開，相容 */
     G.settings.autoRetry = d.settings.autoRetry !== false;
     G.settings.autoCampOnDeath = !!d.settings.autoCampOnDeath;
     const sp = num(d.settings.speed, 1);
@@ -6267,7 +6405,7 @@ function loadGame(){
     log("⚠ 存檔載入失敗（" + ((e && e.message) || e) + "），原始存檔已另存備份，本次以新局開始；請把戰鬥紀錄複製回報。", "bad");
     return false;
   }
-  log("💾 已載入存檔（" + (d.version === 1 ? "舊版存檔已遷移：等級、站位、金幣、斗篷草、祭壇保留，戰術換現行預設" : GAME_VERSION) + "）：三人 Lv." + G.party.map(u => u.lv).join(" / ") + "、金幣 " + G.gold + "、斗篷草 " + G.stardust + (Array.isArray(d.logEntries) && d.logEntries.length ? "；冒險紀錄已還原 " + Math.min(500, d.logEntries.length) + " 條" : "") + (G._restoredMidBattle ? "；上次在第 " + G._restoredMidBattle + " 場戰鬥中離開，該場未完成不計進度，下次出發仍從第 " + G._restoredMidBattle + " 場開始" : "") + (G._voidedBattleExp ? "；未完成場次的暫存經驗 " + G._voidedBattleExp + " 已作廢（重打該場重新計算，不重複入帳）" : "") + (G._clearedRelicsOnLoad ? "；本趟加成 " + G._clearedRelicsOnLoad + " 件已清除（回營不保留）" : "") + "——在營地按「出發冒險」接著玩。", "sys");
+  log("💾 已載入存檔（" + (d.version === 1 ? "舊版存檔已遷移：等級、站位、金幣、斗篷草、祭壇保留，戰術換現行預設" : GAME_VERSION) + "）：三人 Lv." + G.party.map(u => u.lv).join(" / ") + "、金幣 " + G.gold + "、斗篷草 " + G.stardust + (Array.isArray(d.logEntries) && d.logEntries.length ? "；冒險紀錄已還原 " + Math.min(500, d.logEntries.length) + " 條" : "") + (G._restoredMidBattle ? "；上次在第 " + G._restoredMidBattle + " 場戰鬥中離開，該場未完成不計進度，下次出發仍從第 " + G._restoredMidBattle + " 場開始" : "") + (G._voidedBattleExp ? "；未完成場次的暫存經驗 " + G._voidedBattleExp + " 已作廢（重打該場重新計算，不重複計算）" : "") + (G._clearedRelicsOnLoad ? "；本趟加成 " + G._clearedRelicsOnLoad + " 件已清除（回營不保留）" : "") + "——在營地按「出發冒險」接著玩。", "sys");
   return true;
 }
 /* ---------- 備份存檔還原 ----------
@@ -6405,7 +6543,7 @@ function renderSupplies(){
       '<div class="price2">' + (maxed ? "已滿級" : "本次價格 " + price + " 金" + (next !== null ? "｜買後下一次 " + next + " 金" : "｜買後滿級")) + '</div></div>' +
       '<button class="btn small" data-supply="' + s.id + '" ' + (maxed || !inCamp || G.gold < price ? "disabled" : "") + '>' + (maxed ? "已滿級" : !inCamp ? "回營地購買" : "買 " + price + " 金") + '</button></div>';
   }).join("");
-  h += '<div class="upg"><div class="info"><div class="nm">消耗品（個人持有・回營自動補滿）</div><div class="ds">' + consumSummary() + '。回營依個人自動扣金幣補滿到上限，錢不夠才提示選先補哪樣。冒險頁上方藥水按鈕會用持有者的藥水回復最虛弱隊友 2d4+2。</div></div></div>';
+  h += '<div class="upg"><div class="info"><div class="nm">消耗品（個人持有・回營自動補滿）</div><div class="ds">' + consumSummary() + '</div></div></div>';
 el.innerHTML = h;
 }
 $("supplies").addEventListener("click", (ev) => {
@@ -6455,22 +6593,72 @@ $("altar").addEventListener("click", (ev) => {
   renderAltar(); scheduleSave();
 });
 
-/* ---------------- 設定開關 ---------------- */
+/* ---------------- 設定頁：音量／開關／存檔／讀檔／回主畫面 ---------------- */
 function renderSettings(){
   const el = $("settingsPanel");
   if (!el) return;
   const tgl = (key, on) => '<button class="btn small tgl' + (on ? " on" : "") + '" data-set="' + key + '">' + (on ? "開" : "關") + '</button>';
+  const volPct = Math.round((typeof G.settings.volume === "number" ? Math.max(0, Math.min(1, G.settings.volume)) : 1) * 100);
   el.innerHTML =
-    '<div class="toggle-row"><div class="info"><b>自動輪迴</b><div class="ds">全滅結算後自動重新出發（預設開）</div></div>' + tgl("autoRetry", G.settings.autoRetry) + '</div>' +
-    '<div class="toggle-row"><div class="info"><b>倒下自動回營</b><div class="ds">任一隊員倒下就自動回營入池休整；開啟時不跳倒下提示（預設關）</div></div>' + tgl("autoCampOnDeath", G.settings.autoCampOnDeath) + '</div>' +
-    '<div class="toggle-row"><div class="info"><b>8-bit 音效</b><div class="ds">攻擊／法術／治療／升級／全滅／購買，瀏覽器即時合成、不外連音檔（預設開）</div></div>' + tgl("sound", !G.settings.muted) + '</div>';
+    '<div class="vol-row"><div class="info"><b>音量</b><div class="ds">提示音大小</div></div>' +
+    '<input type="range" id="volRange" min="0" max="100" step="5" value="' + volPct + '" aria-label="音量">' +
+    '<span class="vol-val" id="volVal">' + volPct + '%</span>' +
+    '<button class="btn small" type="button" data-sfx-test="1">試聽</button></div>' +
+    '<div class="toggle-row"><div class="info"><b>音效</b><div class="ds">攻擊／法術／治療等提示音</div></div>' + tgl("sound", !G.settings.muted) + '</div>' +
+    '<div class="toggle-row"><div class="info"><b>自動輪迴</b><div class="ds">全滅結算後自動重新出發</div></div>' + tgl("autoRetry", G.settings.autoRetry) + '</div>' +
+    '<div class="toggle-row"><div class="info"><b>倒下自動回營</b><div class="ds">任一隊員倒下就自動回營休整</div></div>' + tgl("autoCampOnDeath", G.settings.autoCampOnDeath) + '</div>';
 }
 $("settingsPanel").addEventListener("click", (ev) => {
+  const test = ev.target.closest("[data-sfx-test]");
+  if (test){
+    if (G.settings.muted){ G.settings.muted = false; renderSettings(); scheduleSave(); }
+    if (!(G.settings.volume > 0)){ G.settings.volume = 0.6; renderSettings(); scheduleSave(); }
+    sfx("buy");
+    return;
+  }
   const b = ev.target.closest("[data-set]");
   if (!b) return;
   if (b.dataset.set === "sound") G.settings.muted = !G.settings.muted;
   else G.settings[b.dataset.set] = !G.settings[b.dataset.set];
   renderSettings(); scheduleSave();
+});
+$("settingsPanel").addEventListener("input", (ev) => {
+  if (!ev.target || ev.target.id !== "volRange") return;
+  G.settings.volume = Math.max(0, Math.min(1, (+ev.target.value || 0) / 100));
+  const v = $("volVal"); if (v) v.textContent = Math.round(G.settings.volume * 100) + "%";
+  scheduleSave();
+});
+let _loadArmed = false;
+$("btnManualSave").addEventListener("click", () => {
+  if (_restorePending){ updateSaveNote("⚠ 備份還原提示處理中，暫時不能存檔。"); return; }
+  saveGame();
+  updateSaveNote();
+  log("💾 已手動存檔。", "sys");
+});
+$("btnManualLoad").addEventListener("click", () => {
+  const btn = $("btnManualLoad");
+  if (!_loadArmed){
+    _loadArmed = true;
+    btn.textContent = "📂 再按一次讀檔（覆蓋目前進度）";
+    return;
+  }
+  _loadArmed = false;
+  btn.textContent = "📂 讀檔";
+  const d = readSave();
+  if (!d){ updateSaveNote("尚無存檔可讀。"); return; }
+  try { applySave(d); }
+  catch(e){ updateSaveNote("⚠ 讀檔失敗（" + ((e && e.message) || e) + "），目前進度未更動。"); return; }
+  ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
+   "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
+   "syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
+    if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} }
+  });
+  updateSaveNote();
+  log("📂 已讀檔，回到存檔時的進度——在營地按「出發冒險」接著玩。", "sys");
+});
+$("btnGoTitle").addEventListener("click", () => {
+  saveGame(); /* 回主畫面前先存檔；重新載入即回到標題主畫面，進度保留 */
+  location.reload();
 });
 
 /* ---------------- 緊急草藥使用（遠征中） ---------------- */
