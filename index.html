@@ -1210,6 +1210,13 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.5.12252330（2026-12-25 深夜修正）</h3>
+          <ul>
+            <li>掉落歸屬修正：掉落改進「目前實際負重最輕者」的背包（舊版比的是剩餘容量，海茵潔上限高、剩餘最多，掉落全進她的背包）。同重時才比剩餘容量。</li>
+            <li>背包點選移動修正：空格改為可點按鈕；輕點物品直接完成點選（不再等可能被吃掉的 click）；點空格時自動找離點中格最近、放得下的位置（物品佔多格也不會因壓到鄰居移動失敗）。拖拉整理照舊。</li>
+            <li>一鍵最佳化警告含無武器：沒裝近戰武器排砍劈、沒裝遠程武器排射擊，都計入警告數並在戰術列顯示警告；無武器的列也不再算保底。宣稱警告數與畫面實際一致。</li>
+            <li>存檔相容、零外部請求；難度、經驗、傷害、敵人數量不動。</li>
+          </ul>
           <h3>v0.2.5.12251811（2026-12-25 晚間迴圈）</h3>
           <ul>
             <li>戰鬥名牌精簡（WCT-009）：常駐只留兵種短稱＋HP 條，武器名、傷害骰、HP 數字改滑鼠停留才顯示；狀態改圖示，浮動招式／傷害字不再壓住名牌，首領名牌加金框與 👑 標記。</li>
@@ -1353,7 +1360,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.5.12251811（2026-12-25）"; /* 今晚迴圈版號：0.2.5.1225＋完成時刻 JST HHMM */ /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.5.12252330（2026-12-25）"; /* 今晚迴圈版號：0.2.5.1225＋完成時刻 JST HHMM */ /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -1985,7 +1992,10 @@ return rows;
 function loadOf(u){ return loadBreakdown(u).reduce((sum, r) => sum + r.weight, 0); }
 function isOverloaded(u){ return loadOf(u) > loadCap(u); }
 function lightestHero(){
-return G.party.slice().sort((a,b) => (loadOf(a) - loadCap(a)) - (loadOf(b) - loadCap(b)) || loadOf(a) - loadOf(b))[0];
+/* 負重最輕＝目前實際負重（loadOf）最小者，不是剩餘容量最大者：
+   舊寫法用 loadOf−loadCap（剩餘容量）排序，海茵潔上限高、剩餘容量最大，
+   掉落因此全進她的背包，即使她的實際負重已比別人重。同重時才比剩餘容量。 */
+return G.party.slice().sort((a,b) => loadOf(a) - loadOf(b) || (loadOf(a) - loadCap(a)) - (loadOf(b) - loadCap(b)))[0];
 }
 /* 舊存檔共用背包遷移（WCT-011）：依原攜帶者分回三人各自背包，無攜帶者給負重最輕者，不遺失 */
 function migrateSharedBackpack(items){
@@ -5272,8 +5282,10 @@ function bagLayout(u){
   placed.forEach(r => { rows = Math.max(rows, r.row + r.h); });
   return { placed, occupied, rows };
 }
-/* 背包內移動／交換：拖到空格移動、拖到物品格交換；放不下（超出欄寬或壓到別人）不動並提示 */
-function bagMoveOrSwap(u, fromIdx, targetPos, targetIdx){
+/* 背包內移動／交換：拖到空格移動、拖到物品格交換；放不下（超出欄寬或壓到別人）不動並提示。
+   點選移動（clickMove）不同：玩家點的是「想去的那一格」，物品佔 1×2／2×2 等多格，
+   以點中格為左上常會壓到鄰居而移動失敗——改找離點中格最近、放得下的位置。 */
+function bagMoveOrSwap(u, fromIdx, targetPos, targetIdx, clickMove){
   const bag = backpackOf(u), item = bag[fromIdx];
   if (!item) return false;
   const { placed } = bagLayout(u);
@@ -5304,11 +5316,28 @@ function bagMoveOrSwap(u, fromIdx, targetPos, targetIdx){
   }
   const fp = gearFootprint(item);
   const col = Math.max(0, Math.min(BAG_COLS - fp[0], targetPos % BAG_COLS));
-  const pos = Math.floor(targetPos / BAG_COLS) * BAG_COLS + col;
-  if (pos === item.bagPos) return false;
-  if (!bagRectFree(bagRect(item, pos), others)){
-    __gearMsg = "⚠ 那裡放不下「" + item.name + "」（會壓到其他物品），換個空格試試。";
-    renderGear(); return false;
+  let pos = Math.floor(targetPos / BAG_COLS) * BAG_COLS + col;
+  if (pos === item.bagPos && !clickMove) return false;
+  if (!bagRectFree(bagRect(item, pos), others) || pos === item.bagPos){
+    if (!clickMove){
+      __gearMsg = "⚠ 那裡放不下「" + item.name + "」（會壓到其他物品），換個空格試試。";
+      renderGear(); return false;
+    }
+    /* 點選移動：由近到遠找第一個放得下、且不是原位的位置（上限搜到背包列數＋物品高度） */
+    const tCol = targetPos % BAG_COLS, tRow = Math.floor(targetPos / BAG_COLS);
+    const maxPos = (Math.max(4, tRow + fp[1] + 2)) * BAG_COLS;
+    let best = null, bestDist = Infinity;
+    for (let p = 0; p < maxPos; p++){
+      if (p === item.bagPos) continue;
+      if (!bagRectFree(bagRect(item, p), others)) continue;
+      const d = Math.abs((p % BAG_COLS) - tCol) + Math.abs(Math.floor(p / BAG_COLS) - tRow) * 2;
+      if (d < bestDist){ bestDist = d; best = p; }
+    }
+    if (best === null){
+      __gearMsg = "⚠ 那裡放不下「" + item.name + "」（會壓到其他物品），換個空格試試。";
+      renderGear(); return false;
+    }
+    pos = best;
   }
   item.bagPos = pos;
   __gearSel = { type:"bag", idx: fromIdx };
@@ -5359,8 +5388,10 @@ function renderGear(){
   let emptyCells = "";
   for (let pos = 0; pos < layout.rows * BAG_COLS; pos++){
     if (layout.occupied.has(pos)) continue;
-    emptyCells += '<div class="gear-cell empty-cell" data-drop-bag="1" data-bag-cell="' + pos + '" ' +
-      'style="grid-column:' + (pos % BAG_COLS + 1) + ';grid-row:' + (Math.floor(pos / BAG_COLS) + 1) + '" aria-hidden="true"></div>';
+    /* 空格必須是可點的按鈕（舊版 div＋aria-hidden：輔助工具／自動化點不到，點選移動等於不存在） */
+    emptyCells += '<button type="button" class="gear-cell empty-cell" data-drop-bag="1" data-bag-cell="' + pos + '" ' +
+      'style="grid-column:' + (pos % BAG_COLS + 1) + ';grid-row:' + (Math.floor(pos / BAG_COLS) + 1) + '" ' +
+      'aria-label="背包空格（第 ' + (Math.floor(pos / BAG_COLS) + 1) + ' 列第 ' + (pos % BAG_COLS + 1) + ' 格），點選物品後點這裡移動"></button>';
   }
   const bag = '<div class="bag-grid" id="bagGrid" data-drop-bag="1">' + bagCells + emptyCells + '</div>' +
     '<p class="bag-legend">' + (backpackOf(u).length? '拖到空格移動、拖到物品格交換；點選後再點目標格也可以。' : '她的背包是空的，掉落裝備會進負重最輕者的背包。') + '</p>';
@@ -5418,7 +5449,62 @@ function gearUnequipSlot(u, slot){
 (function bindGearDrag(){
   const root = $("charGear");
   if (!root) return;
-  let drag = null, suppressClickUntil = 0;
+  let drag = null, suppressClickUntil = 0, tapStart = null;
+  /* 點選操作統一入口：pointerup 輕點與 click 都走這裡。
+     只靠 click 不可靠（pointer capture／重繪／自動化點擊都可能吃掉 click，
+     背包點選空格移動、卸下按鈕都曾因此失效）；輕點在 pointerup 直接完成，
+     之後的 click 用 suppressClickUntil 擋掉避免重複觸發。 */
+  function handleGearTap(desc){
+    const u = G.party[__charSel];
+    if (!u || !desc) return;
+    if (desc.act && __gearSel){
+      if (desc.act === "equip" && __gearSel.type === "bag"){
+        const it = backpackOf(u)[__gearSel.idx];
+        if (it) gearEquipBagIdx(u, __gearSel.idx, gearSlotOf(it));
+      } else if (desc.act === "unequip" && __gearSel.type === "equip"){
+        gearUnequipSlot(u, __gearSel.slot);
+      }
+      return;
+    }
+    if (desc.bagIdx !== null && desc.bagIdx !== undefined){
+      const idx = desc.bagIdx;
+      if (__gearSel && __gearSel.type === "equip"){ gearUnequipSlot(u, __gearSel.slot); return; }
+      if (__gearSel && __gearSel.type === "bag" && __gearSel.idx !== idx){
+        bagMoveOrSwap(u, __gearSel.idx, backpackOf(u)[idx] ? backpackOf(u)[idx].bagPos : 0, idx); return;
+      }
+      __gearSel = (__gearSel && __gearSel.type === "bag" && __gearSel.idx === idx) ? null : { type:"bag", idx };
+      __gearMsg = __gearSel ? "🎒 已點選「" + (backpackOf(u)[idx] ? backpackOf(u)[idx].name : "") + "」，再點背包空格移動、點其他物品交換、點裝備格穿上。" : "";
+      renderGear();
+      return;
+    }
+    if (desc.emptyPos !== null && desc.emptyPos !== undefined && __gearSel && __gearSel.type === "bag"){
+      bagMoveOrSwap(u, __gearSel.idx, desc.emptyPos, null, true); return;
+    }
+    if (desc.slot){
+      if (__gearSel && __gearSel.type === "bag"){ gearEquipBagIdx(u, __gearSel.idx, desc.slot); return; }
+      if (equippedIn(u, desc.slot)){
+        __gearSel = (__gearSel && __gearSel.type === "equip" && __gearSel.slot === desc.slot) ? null : { type:"equip", slot: desc.slot };
+        __gearMsg = "";
+        renderGear();
+      }
+      return;
+    }
+    if (desc.bagArea && __gearSel && __gearSel.type === "equip") gearUnequipSlot(u, __gearSel.slot);
+  }
+  function tapDescFrom(target){
+    if (!target || !target.closest) return null;
+    const actBtn = target.closest("[data-gear-action]");
+    const bagCell = target.closest("[data-bag-idx]");
+    const slotCell = target.closest("[data-drop-slot]");
+    const emptyCell = target.closest("[data-bag-cell]");
+    return {
+      act: actBtn ? actBtn.dataset.gearAction : null,
+      bagIdx: bagCell ? +bagCell.dataset.bagIdx : null,
+      slot: slotCell ? slotCell.dataset.dropSlot : null,
+      emptyPos: emptyCell ? +emptyCell.dataset.bagCell : null,
+      bagArea: !!target.closest("[data-drop-bag]")
+    };
+  }
   function clearDrop(){
     root.querySelectorAll(".drop-target").forEach(n => n.classList.remove("drop-target"));
   }
@@ -5429,7 +5515,12 @@ function gearUnequipSlot(u, slot){
   }
   root.addEventListener("pointerdown", (e) => {
     const cell = e.target.closest("[data-drag-bag],[data-drag-equip]");
-    if (!cell) return;
+    if (!cell){
+      /* 空格／卸下・穿上按鈕等不可拖元素：記下輕點，pointerup 直接處理 */
+      if (e.button === undefined || e.button === 0)
+        tapStart = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, desc: tapDescFrom(e.target) };
+      return;
+    }
     if (e.button !== undefined && e.button > 0) return;
     drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, active: false, ghost: null, srcEl: cell,
              bagIdx: cell.dataset.dragBag !== undefined ? +cell.dataset.dragBag : null,
@@ -5473,7 +5564,13 @@ function gearUnequipSlot(u, slot){
     const d = drag;
     drag = null;
     endVisual(d);
-    if (!d.active) return;
+    if (!d.active){
+      /* 輕點（未拖動）直接在此完成點選，不等 click 事件 */
+      if (cancelled) return;
+      suppressClickUntil = Date.now() + 350;
+      handleGearTap(d.bagIdx !== null ? { bagIdx: d.bagIdx } : { slot: d.equipSlot });
+      return;
+    }
     suppressClickUntil = Date.now() + 350;
     if (cancelled) return;
     const u = G.party[__charSel];
@@ -5484,51 +5581,24 @@ function gearUnequipSlot(u, slot){
       bagMoveOrSwap(u, d.bagIdx, backpackOf(u)[d.dropBagIdx] ? backpackOf(u)[d.dropBagIdx].bagPos : 0, d.dropBagIdx);
     else if (d.equipSlot && d.dropBag) gearUnequipSlot(u, d.equipSlot);
   }
-  root.addEventListener("pointerup", (e) => finish(e, false));
-  root.addEventListener("pointercancel", (e) => finish(e, true));
+  root.addEventListener("pointerup", (e) => {
+    if (tapStart && e.pointerId === tapStart.pointerId){
+      const t = tapStart; tapStart = null;
+      if (Math.hypot(e.clientX - t.startX, e.clientY - t.startY) < 7){
+        suppressClickUntil = Date.now() + 350;
+        handleGearTap(t.desc);
+      }
+      return;
+    }
+    finish(e, false);
+  });
+  root.addEventListener("pointercancel", (e) => {
+    if (tapStart && e.pointerId === tapStart.pointerId) tapStart = null;
+    finish(e, true);
+  });
   root.addEventListener("click", (ev) => {
-    if (Date.now() < suppressClickUntil) return;
-    const u = G.party[__charSel];
-    if (!u) return;
-    const actBtn = ev.target.closest("[data-gear-action]");
-    if (actBtn && __gearSel){
-      if (actBtn.dataset.gearAction === "equip" && __gearSel.type === "bag"){
-        const it = backpackOf(u)[__gearSel.idx];
-        if (it) gearEquipBagIdx(u, __gearSel.idx, gearSlotOf(it));
-      } else if (actBtn.dataset.gearAction === "unequip" && __gearSel.type === "equip"){
-        gearUnequipSlot(u, __gearSel.slot);
-      }
-      return;
-    }
-    const bagCell = ev.target.closest("[data-bag-idx]");
-    const slotCell = ev.target.closest("[data-drop-slot]");
-    const emptyCell = ev.target.closest("[data-bag-cell]");
-    const bagArea = ev.target.closest("[data-drop-bag]");
-    if (bagCell){
-      const idx = +bagCell.dataset.bagIdx;
-      if (__gearSel && __gearSel.type === "equip"){ gearUnequipSlot(u, __gearSel.slot); return; }
-      if (__gearSel && __gearSel.type === "bag" && __gearSel.idx !== idx){
-        bagMoveOrSwap(u, __gearSel.idx, backpackOf(u)[idx] ? backpackOf(u)[idx].bagPos : 0, idx); return;
-      }
-      __gearSel = (__gearSel && __gearSel.type === "bag" && __gearSel.idx === idx) ? null : { type:"bag", idx };
-      __gearMsg = "";
-      renderGear();
-      return;
-    }
-    if (emptyCell && __gearSel && __gearSel.type === "bag"){
-      bagMoveOrSwap(u, __gearSel.idx, +emptyCell.dataset.bagCell, null); return;
-    }
-    if (slotCell){
-      const slot = slotCell.dataset.dropSlot;
-      if (__gearSel && __gearSel.type === "bag"){ gearEquipBagIdx(u, __gearSel.idx, slot); return; }
-      if (equippedIn(u, slot)){
-        __gearSel = (__gearSel && __gearSel.type === "equip" && __gearSel.slot === slot) ? null : { type:"equip", slot };
-        __gearMsg = "";
-        renderGear();
-      }
-      return;
-    }
-    if (bagArea && __gearSel && __gearSel.type === "equip") gearUnequipSlot(u, __gearSel.slot);
+    if (Date.now() < suppressClickUntil) return; /* pointerup 已處理過的輕點不重複 */
+    handleGearTap(tapDescFrom(ev.target));
   });
 })();
 
@@ -5832,11 +5902,22 @@ return h;
    攻擊列即使無條件，也會因距離／無弓／無有效目標被引擎跳過（chooseHeroAction 的 moveValid），
    所以攻擊列之後的另一招攻擊是備援、不是「永遠不會觸發」；同技能重複無條件列才算被遮蔽。 */
 const ATTACK_MOVE_TYPES = ["hack","volley","missile","fireball","metalRoar","beyondLimit","witherCurse","witherLegs","sleepSpell","forceCage"];
+/* 無武器警告：砍劈需近戰武器、射擊需遠程武器（moveValid 同口徑）。
+   沒裝武器時這列永遠發動不了，必須計入警告——舊版只計未學會／被遮蔽／無保底，
+   一鍵最佳化宣稱 0 警告、實際卻有列打不出來。 */
+function rowWeaponMissing(u, skillId){
+  const sk = SKILLS[skillId];
+  if (!sk) return false;
+  ensureGear(u);
+  if (sk.type === "hack") return !u.weapon;
+  if (sk.type === "volley") return !u.bow;
+  return false;
+}
 function isShadowedRow(u, list, ri){
   const r = list[ri];
   if (!r || !r.on) return false;
   return list.slice(0, ri).some(x => {
-    if (!x.on || !ruleIsUnconditional(x) || !isSkillAvailable(u, x.skill)) return false;
+    if (!x.on || !ruleIsUnconditional(x) || !isSkillAvailable(u, x.skill) || rowWeaponMissing(u, x.skill)) return false;
     if (x.skill === r.skill) return true;
     const xs = SKILLS[x.skill], rs = SKILLS[r.skill];
     if (xs && rs && ATTACK_MOVE_TYPES.includes(xs.type) && ATTACK_MOVE_TYPES.includes(rs.type)) return false;
@@ -5848,9 +5929,10 @@ function tacticsWarningCount(u, rows){
   rows.forEach((r, ri) => {
     if (!SKILLS[r.skill]) return;
     if (!isSkillAvailable(u, r.skill)) n++;
+    if (rowWeaponMissing(u, r.skill)) n++; /* 無武器：砍劈／射擊列發動不了 */
     if (isShadowedRow(u, rows, ri)) n++;
   });
-  if (!rows.some(r => r.on && ruleIsUnconditional(r) && isSkillAvailable(u, r.skill))) n++; /* 無保底提示 */
+  if (!rows.some(r => r.on && ruleIsUnconditional(r) && isSkillAvailable(u, r.skill) && !rowWeaponMissing(u, r.skill))) n++; /* 無保底提示（無武器的列不算保底） */
   return n;
 }
 function renderTactics(){
@@ -5891,13 +5973,14 @@ return '<div class="rule' + (r.on? "": " off") + (avail? "": " locked") + '">' +
 '<button class="iconbtn" data-act="del" data-s="' + sAttr + '" data-c="' + ci + '" data-r="' + ri + '" title="刪除規則">✕</button>' +
 '</span>' +
 (avail? "": '<div class="locknote">⚠ 此技能尚未學會，戰鬥時會自動略過這條規則——到人物頁「技能」小分頁學會，或換成已學會的技能。</div>') +
+((!isReact && rowWeaponMissing(u, r.skill))? '<div class="locknote">⚠ 沒有裝備' + (sk.type === "volley"? "遠程武器（弓／弩），射擊": "近戰武器，砍劈") + '無法發動，戰鬥時會自動略過這條規則——到「人物 → 裝備」穿上武器，或換成其他技能。此警告已計入一鍵最佳化的警告數。</div>': '') +
 (shadowed? '<div class="rulewarn">⚠ 上面有一條無條件的戰術，這條可能永遠不會觸發——把這條往上移，或給上面的戰術加上限定條件。</div>': '') +
 '<div class="desc"><b>' + summary + '</b><br>' + sk.desc + '</div>' +
 '</div>';
 }).join("");
 const activeRows = rowHTML(u.tactics, false);
 const reactRows = rowHTML(u.reactions, true);
-const hasFallback = u.tactics.some(r => r.on && ruleIsUnconditional(r) && isSkillAvailable(u, r.skill));
+const hasFallback = u.tactics.some(r => r.on && ruleIsUnconditional(r) && isSkillAvailable(u, r.skill) && !rowWeaponMissing(u, r.skill));
 const fallbackHint = hasFallback? "": '<div class="fallback-hint">💡 建議最後放一條無條件保底（條件1「總是」＋條件2「無」）。距離不夠或沒目標時行動條會滿條待命，不會亂打。</div>';
 const reactEmpty = u.reactions.length? "": '<div class="react-empty">尚未排反應技。保衛是基本 move、有得選不預設：按右邊新增，設定只保衛誰、什麼情況才擋（前面的人擋後面的人）。面對危險是自動反應，不用排。香卓莉爾學會法術防禦後預設自動觸發，也可在此排規則改條件。</div>';
 const optDirty = !!G.optimizer.dirtyByHero[u.defId];
