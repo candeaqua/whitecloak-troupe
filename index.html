@@ -801,6 +801,31 @@
       .rule-tip::after{ left:50%; transform:translateX(-50%); width:min(270px,calc(100vw - 40px)); }
       .atb-foot .rule-tip::after{ left:auto; right:-6px; transform:none; }
       .journey-role:last-child .rule-tip::after{ left:auto; right:0; transform:none; }
+      /* ---------- v0.2.6 ---------- */
+      /* 首頁主選單：繼續遊戲／開始新遊戲／重置進度並排（重置跟著放） */
+      #titleScreen{ cursor:default; }
+      #titleScreen .ts-menu{ position:absolute; left:50%; bottom:max(5.5vh, calc(env(safe-area-inset-bottom, 0px) + 52px)); transform:translateX(-50%);
+        display:flex; flex-direction:column; gap:10px; width:min(330px,80vw); }
+      #titleScreen .ts-btn{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-size:clamp(17px,2vw,24px); font-weight:700;
+        letter-spacing:.3em; text-indent:.3em; color:#f6f0e0; background:rgba(10,16,12,.5);
+        border:2px solid rgba(216,190,130,.8); padding:.5em 1em; cursor:pointer; text-shadow:0 1px 0 rgba(10,16,12,.9); white-space:nowrap; }
+      #titleScreen .ts-btn:hover:not(:disabled){ background:rgba(46,58,38,.72); }
+      #titleScreen .ts-btn:focus-visible{ outline:3px solid #e6cf9a; outline-offset:3px; }
+      #titleScreen .ts-btn:disabled{ opacity:.42; cursor:not-allowed; animation:none; }
+      #titleScreen .ts-primary{ animation:tsPulse 2.4s ease-in-out infinite; }
+      #titleScreen .ts-small{ font-size:14px; letter-spacing:.22em; text-indent:.22em; padding:.42em 1em;
+        border-color:rgba(216,150,130,.65); color:#f0d8cc; }
+      @media (orientation: portrait){
+        #titleScreen .ts-menu{ bottom:max(8vh, calc(env(safe-area-inset-bottom, 0px) + 56px)); width:min(330px,84vw); }
+        #titleScreen .ts-btn{ font-size:clamp(17px,5vw,23px); }
+      }
+      @media (prefers-reduced-motion: reduce){ #titleScreen .ts-primary{ animation:none; } }
+      /* 重置確認卡要蓋在首頁（z-60）之上，首頁按重置／開始新遊戲才看得到 */
+      #restartOverlay{ z-index:80; }
+      /* 行動條 hover：頭像放大亮圈，場上對應單位發亮＋顯示全名（canvas 繪製） */
+      .atb-token{ cursor:pointer; }
+      .atb-token.atb-hover{ transform:translateY(50%) scale(1.22); outline:3px solid #ffd76e; outline-offset:1px;
+        filter:brightness(1.18); }
     </style>
   </head>
   <body>
@@ -860,7 +885,11 @@
         <div class="ts-sub" lang="en">Songs, Spells &amp; Herbs</div>
         <div class="ts-rule" aria-hidden="true"></div>
       </div>
-      <button class="ts-start" id="titleStart" type="button">點擊開始</button>
+      <div class="ts-menu" role="group" aria-label="主選單">
+        <button class="ts-btn ts-primary" id="titleContinue" type="button">繼續遊戲</button>
+        <button class="ts-btn" id="titleNew" type="button">開始新遊戲</button>
+        <button class="ts-btn ts-small" id="titleReset" type="button">重置進度</button>
+      </div>
       <button class="ts-notes" id="titleNotes" type="button">📜 更新說明</button>
       <div class="ts-version" id="titleVersion" aria-hidden="true"></div>
     </div>
@@ -872,7 +901,21 @@
       (function(){
         var screen = document.getElementById("titleScreen");
         var video = document.getElementById("titleVideo");
-        var startBtn = document.getElementById("titleStart");
+        var continueBtn = document.getElementById("titleContinue");
+        var newBtn = document.getElementById("titleNew");
+        var resetBtn = document.getElementById("titleReset");
+        function hasSave(){
+          var keys = ["fangzhizhanshu.save.v1", "fangzhizhanshu.save.v1.bak"];
+          for (var i = 0; i < keys.length; i++){
+            try {
+              var raw = localStorage.getItem(keys[i]);
+              if (!raw) continue;
+              var d = JSON.parse(raw);
+              if (d && (d.version === 1 || d.version === 2) && Array.isArray(d.heroes) && d.heroes.length === 3) return true;
+            } catch(e){}
+          }
+          return false;
+        }
         var portraitMq = window.matchMedia("(orientation: portrait)");
         var reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
         var shown = false, dismissed = false;
@@ -888,12 +931,28 @@
         }
         window.__showTitleScreen = function(){
           if (shown || dismissed) return;
+          /* 「開始新遊戲」歸零重載後直接進新局，不再停首頁選一次 */
+          try {
+            if (sessionStorage.getItem("fz_title_autostart")){
+              sessionStorage.removeItem("fz_title_autostart");
+              dismissed = true;
+              if (screen.parentNode) screen.parentNode.removeChild(screen);
+              return;
+            }
+          } catch(e){}
           shown = true;
+          var save = hasSave();
+          continueBtn.disabled = !save;
+          continueBtn.title = save ? "接著目前存檔繼續" : "尚無存檔，先開始新遊戲";
+          resetBtn.disabled = !save;
+          resetBtn.title = save ? "清掉整個存檔（二次確認），停在首頁" : "尚無存檔可重置";
+          newBtn.title = save ? "清掉目前存檔重新開始（二次確認），歸零後直接進新局" : "從 Lv.1 開始";
           try { var v = (typeof GAME_VERSION !== "undefined") ? String(GAME_VERSION) : ""; var m = v.match(/^(?:DW-)?v?([\d.]+)/); document.getElementById("titleVersion").textContent = (m ? "v" + m[1] : v) + (window.__testHerbLabel ? "・🧪 測試模式已武裝（" + window.__testHerbLabel + "）" : ""); } catch(e){}
           screen.classList.add("show");
           document.body.style.overflow = "hidden";
           pickSource();
-          try { startBtn.focus({ preventScroll: true }); } catch(e){ startBtn.focus(); }
+          var primary = save ? continueBtn : newBtn;
+          try { primary.focus({ preventScroll: true }); } catch(e){ primary.focus(); }
         };
         function dismiss(){
           if (!shown || dismissed) return;
@@ -909,17 +968,29 @@
           document.removeEventListener("keydown", onKey, true);
           if (portraitMq.removeEventListener) portraitMq.removeEventListener("change", onOrient);
         }
+        function openReset(autoStart){
+          /* 共用設定頁的二次確認卡；autoStart＝開始新遊戲，歸零後直接進新局 */
+          window.__restartAutoStart = !!autoStart;
+          var b = document.getElementById("btnRestart");
+          if (b) b.click();
+        }
+        continueBtn.addEventListener("click", function(){ dismiss(); });
+        newBtn.addEventListener("click", function(){ if (hasSave()) openReset(true); else dismiss(); });
+        resetBtn.addEventListener("click", function(){ if (hasSave()) openReset(false); });
         function onKey(e){
           if (!shown || dismissed) return;
           var no = document.getElementById("notesOverlay");
           if (no && no.classList.contains("show")) return; /* 更新說明開啟時不關標題畫面 */
-          if (e.key === "Enter" || e.key === " " || e.key === "Escape"){ e.preventDefault(); dismiss(); }
+          var ro = document.getElementById("restartOverlay");
+          if (ro && ro.classList.contains("show")){
+            if (e.key === "Escape"){ var c = document.getElementById("btnRestartCancel"); if (c) c.click(); }
+            return; /* 重置確認開啟時不關標題畫面，Enter／空白交給按鈕本身 */
+          }
+          if (e.target && e.target.closest && e.target.closest("button")) return; /* 按鈕聚焦時走原生 Enter／空白 */
+          if (e.key === "Escape"){ e.preventDefault(); dismiss(); } /* Esc＝繼續遊戲（無存檔即開始新遊戲），永不觸發重置 */
         }
         function onOrient(){ if (shown && !dismissed) pickSource(); }
-        screen.addEventListener("click", function(e){
-          if (e.target && e.target.closest && e.target.closest("#titleNotes")) return;
-          dismiss();
-        });
+        /* v0.2.6：首頁改主選單，點背景不再直接進遊戲，避免誤觸跳過選擇 */
         document.addEventListener("keydown", onKey, true);
         if (portraitMq.addEventListener) portraitMq.addEventListener("change", onOrient);
         video.addEventListener("error", function(){ video.style.display = "none"; }, true);
@@ -976,7 +1047,7 @@
             </div>
           </div>
         </div>
-        <div class="atb" aria-label="共同行動條：中線分雙軌，我方在左、敵人在右，臉部小頭像由下往上跑，速度依各自選定的 move，到頂出手、行動完跳回底部；每場戰鬥結束清空重跑">
+        <div class="atb" aria-label="共同行動條：滑鼠停在頭像上，場上對應單位會發亮並顯示名字。中線分雙軌，我方在左、敵人在右，臉部小頭像由下往上跑，速度依各自選定的 move，到頂出手、行動完跳回底部；每場戰鬥結束清空重跑">
           <div class="atb-head">行動</div>
           <div class="atb-track" id="atbTrack"><div class="atb-lane hero"></div><div class="atb-lane enemy"></div><div class="atb-zone"></div><div class="atb-line"></div></div>
           <div class="atb-foot"><span class="rule-tip" tabindex="0" data-tip="起點：每場戰鬥全員從底部起跑，照各自 move 的速度往上跑；到頂出手，行動完跳回底部重新起跑。左軌藍圈是我方、右軌紅圈是敵人。">起點 ⓘ</span></div>
@@ -1210,6 +1281,15 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.6（2026-12-25）</h3>
+          <ul>
+            <li>首頁主選單：「繼續遊戲／開始新遊戲／重置進度」並排，重置跟著放在首頁。有存檔才能繼續與重置；開始新遊戲與重置都走二次確認歸零，開始新遊戲歸零後直接進新局，重置則停在首頁。點背景不再直接進遊戲。</li>
+            <li>敵人頭上只留行動預告一行（首領保留 👑 名牌），拿掉武器／兵種那行，跟主角一致；武器、傷害骰與 HP 數字停留敵人身上才顯示。</li>
+            <li>行動條 hover（或點）頭像：場上對應單位發亮並顯示全名，哥布林誰是誰看得出來。</li>
+            <li>同一場戰鬥倒下回營只問一次：被拉起後再倒下、或第二人倒下，不再重複跳對話框（打完回營的決定不變，紀錄照寫）。</li>
+            <li>浮字往上錯層並加描邊，名牌最後繪製，浮字不遮名牌。</li>
+            <li>存檔相容、零外部請求；難度、經驗、傷害、敵人數量不動。</li>
+          </ul>
           <h3>v0.2.5.12252330（2026-12-25 深夜修正）</h3>
           <ul>
             <li>掉落歸屬修正：掉落改進「目前實際負重最輕者」的背包（舊版比的是剩餘容量，海茵潔上限高、剩餘最多，掉落全進她的背包）。同重時才比剩餘容量。</li>
@@ -1360,7 +1440,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.5.12252330（2026-12-25）"; /* 今晚迴圈版號：0.2.5.1225＋完成時刻 JST HHMM */ /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.6（2026-12-25）"; /* 今晚迴圈版號：0.2.5.1225＋完成時刻 JST HHMM */ /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -1827,7 +1907,7 @@ maxStage: [0,0,0], supplyDue: null,
 journeyRoles: { trailblazer:"xiang", scout:"gus", quartermaster:"hai" }, journeyRolesManual: false, /* 踏上危險旅途三職責（不可兼任，存檔保存）；journeyRolesManual＝玩家曾手動調整，預設遷移時保留不覆蓋 */
 journeyLines: [], _journeyFx: null, /* 本段旅途擲骰結果（走路畫面顯示）與待套用到下一場的先手／起跑效果（不進存檔） */
   /* 每場戰鬥經驗池：戰鬥中只累積、結束後一次發放（不進存檔） */
-  battleExp: 0, _fallPrompted: {}, _campAfterBattle: false, _pendingBossDown: null, _focusName: null,
+  battleExp: 0, _fallPrompted: {}, _campAfterBattle: false, _fallPromptShown: false, /* v0.2.6：同一場倒下回營只問一次（拉起再倒／第二人倒都不重複跳） */ _pendingBossDown: null, _focusName: null,
   _curStage: 0 /* 目前這一場是區域第幾場（1–8，單一編號來源，S2-001；不進存檔，存檔另記 battleInProgress） */
 };
 
@@ -2308,7 +2388,9 @@ function floatText(x, y, text, color, big){
     return; /* 超量且無法合併：丟棄，避免遮住戰場 */
   }
   if (G.floats.length > 28) G.floats.splice(0, G.floats.length - 28);
-  G.floats.push({ x, y, text, color, t: 0, big: !!big });
+  /* v0.2.6 浮字不遮名牌：整體上移離開名牌／行動預告區，鄰近浮字再分三層錯開 */
+  const lane = G.floats.filter(f => f.kind !== "move" && Math.abs(f.x - x) < 64 && f.t < 0.55).length % 3;
+  G.floats.push({ x: x + (lane === 1 ? 18 : lane === 2 ? -18 : 0), y: Math.max(30, y - 38 - lane * 21), text, color, t: 0, big: !!big });
 }
 /* 行動跳字（Joyce 2026-12-23）：招式執行時在角色頭上跳招式名，與傷害數字（較低）並存不遮擋 */
 function floatMove(u, text, color){
@@ -2319,7 +2401,9 @@ function floatMove(u, text, color){
     if (G.floats[i].kind === "move" && Math.abs(G.floats[i].x - u.x) < 4) G.floats.splice(i, 1);
   if (G.floats.length > 28) G.floats.splice(0, G.floats.length - 28);
   const stagger = ((u.slot || 1) % 2 === 0) ? 24 : 0;
-  G.floats.push({ x: u.x, y: u.y - 168 - stagger, text, color: color || "#ffe9a8", t: 0, big: false, kind: "move" });
+  /* v0.2.6：招式跳字再抬高，鄰格同時跳字時再錯一層，不壓名牌與行動預告 */
+  const nearMove = G.floats.some(f => f.kind === "move" && Math.abs(f.x - u.x) >= 4 && Math.abs(f.x - u.x) < 96 && f.t < 0.5) ? 24 : 0;
+  G.floats.push({ x: u.x, y: Math.max(34, u.y - 184 - stagger - nearMove), text, color: color || "#ffe9a8", t: 0, big: false, kind: "move" });
 }
 function burst(x, y, color, n){
   for (let i = 0; i < (n||6); i++)
@@ -2588,18 +2672,31 @@ return recovered;
 let _fallPromptNames = [];
 function updateFallPromptText(){
 const el = document.getElementById("fallPromptText");
-if (el) el.textContent = _fallPromptNames.join("、") + " 倒下了！治療可以拉起她，之後打倒的怪物經驗不分給倒下者。本場打完後將自動回營休整，不會帶著倒下者進下一場（治療拉起也照樣打完回營）；未選時戰鬥繼續進行，不會暫停等你，回營決定也不受影響。";
+if (el) el.textContent = _fallPromptNames.join("、") + " 倒下了！治療可以拉起她，之後打倒的怪物經驗不分給倒下者。本場打完後將自動回營休整，不會帶著倒下者進下一場（治療拉起也照樣打完回營）；未選時戰鬥繼續進行，不會暫停等你，回營決定也不受影響。本場只提示這一次。";
 }
 function showFallPrompt(u){
 /* DW023-001：對話寫「本場打完後自動回營」，實際就必須照做——倒下當下即決定回營，
-   不等玩家按鈕；未選／選「繼續打完本場」都不取消。同一人被拉起後再倒下會再提示。 */
+   不等玩家按鈕；未選／選「繼續打完本場」都不取消。
+   v0.2.6：同一場只問一次——對話框還開著時第二人倒下只更新名單（同一框）；
+   已按過確認、被拉起後再倒下或第二人倒下，都不再重複跳框，決定與紀錄照舊。 */
 const firstDecision = !G._campAfterBattle;
 G._campAfterBattle = true;
 G._fallPrompted[u.defId] = true;
 if (firstDecision) logConsequence("🏕 <b>" + u.name + "</b> 倒下：本場打完後自動回營休整，不帶著倒下者進下一場。", "sys");
+const promptEl = document.getElementById("fallPrompt");
+if (promptEl.classList.contains("show")){
+  if (!_fallPromptNames.includes(u.name)) _fallPromptNames.push(u.name);
+  updateFallPromptText();
+  return;
+}
+if (G._fallPromptShown){
+  logConsequence("🏕 <b>" + u.name + "</b> 倒下：本場已決定打完回營，不再重複提示。", "sys");
+  return;
+}
+G._fallPromptShown = true;
 if (!_fallPromptNames.includes(u.name)) _fallPromptNames.push(u.name);
 updateFallPromptText();
-document.getElementById("fallPrompt").classList.add("show");
+promptEl.classList.add("show");
 }
 function hideFallPrompt(){
 _fallPromptNames = [];
@@ -3947,7 +4044,7 @@ if (testHerb) log("🧪 測試模式（" + _testHerbSource + "）已觸發：本
 /* 每場戰鬥行動條清空：敵我全員從底部重新開始跑（旅途效果在開場 log 後套用起跑／先手） */
 G.party.forEach(u => { u.actedOnce = false; u.pending = null; u.gauge = 0; u._skillUses = {}; u._battlePendingExp = 0; });
 G.enemies.forEach(e => { e.pending = null; e.gauge = G._journeyFx? 0: (e.startGauge || 0);}); /* 無旅途效果時敵人起跑錯開 0–25%，同種不同步；有旅途擲骰照領路人結果起跑 */
-G.battleExp = 0; G._fallPrompted = {}; G._campAfterBattle = false; G._pendingBossDown = null; G._focusName = null; _stalemateT = 0;
+G.battleExp = 0; G._fallPrompted = {}; G._campAfterBattle = false; G._fallPromptShown = false; G._pendingBossDown = null; G._focusName = null; _stalemateT = 0;
 hideFallPrompt();
 G.mode = "battle";
 G.battles++;
@@ -4644,7 +4741,30 @@ function drawPendingLabel(u, x, y, color){
   ctx.textAlign = "left";
 }
 
-/* 名牌短稱（WCT-009）：常駐只留兵種短稱，武器名不重複出現（細節 hover 看） */
+/* v0.2.6 行動條 hover：場上對應單位發亮（光暈＋腳下金圈）並顯示全名 */
+function drawHoverGlow(x, gy, r){
+  ctx.save();
+  const g = ctx.createRadialGradient(x, gy - r * 0.95, 4, x, gy - r * 0.95, r * 1.55);
+  g.addColorStop(0, "rgba(255,215,110,.40)");
+  g.addColorStop(1, "rgba(255,215,110,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(x, gy - r * 0.95, r * 1.3, r * 1.55, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,215,110,.95)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(x, gy - 3, r, 10, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+function drawHoverName(x, y, name){
+  ctx.font = "800 12.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+  const nw = ctx.measureText(name).width + 16;
+  const lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, x));
+  ctx.fillStyle = "rgba(20,16,6,.9)";
+  ctx.fillRect(lx - nw/2, y - 15, nw, 18);
+  ctx.strokeStyle = "#ffd76e"; ctx.lineWidth = 2;
+  ctx.strokeRect(lx - nw/2 + 1, y - 14, nw - 2, 16);
+  ctx.fillStyle = "#ffe9a8"; ctx.fillText(name, lx, y - 2);
+  ctx.textAlign = "left";
+}
+/* 名牌短稱（WCT-009）：v0.2.6 起只剩首領名牌用（一般敵人頭上只留行動預告，武器 hover 看） */
 function shortEnemyName(e){
   if (e.boss) return "👑" + (/隊長/.test(e.name) ? "隊長" : /長老/.test(e.name) ? "長老" : "首領");
   let base;
@@ -4792,6 +4912,8 @@ function drawScene(){
     if (e.isMount && e.riderRef && e.riderRef.alive) return; /* 座狼與騎兵同格同繪，血條在騎兵名牌下 */
     const P = e.barghest ? 5.0 : e.boss ? 4.6 : (e.tier >= 600 || e.elite) ? 4.0 : 3.3; /* 敵方 8 格：圖適度縮小不溢出 */
     const gy = e.y || GROUND + 26;
+    const hoverUnit = (window.__atbHoverUnit === e || (e.mount && window.__atbHoverUnit === e.mount)) ? window.__atbHoverUnit : null;
+    if (hoverUnit && e.alive) drawHoverGlow(e.x, gy, e.barghest || e.boss ? 54 : 44);
     drawEnemy(e, e.x, gy, P);
     if (e.caged){ ctx.strokeStyle = "rgba(122,168,207,.9)"; ctx.lineWidth = 2.5;
       ctx.strokeRect(e.x - 30, gy - 92, 60, 92); }
@@ -4805,29 +4927,41 @@ function drawScene(){
         e.curseAtk? "▼攻": "", e.slowed? "▼速": "", e.enrageHero? "💢": ""].filter(Boolean).join(" ");
       plateHits.push({ x: e.x - 34, y: labelY - 34, w: 68, h: 120, html: enemyTipHTML(e) });
       labelJobs.push(() => {
-        ctx.font = "700 11.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-        const nw = ctx.measureText(shortName).width + 14;
-        const lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, e.x));
-        ctx.fillStyle = e.boss ? "rgba(58,16,10,.88)" : "rgba(10,10,8,.62)";
-        ctx.fillRect(lx - nw/2, labelY - 16, nw, 16);
-        if (e.boss){ ctx.strokeStyle = "#e8b93c"; ctx.lineWidth = 2;
-          ctx.strokeRect(lx - nw/2 + 1, labelY - 15, nw - 2, 14); }
-        ctx.fillStyle = e.boss ? "#ffd76e" : "#f0e8d2";
-        ctx.fillText(shortName, lx, labelY - 4);
-        unitBars(e, lx, labelY + 2, e.boss ? 64 : 52);
+        /* v0.2.6：一般敵人頭上只留行動預告一行＋HP 條（跟主角一致），
+           拿掉武器／兵種那行；武器與 HP 數字停留身上看（plateTip）。
+           首領保留 👑 名牌與金框。 */
+        const hasPending = !!(e.alive && e.pending);
+        let lx = e.x;
+        if (e.boss){
+          ctx.font = "700 11.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+          const nw = ctx.measureText(shortName).width + 14;
+          lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, e.x));
+          ctx.fillStyle = "rgba(58,16,10,.88)";
+          ctx.fillRect(lx - nw/2, labelY - 16, nw, 16);
+          ctx.strokeStyle = "#e8b93c"; ctx.lineWidth = 2;
+          ctx.strokeRect(lx - nw/2 + 1, labelY - 15, nw - 2, 14);
+          ctx.fillStyle = "#ffd76e";
+          ctx.fillText(shortName, lx, labelY - 4);
+          ctx.textAlign = "left";
+        }
+        const barY = e.boss ? labelY + 2 : labelY - 2;
+        unitBars(e, lx, barY, e.boss ? 64 : 52);
         if (e.rider && !e.dismounted && e.mount && e.mount.alive)
-          unitBars(e.mount, lx, labelY + 11, 52); /* 座狼血條（雙血池） */
-        ctx.textAlign = "left";
+          unitBars(e.mount, lx, barY + 9, 52); /* 座狼血條（雙血池） */
+        const pendingY = e.boss ? labelY - (eIcons ? 40 : 22) : labelY - 10;
         if (e.alive && eIcons){
           ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
           const sw = ctx.measureText(eIcons).width + 10;
           const sx = Math.max(sw/2 + 2, Math.min(W - sw/2 - 2, e.x));
+          const iconTextY = e.boss ? labelY - 21 : (hasPending ? labelY - 28 : labelY - 12);
           ctx.fillStyle = "rgba(16,16,12,.65)";
-          ctx.fillRect(sx - sw/2, labelY - 33, sw, 15);
-          ctx.fillStyle = "#d8b8f0"; ctx.fillText(eIcons, sx, labelY - 21);
+          ctx.fillRect(sx - sw/2, iconTextY - 12, sw, 15);
+          ctx.fillStyle = "#d8b8f0"; ctx.fillText(eIcons, sx, iconTextY);
           ctx.textAlign = "left";
         }
-        if (e.alive && e.pending) drawPendingLabel(e, e.x, labelY - (eIcons ? 40 : 22), "#ffb0a0");
+        if (hasPending) drawPendingLabel(e, e.x, pendingY, "#ffb0a0");
+        if (hoverUnit && e.alive)
+          drawHoverName(e.x, e.boss ? labelY - (eIcons ? 60 : 42) : (eIcons ? labelY - 48 : hasPending ? labelY - 30 : labelY - 14), hoverUnit.name);
       });
     }
   });
@@ -4865,6 +4999,7 @@ function drawScene(){
   const order = [...G.party].sort((a,b) => b.slot - a.slot);
   order.forEach(u => {
     const gy = u.y || GROUND + 26;
+    if (window.__atbHoverUnit === u && u.alive) drawHoverGlow(u.x, gy, 42);
     if (u.invisible) ctx.globalAlpha = 0.45;
     let top = drawHeroSprite(u, u.x, gy);
     if (top === null) top = drawHumanoid(u, u.x, gy, 3.6, false);
@@ -4875,6 +5010,8 @@ function drawScene(){
     /* v0.2.5：我方招式／狀態標籤依格號三層錯開不疊鄰格 */
     const hStagger = (u.slot % 3) * 20;
     if (u.alive && u.pending) drawPendingLabel(u, u.x, top - 22 - hStagger, "#ffd76e"); /* 準備中即顯示，不等行動條跑滿 */
+    if (window.__atbHoverUnit === u && u.alive)
+      drawHoverName(u.x, top - ((u.netted || u.fear || u.mageArmor || u.cageTarget) ? 72 : u.pending ? 42 : 24) - hStagger, u.name);
     /* 破網絆住／恐懼標記 */
     if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget)){
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
@@ -4919,6 +5056,8 @@ function drawScene(){
       return;
     }
     ctx.font = (f.big ? "900 21px" : "700 15px") + " system-ui,'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(12,12,8,.85)";
+    ctx.strokeText(f.text, f.x, f.y - f.t * 36); /* 描邊：浮字在亮背景也讀得清，不靠壓名牌 */
     ctx.fillStyle = f.color;
     ctx.fillText(f.text, f.x, f.y - f.t * 36);
   });
@@ -5653,6 +5792,14 @@ function atbTokenFor(u){
     el.className = "atb-token hero";
     el.innerHTML = '<img src="' + (u.face || u.avatar) + '" alt="">';
   }
+  /* v0.2.6：hover／點行動條頭像，場上對應單位發亮＋顯示全名（drawScene 讀 __atbHoverUnit） */
+  el.setAttribute("role", "img");
+  el.addEventListener("pointerenter", () => { window.__atbHoverUnit = u; el.classList.add("atb-hover"); });
+  el.addEventListener("pointerdown", () => { window.__atbHoverUnit = u; el.classList.add("atb-hover"); });
+  el.addEventListener("pointerleave", () => {
+    if (window.__atbHoverUnit === u) window.__atbHoverUnit = null;
+    el.classList.remove("atb-hover");
+  });
   _atbTokens.set(u, el);
   $("atbTrack").appendChild(el);
   return el;
@@ -5662,7 +5809,7 @@ function updateATB(){
   if (!track) return;
   const units = G.party.filter(u => u.alive).concat(G.enemies.filter(e => e.alive));
   const seen = new Set(units);
-  _atbTokens.forEach((el, u) => { if (!seen.has(u)){ el.remove(); _atbTokens.delete(u); } });
+  _atbTokens.forEach((el, u) => { if (!seen.has(u)){ el.remove(); _atbTokens.delete(u); if (window.__atbHoverUnit === u) window.__atbHoverUnit = null; } });
   units.forEach(u => {
     const el = atbTokenFor(u);
     /* 中線雙軌：我方左軌、敵人右軌，同軌內小幅錯開避免完全重疊 */
@@ -5679,7 +5826,7 @@ function updateATB(){
     const state = u.pending ? "・「" + moveName + "」進行中（" + u.pending.time.toFixed(1) + " 秒/輪）"
       : u.gauge >= 100 ? "・待命（無有效目標）" : "";
     const label = u.name + "（HP " + Math.ceil(u.hp) + "/" + u.maxHp + state + "）";
-    if (el.title !== label) el.title = label;
+    if (el.title !== label){ el.title = label; el.setAttribute("aria-label", label); }
   });
 }
 
@@ -6826,8 +6973,8 @@ function _restartDisarm(){
   const c = $("btnRestartConfirm"); if (c) c.textContent = "確認歸零，重新開始";
   const w = $("restartWarn"); if (w) w.textContent = "";
 }
-$("btnRestart").addEventListener("click", () => { _restartDisarm(); $("restartOverlay").classList.add("show"); });
-$("btnRestartCancel").addEventListener("click", () => { _restartDisarm(); $("restartOverlay").classList.remove("show"); });
+$("btnRestart").addEventListener("click", (ev) => { if (ev.isTrusted) window.__restartAutoStart = false; _restartDisarm(); $("restartOverlay").classList.add("show"); });
+$("btnRestartCancel").addEventListener("click", () => { window.__restartAutoStart = false; _restartDisarm(); $("restartOverlay").classList.remove("show"); });
 $("btnRestartConfirm").addEventListener("click", () => {
   if (!_restartArmed){
     _restartArmed = true;
@@ -6843,6 +6990,8 @@ $("btnRestartConfirm").addEventListener("click", () => {
     localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_BAK);
     localStorage.removeItem(SAVE_RESCUE); localStorage.removeItem(SAVE_RESTORE_DISMISSED);
     sessionStorage.removeItem("fz_mainTab_session");
+    /* 首頁「開始新遊戲」歸零後直接進新局；「重置進度」停在首頁主選單 */
+    if (window.__restartAutoStart) sessionStorage.setItem("fz_title_autostart", "1");
   } catch(e){}
   location.reload(); /* 回到標題主畫面，從 Lv.1 重新開始 */
 });
