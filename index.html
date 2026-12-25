@@ -264,15 +264,17 @@
       .relic-list, .stat-list{ font-size:13.5px; line-height:1.8; }
       .relic-list .empty, .stat-list .empty{ color:var(--ink-faint); }
       .stat-list{ display:grid; grid-template-columns:1fr 1fr; gap:2px 14px; }
-      .stat-list div{ display:flex; justify-content:space-between; border-bottom:1.5px dashed var(--line); padding:3px 0; }
-      .stat-list span{ color:var(--ink-soft); }
+      .stat-list div{ display:flex; justify-content:space-between; gap:10px; border-bottom:1.5px dashed var(--line); padding:3px 0; }
+      .stat-list span{ color:var(--ink-soft); flex:0 0 auto; }
+      /* DW023-003：人物詳細「武器」等長值自動換行靠右，不擠壓／重疊左側標籤 */
+      .stat-list b{ text-align:right; min-width:0; overflow-wrap:anywhere; }
 
       /* log */
       .log{
         height:230px; overflow-y:auto; font-size:13px; line-height:1.65;
         background:var(--panel2); border:2px solid var(--line); padding:9px 12px;
       }
-      .log p{ margin:0 0 3px; }
+      .log p{ margin:0 0 3px; overflow-wrap:anywhere; } /* DW023-003：站位等長行自動換行不截斷 */
       .log .t{ color:var(--ink-faint); font-size:11.5px; margin-right:6px; }
       .log .good{ color:var(--green); font-weight:700; }
       .log .bad{ color:var(--red); font-weight:700; }
@@ -578,7 +580,7 @@
       .attr-cell .al{ font-size:12px; color:var(--ink-soft); font-weight:700; letter-spacing:.08em; }
       .attr-cell .av{ font-size:21px; font-weight:800; line-height:1.25; }
       .attr-cell .am{ font-size:12.5px; font-weight:700; color:var(--accent-ink); }
-      .char-cols{ display:grid; grid-template-columns:1fr 1.4fr; gap:12px; margin-top:12px; align-items:start; }
+      .char-cols{ display:grid; grid-template-columns:1.4fr 1fr; gap:12px; margin-top:12px; align-items:start; } /* DW023-003：裝備與狀態值較長（武器列），給寬欄；個人統計多為數字 */
       .char-box{ border:2px solid var(--line); background:var(--panel2); padding:10px 12px 12px; }
       .char-box h3{ margin:0 0 8px; font-size:16px; }
       .char-box .stat-list{ grid-template-columns:1fr; }
@@ -867,8 +869,8 @@
           <div class="fall-prompt" id="fallPrompt" role="alertdialog" aria-label="隊友倒下提示">
             <div class="fp-text" id="fallPromptText"></div>
             <div class="fp-btns">
-              <button class="btn primary" id="btnFallCamp">🏕 回營地</button>
-              <button class="btn" id="btnFallContinue">⚔ 繼續戰鬥</button>
+              <button class="btn primary" id="btnFallCamp">🏕 打完本場回營</button>
+              <button class="btn" id="btnFallContinue">⚔ 繼續打完本場</button>
             </div>
           </div>
         </div>
@@ -1105,6 +1107,14 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.4（2026-12-25）</h3>
+          <ul>
+            <li>修正倒地回營不一致（DW023-001）：任一隊員倒下，本場打完後一律自動回營休整，不再帶著倒下者進下一場；對話框兩個按鈕都只是確認（繼續打完本場／打完回營），未選也不影響回營，治療拉起後仍打完回營。首領戰有人倒下時，結算卡「繼續冒險」同樣改為回營。對話框沒有逾時自動消失——它在戰鬥結束（回營時）、倒下者被拉起、或按下按鈕時關閉。</li>
+            <li>修正無目標衝鋒迴圈（DW023-002）：哥布林／座狼騎兵衝到第 1 格仍搆不到任何人時不再衝鋒輪替刷屏，原地待命等距離拉近；雙方都搆不到時僵局自動接近照常觸發。</li>
+            <li>修正標籤重疊（DW023-003）：敵人名牌縮短並加 HP 數字、相鄰敵人標籤（名牌／HP 條／招式／狀態）上下錯層，招式跳字同樣錯層不疊；人物詳細「武器」列改寬欄＋自動換行，不再與標籤重疊。</li>
+            <li>戰鬥紀錄長行不再截斷：還原存檔紀錄的單條上限放寬，紀錄區長行自動換行。</li>
+            <li>難度數字不動：經驗與敵人數量維持 v0.2.3；1-5 變牆是倒地者被帶進下一場的 bug 造成，修復後請以同口徑複測。</li>
+          </ul>
           <h3>v0.2.3（2026-12-25）</h3>
           <ul>
             <li>難度微調（只動敵人數量）：1-8 首領護衛由 5 隻減為 4 隻（少一隻破網護衛），首領加護衛共五隻；經驗與其他數字不動。</li>
@@ -1219,7 +1229,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.3（2026-12-25）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.4（2026-12-25）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -2107,7 +2117,7 @@ try { if (typeof scheduleSave === "function" && Date.now() - _lastSaveAt > 4000)
 function restoreLogEntries(entries, savedCount){
 if (!Array.isArray(entries) || !entries.length) return false;
 /* v1.7.3 改名：舊存檔紀錄裡的舊貨幣名顯示時換成斗篷草（舊名以跳脫字元寫，避免原始碼殘留舊字樣） */
-const clean = entries.filter(e => typeof e === "string").slice(-500).map(e => e.slice(0, 600).replace(/\u661f\u8a60\u8b77\u4f51/g, "斗篷草護佑").replace(/\u661f\u5875/g, "斗篷草").replace(/(?:DW-|v)1\.8\.0/g, "v0.2.0（舊標 1.8.0）").replace(/DW-(\d+(?:\.\d+)+)/g, "v$1").replace(/DW 版/g, "白斗篷旅團").replace(/fang-zhi-zhan-shu/g, "bai-dou-peng")); /* 版號改制（2026-12-23）：舊紀錄的 1.8.0 顯示為 v0.2.0 並保留舊標對照（括號內不帶 v，重複還原不會再展開）；更早的 DW 前綴版號顯示時換 v1.x.x 原樣保留對照 */
+const clean = entries.filter(e => typeof e === "string").slice(-500).map(e => e.slice(0, 1500) /* DW023-003：單條上限放寬，站位等長行還原不截斷 */.replace(/\u661f\u8a60\u8b77\u4f51/g, "斗篷草護佑").replace(/\u661f\u5875/g, "斗篷草").replace(/(?:DW-|v)1\.8\.0/g, "v0.2.0（舊標 1.8.0）").replace(/DW-(\d+(?:\.\d+)+)/g, "v$1").replace(/DW 版/g, "白斗篷旅團").replace(/fang-zhi-zhan-shu/g, "bai-dou-peng")); /* 版號改制（2026-12-23）：舊紀錄的 1.8.0 顯示為 v0.2.0 並保留舊標對照（括號內不帶 v，重複還原不會再展開）；更早的 DW 前綴版號顯示時換 v1.x.x 原樣保留對照 */
 if (!clean.length) return false;
 logEntries.length = 0;
 clean.forEach(e => logEntries.push(e));
@@ -2161,8 +2171,13 @@ function floatText(x, y, text, color, big){
 /* 行動跳字（Joyce 2026-12-23）：招式執行時在角色頭上跳招式名，與傷害數字（較低）並存不遮擋 */
 function floatMove(u, text, color){
   if (!u || !text) return;
+  /* DW023-003：相鄰格（間距 54–58px）招式跳字寬度常超過間距，依格號奇偶上下錯層；
+     同一單位舊跳字先移除，避免連續行動疊字。 */
+  for (let i = G.floats.length - 1; i >= 0; i--)
+    if (G.floats[i].kind === "move" && Math.abs(G.floats[i].x - u.x) < 4) G.floats.splice(i, 1);
   if (G.floats.length > 28) G.floats.splice(0, G.floats.length - 28);
-  G.floats.push({ x: u.x, y: u.y - 168, text, color: color || "#ffe9a8", t: 0, big: false, kind: "move" });
+  const stagger = ((u.slot || 1) % 2 === 0) ? 24 : 0;
+  G.floats.push({ x: u.x, y: u.y - 168 - stagger, text, color: color || "#ffe9a8", t: 0, big: false, kind: "move" });
 }
 function burst(x, y, color, n){
   for (let i = 0; i < (n||6); i++)
@@ -2399,7 +2414,7 @@ G._autoCamped = true;
 logConsequence("🏕 「陣亡自動回營」開啟：隊伍自動撤回營地入池休整。", "sys");
 setTimeout(() => { if (!G.paused && (G.mode === "battle" || G.mode === "walk")) goCamp(true); }, 350); /* 暫停凍結期間不自動回營 */
 }
-else if (G.mode === "battle" && !G._campAfterBattle) showFallPrompt(u);
+else if (G.mode === "battle") showFallPrompt(u); /* DW023-001：已決定回營也要更新名單（第二名倒下者） */
 }
 }
 function settleBattleExp(kind){
@@ -2431,11 +2446,15 @@ return recovered;
 let _fallPromptNames = [];
 function updateFallPromptText(){
 const el = document.getElementById("fallPromptText");
-if (el) el.textContent = _fallPromptNames.join("、") + " 倒下了！治療可以拉起她，之後打倒的怪物經驗不分給倒下者。要返回營地休整嗎？（本場打完後自動回營；未選時戰鬥繼續進行，不會暫停等你）";
+if (el) el.textContent = _fallPromptNames.join("、") + " 倒下了！治療可以拉起她，之後打倒的怪物經驗不分給倒下者。本場打完後將自動回營休整，不會帶著倒下者進下一場（治療拉起也照樣打完回營）；未選時戰鬥繼續進行，不會暫停等你，回營決定也不受影響。";
 }
 function showFallPrompt(u){
-if (G._fallPrompted[u.defId]) return;
+/* DW023-001：對話寫「本場打完後自動回營」，實際就必須照做——倒下當下即決定回營，
+   不等玩家按鈕；未選／選「繼續打完本場」都不取消。同一人被拉起後再倒下會再提示。 */
+const firstDecision = !G._campAfterBattle;
+G._campAfterBattle = true;
 G._fallPrompted[u.defId] = true;
+if (firstDecision) logConsequence("🏕 <b>" + u.name + "</b> 倒下：本場打完後自動回營休整，不帶著倒下者進下一場。", "sys");
 if (!_fallPromptNames.includes(u.name)) _fallPromptNames.push(u.name);
 updateFallPromptText();
 document.getElementById("fallPrompt").classList.add("show");
@@ -2450,13 +2469,13 @@ _fallPromptNames = _fallPromptNames.filter(n => n !== u.name);
 if (!_fallPromptNames.length) hideFallPrompt(); else updateFallPromptText();
 }
 document.getElementById("btnFallCamp").addEventListener("click", () => {
-G._campAfterBattle = true;
+G._campAfterBattle = true; /* 倒下當下已決定，此鈕只是確認 */
 hideFallPrompt();
-log("🏕 已決定回營地：本場打完後自動撤回入池休整。", "sys");
+log("🏕 已確認：本場打完後自動撤回營地入池休整。", "sys");
 });
 document.getElementById("btnFallContinue").addEventListener("click", () => {
-hideFallPrompt();
-log("⚔ 繼續戰鬥——倒下者可被治療拉起。", "sys");
+hideFallPrompt(); /* 只關對話框，不取消回營（DW023-001） */
+log("⚔ 繼續打完本場——倒下者可被治療拉起；本場打完後仍自動回營休整。", "sys");
 });
 function autoRefillCamp(){
 const hai = G.party[2];
@@ -3414,12 +3433,27 @@ return null;
 }
 /* v0.2.1：哥布林（含座狼騎兵）無有效目標時自動衝鋒到敵方第 1 格攻擊，
    不待命、不卡在行動條頂端。已在第 1 格仍搆不到（我方全在後排）才待命，
-   等英雄接近；野豬／犬魔／獨立座狼不衝鋒，照原本行為。 */
+   等英雄接近；野豬／犬魔／獨立座狼不衝鋒，照原本行為。
+   DW023-002：衝到第 1 格仍搆不到任何人（我方全在第 4 格以後、近戰武器距離不足）
+   時不衝鋒——舊版後排哥布林輪流衝鋒把前一隻擠回第 2 格，無限輪替刷屏，
+   且 pending 非空使僵局自動接近永不觸發、戰鬥拖很久。改為原地待命：
+   英雄能打就正常推進，雙方都搆不到時 checkBattleStalemate 會讓英雄接近。 */
+function chargeCanReach(e){
+const t = frontOf(visibleHeroes()); /* 執行衝鋒時攻擊的對象（最前排可見英雄） */
+if (!t) return false;
+const fromSlot = e.slot;
+e.slot = 1; /* 模擬衝到第 1 格後的距離（不動其他敵人站位） */
+const melee = enemyMeleeAttack(e, t);
+const dist = distBetween(t, e);
+const ranged = e.weapons.find(w => w.die && inRange(w.range, dist));
+e.slot = fromSlot;
+return !!(melee || ranged);
+}
 function chooseEnemyAction(e){
 const pending = chooseEnemyActionInner(e);
 if (pending) return pending;
 if ((e.kind === "goblin" || e.kind === "rider") && e.alive && !e.sleeping && !e.caged &&
-    e.slot > 1 && visibleHeroes().length)
+    e.slot > 1 && visibleHeroes().length && chargeCanReach(e))
   return { kind:"charge", label:"衝鋒", time: enemyMoveTime(e, "close") };
 return null;
 }
@@ -3557,6 +3591,9 @@ log("🧭 雙方都搆不到對方、僵持了一會兒——<b>" + front.name +
    各擲 2d6＋睿智修正。軍需官的口糧消耗與回復在路上立刻結算；斥候先手與領路人起跑
    先記在 G._journeyFx，下一場生成敵人時套用。判定條目先寫、後果（斗篷草等）跟上。 */
 function beginJourney(){
+/* DW023-001 保險：有人倒下就回營，不進下一段旅途（正常路徑已由 _campAfterBattle 攔下，
+   這裡擋舊存檔／其他路徑漏掉的倒下者）。 */
+if (G.party.some(u => !u.alive)){ log("🏕 有隊員倒下，隊伍自動回營休整，不帶著倒下者進下一場。", "sys"); returnToCamp(true); return; }
 syncPartyPositions(); /* 踏上危險旅程前隊列回復預設編組，不沿用上一場被推拉的站位（Joyce 2026-12-23） */
 G.journeyRoles = normalizeJourneyRoles(G.journeyRoles);
 const lines = [];
@@ -3720,6 +3757,13 @@ function sortEnemyKeysByWeapon(keys){
 return keys.slice().sort((a,b) => enemyFormationRank(a) - enemyFormationRank(b));
 }
 function spawnEncounter(isBoss){
+/* DW023-001 保險：開戰前有人倒下就回營，不帶著倒下者進下一場（營地出發全員存活，不受影響）。 */
+if (G.party.some(u => !u.alive) && (G.mode === "walk" || G.mode === "battle")){
+log("🏕 有隊員倒下，隊伍自動回營休整，不帶著倒下者進下一場。", "sys");
+G.encountersInZone = Math.max(0, G.encountersInZone - 1); /* 本場尚未開打，退回計數避免跳場 */
+returnToCamp(true);
+return;
+}
 const zone = ZONES[G.zone];
 G.enemies = [];
 G.party.forEach(u => { u._missedArrows = 0; clearBattleState(u); }); /* 本場未命中箭矢計數，戰鬥結束回收結算；戰鬥暫態每場重置 */
@@ -4448,10 +4492,10 @@ function pendingMoveLabel(u){
 function drawPendingLabel(u, x, y, color){
   const pn = pendingMoveLabel(u);
   if (!pn) return;
-  ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-  const pw = ctx.measureText(pn).width + 12;
+  ctx.font = "700 10.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+  const pw = ctx.measureText(pn).width + 10;
   ctx.fillStyle = "rgba(16,16,12,.62)";
-  ctx.fillRect(x - pw/2, y - 12, pw, 15);
+  ctx.fillRect(x - pw/2, y - 11, pw, 14);
   ctx.fillStyle = color || "#ffd76e"; ctx.fillText(pn, x, y);
   ctx.textAlign = "left";
 }
@@ -4567,29 +4611,35 @@ function drawScene(){
     drawEnemy(e, e.x, gy, P);
     if (e.alive || e.deadT < 0.4){
       const topY = gy - (e.barghest ? 114 : (e.rider && !e.dismounted && e.alive) ? 100 : e.boss ? 104 : e.tier >= 600 || e.elite ? 90 : 78);
-      unitBars(e, e.x, topY, e.boss ? 92 : 64);
-      ctx.font = "700 12px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+      /* DW023-003：敵格間距 58px，名牌寬常逾 90px，相鄰必疊——名牌縮短（全名見紀錄）、
+         加 HP 數字、偶數格整組標籤（名牌／狀態／招式）上移錯層，HP 條縮窄不碰鄰格。 */
+      const labelY = topY - ((e.slot % 2 === 0) ? 22 : 0);
+      const shortName = e.name.replace(/^菁英・哥布林・?/, "★").replace(/^菁英・/, "★").replace(/^哥布林・/, "")
+        .replace(/^哥布林(?=盾|術士)/, "").replace(/^座狼騎兵・/, "騎兵・");
+      const hpDice = Math.max(0, Math.ceil(e.hp)) + "/" + e.maxHp + "・" + enemyDiceText(e); /* HP 數字＋傷害骰，短格式不疊鄰格 */
+      unitBars(e, e.x, topY, e.boss ? 64 : 52);
+      ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
       ctx.fillStyle = "rgba(10,10,8,.6)";
-      const nw = Math.max(ctx.measureText(e.name).width, ctx.measureText(enemyDiceText(e)).width) + 12;
-      ctx.fillRect(e.x - nw/2, topY - 31, nw, 29);
+      const nw = Math.max(ctx.measureText(shortName).width, ctx.measureText(hpDice).width) + 10;
+      ctx.fillRect(e.x - nw/2, labelY - 31, nw, 29);
       ctx.fillStyle = e.boss ? "#ffb0a0" : "#f0e8d2";
-      ctx.fillText(e.name, e.x, topY - 19);
+      ctx.fillText(shortName, e.x, labelY - 19);
       ctx.font = "700 10px system-ui,sans-serif";
       ctx.fillStyle = "#ffd76e";
-      ctx.fillText(enemyDiceText(e), e.x, topY - 6);
+      ctx.fillText(hpDice, e.x, labelY - 6);
       ctx.textAlign = "left";
       if (e.rider && !e.dismounted && e.mount && e.mount.alive)
-        unitBars(e.mount, e.x, topY + 9, 64); /* 座狼血條（雙血池） */
+        unitBars(e.mount, e.x, topY + 9, 52); /* 座狼血條（雙血池） */
       const eStatus = [e.sleeping? "💤 沉睡": "", e.caged? "🔮 力場監牢": "", e.deaf? "🔇 耳聾": "", e.curseAtk? "枯槁−1": "", e.slowed? "萎足−20%": "", e.enrageHero? "💢 全力攻擊": ""].filter(Boolean).join("・");
       if (e.alive && eStatus){
         ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
         ctx.fillStyle = "rgba(16,16,12,.65)";
         const sw = ctx.measureText(eStatus).width + 12;
-        ctx.fillRect(e.x - sw/2, topY - 52, sw, 15);
-        ctx.fillStyle = "#d8b8f0"; ctx.fillText(eStatus, e.x, topY - 40);
+        ctx.fillRect(e.x - sw/2, labelY - 52, sw, 15);
+        ctx.fillStyle = "#d8b8f0"; ctx.fillText(eStatus, e.x, labelY - 40);
         ctx.textAlign = "left";
       }
-      if (e.alive && e.pending) drawPendingLabel(e, e.x, topY - (eStatus ? 58 : 40), "#ffb0a0");
+      if (e.alive && e.pending) drawPendingLabel(e, e.x, labelY - (eStatus ? 58 : 40), "#ffb0a0");
       if (e.caged){ ctx.strokeStyle = "rgba(122,168,207,.9)"; ctx.lineWidth = 2.5;
         ctx.strokeRect(e.x - 30, gy - 92, 60, 92); }
     }
@@ -4631,16 +4681,18 @@ function drawScene(){
     let top = drawHeroSprite(u, u.x, gy);
     if (top === null) top = drawHumanoid(u, u.x, gy, 3.6, false);
     ctx.globalAlpha = 1;
-    if (u.alive || u.deadT < 0.4) unitBars(u, u.x, top - 16, 62);
-    if (u.alive && u.pending) drawPendingLabel(u, u.x, top - 22, "#ffd76e"); /* 準備中即顯示，不等行動條跑滿 */
+    if (u.alive || u.deadT < 0.4) unitBars(u, u.x, top - 16, 50);
+    /* DW023-003：我方格間距 54px，招式／狀態標籤依格號奇偶錯層不疊鄰格 */
+    const hStagger = (u.slot % 2 === 0) ? 18 : 0;
+    if (u.alive && u.pending) drawPendingLabel(u, u.x, top - 22 - hStagger, "#ffd76e"); /* 準備中即顯示，不等行動條跑滿 */
     /* 破網絆住／恐懼標記 */
     if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget)){
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
       const label = [u.netted? "🕸 被絆住": "", u.fear? "😱 恐懼": "", u.mageArmor? "🛡 護甲+2": "", u.cageTarget? "🔮 維持監牢": ""].filter(Boolean).join("・");
       ctx.fillStyle = "rgba(16,16,12,.65)";
       const lw = ctx.measureText(label).width + 12;
-      ctx.fillRect(u.x - lw/2, top - 52, lw, 15);
-      ctx.fillStyle = u.netted? "#ffd76e": "#d8b8f0"; ctx.fillText(label, u.x, top - 40);
+      ctx.fillRect(u.x - lw/2, top - 52 - hStagger, lw, 15);
+      ctx.fillStyle = u.netted? "#ffd76e": "#d8b8f0"; ctx.fillText(label, u.x, top - 40 - hStagger);
       ctx.textAlign = "left";
       if (u.netted){ ctx.strokeStyle = "rgba(216,201,163,.8)"; ctx.lineWidth = 1.5;
         for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(u.x + i*11 - 14, top + 66); ctx.lineTo(u.x + i*11 + 14, top + 8); ctx.stroke();
@@ -6460,6 +6512,9 @@ function showBossSettlement(u, starGain, starNote, lostSupplies, lostRelicNames)
     "<li>本趟加成清除：" + ((lostRelicNames && lostRelicNames.length) ? lostRelicNames.join("、") : "無") + "</li>" +
     "<li>本趟強化歸零：" + lostSupplies + "</li>" +
     "<li>出發場次回到第 1 場（進度記號保留，可自由選場次）</li>";
+  /* DW023-001：有人倒下時結算卡先講明兩個出口都回營，避免誤以為可帶倒下者繼續 */
+  const someoneDown = G.party.some(x => !x.alive);
+  $("btnBossOk").textContent = someoneDown ? "🏕 回營地休整（有人倒下）" : "繼續冒險";
   G.settleOpen = true;
   $("bossOverlay").classList.add("show");
 }
@@ -6469,9 +6524,12 @@ function showBossSettlement(u, starGain, starNote, lostSupplies, lostRelicNames)
    兩顆都只是關卡、留在營地。 */
 $("btnBossOk").addEventListener("click", () => {
   $("bossOverlay").classList.remove("show"); G.settleOpen = false;
-  const needJourney = G._bossJourneyPending || G._bossCampPending;
+  /* DW023-001：首領戰有人倒下（_bossCampPending）＝打完自動回營，「繼續冒險」不取消，
+     否則會帶著倒下者開新一趟。無人倒下才照常開始下一段旅途。 */
+  const needCamp = G._bossCampPending, needJourney = G._bossJourneyPending;
   G._bossJourneyPending = false; G._bossCampPending = false;
-  if (needJourney && G.mode === "walk") beginJourney();
+  if (needCamp && (G.mode === "walk" || G.mode === "battle")){ log("🏕 首領戰有隊員倒下：結算後自動回營休整。", "sys"); returnToCamp(true); }
+  else if (needJourney && G.mode === "walk") beginJourney();
   syncControls();
 });
 $("btnBossCamp").addEventListener("click", () => {
