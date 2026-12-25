@@ -774,6 +774,33 @@
         .bag-grid{ grid-auto-rows:42px; }
         .zone-bar-head small{ font-size:13px; }
       }
+
+      /* ---------- v0.2.5.12251811 迴圈修正 ---------- */
+      /* 戰場 hover 資訊卡：武器／骰子／HP 數字只在停留時顯示，名牌常駐只留短稱＋HP 條 */
+      .stage-frame{ position:relative; }
+      #plateTip{ position:absolute; z-index:6; pointer-events:none; display:none; max-width:min(260px,72%);
+        background:rgba(14,16,11,.93); color:#f4ecd4; border:2px solid #d8be82; box-shadow:0 4px 0 rgba(0,0,0,.35);
+        padding:7px 10px; font-size:12.5px; line-height:1.6; }
+      #plateTip.show{ display:block; }
+      #plateTip b{ color:#ffd76e; }
+      #plateTip .pt-sub{ color:#cfc4a4; }
+      /* WCT-010 座狼頭像：提亮＋對比＋淺底，裁切與其他敵人頭像一致可辨 */
+      .atb-token.enemy.sprite-warg-mount{ background:#e3d3a8; }
+      .atb-token.enemy.sprite-warg-mount img{ filter:brightness(1.6) contrast(1.4) saturate(1.2) drop-shadow(0 0 1px rgba(0,0,0,.55)); }
+      /* 小幅美化：hover 回饋與背包空格提示（不改版面結構） */
+      .btn:hover:not(:disabled), .zone-tab:hover:not(:disabled), .sub-tab:hover{ filter:brightness(1.06); }
+      .gear-cell:hover{ filter:brightness(1.05); }
+      .bag-grid .gear-cell.empty-cell{ cursor:pointer; }
+      .bag-grid .gear-cell.empty-cell:hover{ border-color:var(--accent); background:var(--panel3); }
+      .gear-cell.drop-target{ outline:3px solid var(--green); outline-offset:-1px; background:var(--green-soft); }
+      @media (prefers-reduced-motion: reduce){ .btn,.gear-cell{ transition:none; } }
+      #titleScreen{ max-width:100vw; }
+      #titleScreen .ts-version{ max-width:calc(100vw - 28px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      html,body{ overflow-x:clip; }
+      /* ⓘ hover 卡置中且不超出視窗寬，避免偽元素撐出手機橫向捲動 */
+      .rule-tip::after{ left:50%; transform:translateX(-50%); width:min(270px,calc(100vw - 40px)); }
+      .atb-foot .rule-tip::after{ left:auto; right:-6px; transform:none; }
+      .journey-role:last-child .rule-tip::after{ left:auto; right:0; transform:none; }
     </style>
   </head>
   <body>
@@ -935,6 +962,7 @@
       <div class="stage-wrap">
         <div class="stage-frame">
           <canvas id="game" width="960" height="400"></canvas>
+          <div id="plateTip" role="tooltip" aria-hidden="true"></div>
           <button type="button" class="pause-overlay" id="pauseOverlay" aria-label="已暫停，點畫面繼續戰鬥">
             <span class="po-icon" aria-hidden="true">⏸</span>
             <span class="po-text">已暫停</span>
@@ -961,8 +989,8 @@
 
           <section class="panel" style="margin-top:12px">
             <h2 class="pxfont">冒險紀錄</h2>
-            <p class="sub">最新的一條在最上面，往下是越來越舊的紀錄（複製／下載匯出也是同樣順序）。每條標明第幾條戰術觸發、2d6 點數＋修正＝總和與段位（10+／7–9／6−）。進「人物」頁會自動暫停，離開仍維持暫停、點戰鬥畫面才繼續；按「暫停」後戰鬥凍結，進任何頁面都不推進。</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><button class="btn small primary" id="btnLogExport">📄 匯出紀錄（頁面內顯示全文）</button><button class="btn small" id="btnLogCopy">📋 複製紀錄</button><button class="btn small" id="btnLogDownload">⬇ 下載紀錄</button><span style="font-size:12.5px;color:var(--ink-soft)">匯出附遊戲版本與隊伍狀態，背景保留最近 500 條，方便回報問題；「匯出紀錄」會在頁面內開啟面板顯示完整文字（可捲動、可全選複製），下載與複製為輔助。</span></div><div class="log" id="log"></div>
+            <p class="sub">最新在最上面。 <span class="rule-tip" tabindex="0" data-tip="每條標明第幾條戰術觸發、2d6 點數＋修正＝總和與段位（10+／7–9／6−）。進「人物」頁自動暫停，離開仍維持暫停、點戰鬥畫面才繼續。">紀錄怎麼讀 ⓘ</span></p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><button class="btn small primary" id="btnLogExport">📄 匯出紀錄（頁面內顯示全文）</button><button class="btn small" id="btnLogCopy">📋 複製紀錄</button><button class="btn small" id="btnLogDownload">⬇ 下載紀錄</button><span style="font-size:12.5px;color:var(--ink-soft)">附版本與隊伍狀態，保留最近 500 條。</span></div><div class="log" id="log"></div>
           </section>
       </div><!-- /page-adventure -->
 
@@ -993,7 +1021,7 @@
           <div class="subpage" id="subpage-tactics">
           <section class="panel">
             <h2 class="pxfont">戰術編寫</h2>
-            <p class="sub">每條戰術 ＝ 優先順序 ＋ move ＋ <b>條件1</b> ＋ <b>條件2</b> ＋ 目標。條件分兩種（UO 式）：<b>Filter</b> 是硬門檻，不成立整條跳過、看下一條；<b>Sort／優先</b> 只重排目標（先打誰），沒該類敵人也照常發動——例如「優先先打醒著的」全員沉睡時照打，不會站著等。計數條件（場上敵人數、本場此技能已用次數、自身 HP 門檻）屬 Filter。每人主動最多 <b>8 列</b>（A1–A8）、反應另外編號（R1–R8），同一技能可重複排不同條件。每個 move 本身有速度（砍劈快、施法慢）：一輪開始照戰術選定 move，以該 move 的速度跑完整條行動條，到頂出手並重查目標；沒有有效目標時跑到滿格待命。敏捷每點修正 −4% 行動時間（上限 ±12%）。<b>保衛</b>是基本 move、排在反應區（前面的人擋後面的人），不預設；<b>面對危險</b>是自動反應，不用排。距離不夠的招式會自動跳過。</p>
+            <p class="sub">由上往下檢查，第一條成立的就執行。 <span class="rule-tip" tabindex="0" data-tip="每條＝優先順序＋move＋條件1＋條件2＋目標。Filter 是硬門檻，不成立跳下一條；Sort／優先只重排目標（先打誰），沒該類敵人也照常發動。主動／反應各最多 8 列（A1–A8／R1–R8），同一技能可重複排。move 有速度（砍劈快、施法慢），照選定 move 跑行動條；敏捷修正每點 −4% 時間（上限 ±12%）。保衛排反應區、不預設；面對危險自動反應。距離不夠的招式自動跳過。">戰術規則 ⓘ</span></p>
             <div class="tac-templates" id="tacTemplates">
               <div class="tt">戰術範本（一鍵套用，套用後仍可手動改）</div>
               <div class="td">範本只改現有戰術列的條件與目標，不會刪你的技能或改技能樹。</div>
@@ -1022,7 +1050,7 @@
           <div class="subpage" id="subpage-gear">
             <section class="panel">
               <h2 class="pxfont">裝備與背包</h2>
-              <p class="sub">拖拉或點選穿脫。背包全隊共用，消耗品個人持有。</p>
+              <p class="sub">三人各自背包。拖拉穿脫；背包內拖到空格移動、拖到物品格交換。</p>
               <div id="charGear"></div>
             </section>
           </div><!-- /subpage-gear -->
@@ -1071,7 +1099,7 @@
         <div class="camp-subpage" id="camp-sub-loot">
           <section class="panel">
             <h2 class="pxfont">戰利品</h2>
-            <p class="sub">掉落裝備進共同背包，到「人物 → 裝備」穿上；賣出只能在營地。</p>
+            <p class="sub">掉落自動進負重最輕者的背包；賣出只能在營地。</p>
             <div class="relic-list" id="relics"><span class="empty">尚未拾獲遺物。</span></div>
           </section>
         </div>
@@ -1182,6 +1210,14 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.5.12251811（2026-12-25 晚間迴圈）</h3>
+          <ul>
+            <li>戰鬥名牌精簡（WCT-009）：常駐只留兵種短稱＋HP 條，武器名、傷害骰、HP 數字改滑鼠停留才顯示；狀態改圖示，浮動招式／傷害字不再壓住名牌，首領名牌加金框與 👑 標記。</li>
+            <li>行動條座狼頭像提亮（WCT-010）：提高亮度與對比，狼頭可辨。</li>
+            <li>背包各自背（WCT-011）：三人獨立背包，切換人物看各自格子；背包內可拖拉整理（空格移動、物品格交換，也可點選後點目標格）；掉落自動進負重最輕者的背包並在紀錄寫明；舊存檔共用背包依原攜帶者分回三人，不遺失。穿哥布林皮甲會嫌髒臭（只有台詞、無數值懲罰）。</li>
+            <li>一鍵最佳化警告一致（WCT-012）：警告數改與畫面實際顯示同口徑計算，宣稱與實際一致；攻擊列之後的近戰備援列不再誤報「永遠不會觸發」。</li>
+            <li>文字精簡（WCT-013）：重複長說明收進 ⓘ hover，DW 規則數字不常駐佔畫面；UI 小幅美化，版面結構不變。難度、經驗、傷害、敵人數量不動。</li>
+          </ul>
           <h3>v0.2.5（2026-12-25）</h3>
           <ul>
             <li>區域與出發場次改為可收束：平常只顯示一行，點開才選區域與場次。</li>
@@ -1317,7 +1353,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.5（2026-12-25）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.5.12251811（2026-12-25）"; /* 今晚迴圈版號：0.2.5.1225＋完成時刻 JST HHMM */ /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，目前跑 0.2.x——修訂遞增 0.2.1、0.2.2…，大系統才進 0.3，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -1779,7 +1815,7 @@ const G = {
   _bossJourneyPending: false, _bossCampPending: false, /* 首領結算顯示期間暫停自動推進（DW175-002）：下一段旅途／打完回營都等玩家在結算卡上選了才執行；暫態，不進存檔 */
 bonds: { gusHai:{ stage:0, count:0}, xiangGus:{ stage:0, count:0}, haiXiang:{ stage:0, count:0}},
 inventory: { potions:0, antidotes:0, goblinArmor:0, spareArmor:0}, /* 消耗品改個人持有（u.potions／u.antidotes／u.herbs／u.ammo）；inventory 只留舊存檔遷移與備用盔甲計數 */
-backpack: [], /* 背包裝備（掉落進這裡，人物《裝備》分頁穿上；舊存檔的 goblinArmor/spareArmor 計數載入時轉進來） */
+backpack: [], /* 舊版共用背包欄位（WCT-011 起三人各自 u.backpack；此欄只留舊存檔遷移與存檔相容，載入後清空） */
 maxStage: [0,0,0], supplyDue: null,
 journeyRoles: { trailblazer:"xiang", scout:"gus", quartermaster:"hai" }, journeyRolesManual: false, /* 踏上危險旅途三職責（不可兼任，存檔保存）；journeyRolesManual＝玩家曾手動調整，預設遷移時保留不覆蓋 */
 journeyLines: [], _journeyFx: null, /* 本段旅途擲骰結果（走路畫面顯示）與待套用到下一場的先手／起跑效果（不進存檔） */
@@ -1845,8 +1881,11 @@ if (u.defId === "gus" && u.bow === undefined) u.bow = { kind:"weapon", slot:"bow
 if (u.bow === undefined) u.bow = null; /* 射擊是全員基本 move：其他人起始無遠程武器，裝上弓／弩即可射擊 */
 normalizeWeaponItem(u.weapon); normalizeWeaponItem(u.bow);
 if (u.shieldItem !== null && typeof u.shieldItem !== "object") u.shieldItem = null;
+if (!Array.isArray(u.backpack)) u.backpack = []; /* 各自背包（WCT-011） */
 return u;
 }
+function backpackOf(u){ ensureGear(u); return u.backpack; }
+function allBackpackEntries(){ return G.party.flatMap(u => backpackOf(u).map((it, idx) => ({ u, it, idx }))); }
 /* 消耗品個人持有（Joyce 2026-12-21 定案）：藥草與解毒劑歸海茵潔、箭矢由持弓／弩者各自持有、
    治療藥水每人各帶（上限 1 瓶，香卓莉爾起始 1 瓶）；回營依個人（箭矢依持遠程武器者）補滿扣款。 */
 const POTION_CAP = 1, AMMO_CAP = 3, HERB_CAP = 2; /* 藥草上限（海茵潔持有；菁英掉落與採集都不超過，滿了改給等值金幣，S2-003） */
@@ -1931,9 +1970,9 @@ const rows = [];
 const worn = [u.weapon, u.bow, u.equip, u.shieldItem].filter(Boolean);
 const wornW = worn.reduce((sum, it) => sum + itemWeight(it), 0);
 rows.push({ label:"已裝備", weight:wornW, note:worn.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
-const bag = (G.backpack || []).filter(it => it.owner === u.defId);
+const bag = backpackOf(u);
 const bagW = bag.reduce((sum, it) => sum + itemWeight(it), 0);
-rows.push({ label:"共同背包（她攜帶份）", weight:bagW, note:bag.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
+rows.push({ label:"她的背包", weight:bagW, note:bag.map(it => it.name + " " + itemWeight(it)).join("、") || "無" });
 const rationW = Math.ceil(Math.max(0, u.rations || 0) / 5);
 rows.push({ label:"口糧 " + (u.rations || 0) + "/" + RATION_CAP, weight:rationW, note:"5 份重量 1" });
 if (u.bow || u.ammo > 0) rows.push({ label:"箭矢束", weight:u.ammo > 0? 1: 0, note:"箭矢 " + u.ammo + " 份" });
@@ -1948,12 +1987,17 @@ function isOverloaded(u){ return loadOf(u) > loadCap(u); }
 function lightestHero(){
 return G.party.slice().sort((a,b) => (loadOf(a) - loadCap(a)) - (loadOf(b) - loadCap(b)) || loadOf(a) - loadOf(b))[0];
 }
-/* 背包物品歸持有者；舊存檔無 owner 的物品依序給當下負重最輕者 */
-function ensureBackpackOwners(){
-(G.backpack || []).forEach(it => {
-if (!FORMATION_HERO_IDS.includes(it.owner)) it.owner = lightestHero().defId;
+/* 舊存檔共用背包遷移（WCT-011）：依原攜帶者分回三人各自背包，無攜帶者給負重最輕者，不遺失 */
+function migrateSharedBackpack(items){
+(items || []).forEach(it => {
+if (!it || typeof it !== "object" || !it.name) return;
+normalizeWeaponItem(it);
+const holder = G.party.find(x => x.defId === it.owner) || lightestHero();
+delete it.owner; delete it.bagPos;
+backpackOf(holder).push(it);
 });
 }
+function ensureBackpackOwners(){ if (G.backpack && G.backpack.length){ migrateSharedBackpack(G.backpack); G.backpack = []; } }
 function itemDesc(it){
 if (!it) return "";
 const w = "・重量 " + itemWeight(it);
@@ -2028,7 +2072,7 @@ look: def.look, skills: def.skills.slice(), allSkills: (def.allSkills || def.ski
 attrs: Object.assign({}, def.attrs), baseAttrs: Object.assign({}, def.attrs), dmgDie: def.dmgDie, baseHp: def.hp,
 lv: 1, exp: 0, pendingExp: 0, _battlePendingExp: 0, _skillUses: {}, skillPoints: 0, attrPoints: 0, attrAllocated: { str:0, dex:0, con:0, int:0, wis:0, cha:0 }, learned: [], legacyLearned: [],
 hp: 0, maxHp: def.hp, gauge: 0, alive: true, slot: 1, pending: null,
-equip: null, shieldItem: null,
+equip: null, shieldItem: null, backpack: [], /* 各自背包（WCT-011） */
 weapon: def.weapon? JSON.parse(JSON.stringify(def.weapon)): null,
 bow: def.bow? JSON.parse(JSON.stringify(def.bow)): null,
 invisible: false, nextDmgBonus: 0, nextDmgCharges: 0, nextCastBonus: 0, nextRollMod: 0, nextCastFast: false, nextArcaneFast: false, mageArmor: false, parryArmor: 0, cageTarget: null,
@@ -2430,11 +2474,11 @@ return real;
 /* 掉落一律進背包（Joyce 2026-12-21 定案）：到人物《裝備》小分頁穿上，換下的回背包；
    背包物品歸持有者並計入她的負重，掉落預設給負重最輕者攜帶（背包無容量上限，超重只影響速度） */
 function gainToBackpack(item, why){
-const holder = lightestHero();
-item.owner = holder.defId;
-G.backpack.push(item);
+const holder = lightestHero(); /* 掉落歸屬：自動進負重最輕者的背包，紀錄寫明 */
+delete item.owner; delete item.bagPos;
+backpackOf(holder).push(item);
 const load = loadOf(holder), cap = loadCap(holder);
-logConsequence("🎒 " + why + "：<b>" + item.name + "</b>（" + itemDesc(item) + "）收進背包，由" + holder.name + "攜帶（負重 " + load + "/" + cap + (load > cap? "，超重！所有 move 速度 +10%": "") + "）——到「人物 → 裝備」穿上，營地可賣出。", "loot");
+logConsequence("🎒 " + why + "：<b>" + item.name + "</b>（" + itemDesc(item) + "）收進" + holder.name + "的背包（負重 " + load + "/" + cap + (load > cap? "，超重！所有 move 速度 +10%": "") + "）——到「人物 → 裝備」切到她穿上，營地可賣出。", "loot");
 if (typeof renderRelics === "function") renderRelics();
 if (typeof renderGear === "function") renderGear(); /* 背包頁即時刷新，避免掉落後回營找不到（木盾事件） */
 if (typeof scheduleSave === "function") scheduleSave(); /* 掉落立刻排存檔，不等定時存檔 */
@@ -4589,6 +4633,43 @@ function drawPendingLabel(u, x, y, color){
   ctx.fillStyle = color || "#ffd76e"; ctx.fillText(pn, px2, y);
   ctx.textAlign = "left";
 }
+
+/* 名牌短稱（WCT-009）：常駐只留兵種短稱，武器名不重複出現（細節 hover 看） */
+function shortEnemyName(e){
+  if (e.boss) return "👑" + (/隊長/.test(e.name) ? "隊長" : /長老/.test(e.name) ? "長老" : "首領");
+  let base;
+  if (e.barghest) base = "犬魔";
+  else if (e.kind === "boar") base = "野豬";
+  else if (e.kind === "warg" || e.isMount) base = "座狼";
+  else if (e.rider) base = "騎兵";
+  else if (e.caster) base = "術士";
+  else if (e.shield) base = "盾兵";
+  else if (e.behavior === "bow") base = "短弓";
+  else if (e.behavior === "net") base = "破網";
+  else if (e.behavior === "dual") base = "雙刀";
+  else if (e.behavior === "slingFirst") base = "投石";
+  else base = "哥布林";
+  return (e.elite ? "★" : "") + base;
+}
+function enemyTipHTML(e){
+  const st = [e.sleeping? "沉睡": "", e.caged? "力場監牢": "", e.deaf? "耳聾": "",
+    e.curseAtk? "枯槁詛咒（傷害 −1）": "", e.slowed? "萎足詛咒（速度 −20%）": "",
+    e.enrageHero? "全力攻擊 " + e.enrageHero.name: ""].filter(Boolean).join("・");
+  return "<b>" + e.name + "</b>" + (e.boss? "（首領）": e.elite? "（菁英）": "") + "<br>" +
+    "HP " + Math.max(0, Math.ceil(e.hp)) + " / " + e.maxHp + "・護甲 " + armorOf(e) + "<br>" +
+    '<span class="pt-sub">武器：' + enemyWeaponText(e) + "</span>" +
+    (e.rider && !e.dismounted && e.mount && e.mount.alive
+      ? "<br>" + '<span class="pt-sub">座狼 HP ' + Math.max(0, Math.ceil(e.mount.hp)) + " / " + e.mount.maxHp + "（砍劈只能打座狼、射擊騎兵 −1）</span>" : "") +
+    (st? "<br>" + '<span class="pt-sub">狀態：' + st + "</span>" : "");
+}
+function heroTipHTML(u){
+  ensureGear(u);
+  return "<b>" + u.name + "</b> Lv." + u.lv + "<br>" +
+    "HP " + Math.max(0, Math.ceil(u.hp)) + " / " + u.maxHp + "・護甲 " + armorOf(u) + "<br>" +
+    '<span class="pt-sub">武器：' + (u.weapon? u.weapon.name + " " + weaponDiceText(u.weapon): "空手") +
+    (u.bow? "・" + u.bow.name + " " + weaponDiceText(u.bow): "") +
+    "・負重 " + loadOf(u) + "/" + loadCap(u) + "</span>";
+}
 function drawScene(){
   const zone = ZONES[G.zone];
   const inCamp = G.mode === "camp";
@@ -4692,6 +4773,9 @@ function drawScene(){
     for (let slot = 1; slot <= 6; slot++) ctx.fillRect(heroSlotX(slot) - 22, GROUND + 30, 44, 4);
     for (let slot = 1; slot <= ENEMY_SLOTS; slot++) ctx.fillRect(enemySlotX(slot) - 24, GROUND + 30, 48, 4);
   }
+  /* 名牌／狀態／招式標籤延後到浮字之後繪製（WCT-009）：浮字不壓名牌，HP 永遠可讀 */
+  const labelJobs = [];
+  const plateHits = [];
   /* enemies (back row first) */
   const sorted = [...G.enemies].sort((a, b) => b.slot - a.slot);
   sorted.forEach(e => {
@@ -4699,41 +4783,42 @@ function drawScene(){
     const P = e.barghest ? 5.0 : e.boss ? 4.6 : (e.tier >= 600 || e.elite) ? 4.0 : 3.3; /* 敵方 8 格：圖適度縮小不溢出 */
     const gy = e.y || GROUND + 26;
     drawEnemy(e, e.x, gy, P);
+    if (e.caged){ ctx.strokeStyle = "rgba(122,168,207,.9)"; ctx.lineWidth = 2.5;
+      ctx.strokeRect(e.x - 30, gy - 92, 60, 92); }
     if (e.alive || e.deadT < 0.4){
       const topY = gy - (e.barghest ? 114 : (e.rider && !e.dismounted && e.alive) ? 100 : e.boss ? 104 : e.tier >= 600 || e.elite ? 90 : 78);
-      /* v0.2.5：首領密集場（8 格塞滿）名牌改三層錯開——相鄰格差 34px 大於名牌高 29px，
-         同層相隔 3 格（174px）不碰；名牌縮短（全名見紀錄），HP 條不動。 */
-      const labelY = topY - ((e.slot % 3) * 34);
-      const shortName = e.name.replace(/^菁英・哥布林・?/, "★").replace(/^菁英・/, "★").replace(/^哥布林・/, "")
-        .replace(/^哥布林(?=盾|術士)/, "").replace(/^座狼騎兵/, "騎兵").replace(/^犬魔 Barghest$/, "犬魔");
-      const hpDice = Math.max(0, Math.ceil(e.hp)) + "/" + e.maxHp + "・" + enemyDiceText(e); /* HP 數字＋傷害骰，短格式不疊鄰格 */
-      unitBars(e, e.x, topY, e.boss ? 64 : 52);
-      ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(10,10,8,.6)";
-      const nw = Math.max(ctx.measureText(shortName).width, ctx.measureText(hpDice).width) + 10;
-      const lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, e.x));
-      ctx.fillRect(lx - nw/2, labelY - 31, nw, 29);
-      ctx.fillStyle = e.boss ? "#ffb0a0" : "#f0e8d2";
-      ctx.fillText(shortName, lx, labelY - 19);
-      ctx.font = "700 10px system-ui,sans-serif";
-      ctx.fillStyle = "#ffd76e";
-      ctx.fillText(hpDice, lx, labelY - 6);
-      ctx.textAlign = "left";
-      if (e.rider && !e.dismounted && e.mount && e.mount.alive)
-        unitBars(e.mount, e.x, topY + 9, 52); /* 座狼血條（雙血池） */
-      const eStatus = [e.sleeping? "💤 沉睡": "", e.caged? "🔮 力場監牢": "", e.deaf? "🔇 耳聾": "", e.curseAtk? "枯槁−1": "", e.slowed? "萎足−20%": "", e.enrageHero? "💢 全力攻擊": ""].filter(Boolean).join("・");
-      if (e.alive && eStatus){
-        ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(16,16,12,.65)";
-        const sw = ctx.measureText(eStatus).width + 12;
-        const sx = Math.max(sw/2 + 2, Math.min(W - sw/2 - 2, e.x));
-        ctx.fillRect(sx - sw/2, labelY - 52, sw, 15);
-        ctx.fillStyle = "#d8b8f0"; ctx.fillText(eStatus, sx, labelY - 40);
+      /* 名牌三層錯開（相鄰格差 24px、格距 58px，滿 8 槽不重疊）；常駐只留短稱＋HP 條，
+         武器／骰子／HP 數字進 hover。boss 金框＋👑。 */
+      const labelY = topY - ((e.slot % 3) * 24);
+      const shortName = shortEnemyName(e);
+      const eIcons = [e.sleeping? "💤": "", e.caged? "🔮": "", e.deaf? "🔇": "",
+        e.curseAtk? "▼攻": "", e.slowed? "▼速": "", e.enrageHero? "💢": ""].filter(Boolean).join(" ");
+      plateHits.push({ x: e.x - 34, y: labelY - 34, w: 68, h: 120, html: enemyTipHTML(e) });
+      labelJobs.push(() => {
+        ctx.font = "700 11.5px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+        const nw = ctx.measureText(shortName).width + 14;
+        const lx = Math.max(nw/2 + 2, Math.min(W - nw/2 - 2, e.x));
+        ctx.fillStyle = e.boss ? "rgba(58,16,10,.88)" : "rgba(10,10,8,.62)";
+        ctx.fillRect(lx - nw/2, labelY - 16, nw, 16);
+        if (e.boss){ ctx.strokeStyle = "#e8b93c"; ctx.lineWidth = 2;
+          ctx.strokeRect(lx - nw/2 + 1, labelY - 15, nw - 2, 14); }
+        ctx.fillStyle = e.boss ? "#ffd76e" : "#f0e8d2";
+        ctx.fillText(shortName, lx, labelY - 4);
+        unitBars(e, lx, labelY + 2, e.boss ? 64 : 52);
+        if (e.rider && !e.dismounted && e.mount && e.mount.alive)
+          unitBars(e.mount, lx, labelY + 11, 52); /* 座狼血條（雙血池） */
         ctx.textAlign = "left";
-      }
-      if (e.alive && e.pending) drawPendingLabel(e, e.x, labelY - (eStatus ? 58 : 40), "#ffb0a0");
-      if (e.caged){ ctx.strokeStyle = "rgba(122,168,207,.9)"; ctx.lineWidth = 2.5;
-        ctx.strokeRect(e.x - 30, gy - 92, 60, 92); }
+        if (e.alive && eIcons){
+          ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
+          const sw = ctx.measureText(eIcons).width + 10;
+          const sx = Math.max(sw/2 + 2, Math.min(W - sw/2 - 2, e.x));
+          ctx.fillStyle = "rgba(16,16,12,.65)";
+          ctx.fillRect(sx - sw/2, labelY - 33, sw, 15);
+          ctx.fillStyle = "#d8b8f0"; ctx.fillText(eIcons, sx, labelY - 21);
+          ctx.textAlign = "left";
+        }
+        if (e.alive && e.pending) drawPendingLabel(e, e.x, labelY - (eIcons ? 40 : 22), "#ffb0a0");
+      });
     }
   });
   /* 招喚元素 */
@@ -4755,7 +4840,7 @@ function drawScene(){
     px(el.x - 9, gy - 48 - bob, 5, 7, "#26221c"); px(el.x + 5, gy - 48 - bob, 5, 7, "#26221c");
     ctx.restore();
     if (el.alive){
-      unitBars(el, el.x, gy - 92 - bob, 56);
+      labelJobs.push(() => { unitBars(el, el.x, gy - 92 - bob, 56);
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
       ctx.fillStyle = "rgba(10,10,8,.6)";
       const nw = ctx.measureText(el.name).width + 12;
@@ -4763,6 +4848,7 @@ function drawScene(){
       ctx.fillStyle = "#f0e8d2"; ctx.fillText(el.name, el.x, gy - 100 - bob);
       ctx.textAlign = "left";
       if (el.pending) drawPendingLabel(el, el.x, gy - 118 - bob, "#ffe9a8");
+      });
     }
   });
   /* party（後排先畫） */
@@ -4773,6 +4859,8 @@ function drawScene(){
     let top = drawHeroSprite(u, u.x, gy);
     if (top === null) top = drawHumanoid(u, u.x, gy, 3.6, false);
     ctx.globalAlpha = 1;
+    plateHits.push({ x: u.x - 34, y: top - 60, w: 68, h: 150, html: heroTipHTML(u) });
+    labelJobs.push(() => {
     if (u.alive || u.deadT < 0.4) unitBars(u, u.x, top - 16, 50);
     /* v0.2.5：我方招式／狀態標籤依格號三層錯開不疊鄰格 */
     const hStagger = (u.slot % 3) * 20;
@@ -4780,7 +4868,7 @@ function drawScene(){
     /* 破網絆住／恐懼標記 */
     if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget)){
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-      const label = [u.netted? "🕸 被絆住": "", u.fear? "😱 恐懼": "", u.mageArmor? "🛡 護甲+2": "", u.cageTarget? "🔮 維持監牢": ""].filter(Boolean).join("・");
+      const label = [u.netted? "🕸": "", u.fear? "😱": "", u.mageArmor? "🛡": "", u.cageTarget? "🔮": ""].filter(Boolean).join(" ");
       ctx.fillStyle = "rgba(16,16,12,.65)";
       const lw = ctx.measureText(label).width + 12;
       ctx.fillRect(u.x - lw/2, top - 52 - hStagger, lw, 15);
@@ -4790,6 +4878,7 @@ function drawScene(){
         for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(u.x + i*11 - 14, top + 66); ctx.lineTo(u.x + i*11 + 14, top + 8); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(u.x + i*11 + 14, top + 66); ctx.lineTo(u.x + i*11 - 14, top + 8); ctx.stroke(); } }
     }
+    });
   });
   /* projectiles */
   G.projectiles.forEach(p => {
@@ -4824,6 +4913,8 @@ function drawScene(){
     ctx.fillText(f.text, f.x, f.y - f.t * 36);
   });
   ctx.globalAlpha = 1; ctx.textAlign = "left";
+  labelJobs.forEach(fn => fn()); /* 名牌最後畫，浮字壓不到 */
+  window.__plateHits = plateHits;
 }
 </script>
 
@@ -5067,29 +5158,36 @@ function resolveGearConflicts(u, announce){
   /* 雙手武器與盾牌不可並存（舊存檔遷移／穿裝後）：盾牌回背包，武器保留 */
   ensureGear(u);
   if (!u.shieldItem || !twoHandedEquipped(u).length) return;
-  const sh = u.shieldItem; sh.owner = u.defId; G.backpack.push(sh); u.shieldItem = null;
+  const sh = u.shieldItem; delete sh.owner; delete sh.bagPos; backpackOf(u).push(sh); u.shieldItem = null;
   if (announce) log("🎒 <b>" + u.name + "</b> 裝備雙手武器，盾牌「" + sh.name + "」自動卸下回背包。", "loot");
 }
+const GOBLIN_ARMOR_DISGUST = {
+  gus: "「……這味道，我的歌都要走音了。先穿，回去一定要洗三遍。」",
+  xiang: "「……好臭。精靈的鼻子不是用來受這種罪的。」",
+  hai: "「草藥都壓不住這股味……算了，活著比較重要。」"
+};
 function equipFromBackpack(u, idx){
-  const item = G.backpack[idx];
+  const bag = backpackOf(u);
+  const item = bag[idx];
   if (!item || canEquip(u, item)) return;
   normalizeWeaponItem(item);
   const slot = gearSlotOf(item);
   const old = equippedIn(u, slot);
-  G.backpack.splice(idx, 1);
-  delete item.owner;
-  if (old){ old.owner = u.defId; G.backpack.push(old); }
+  bag.splice(idx, 1);
+  delete item.owner; delete item.bagPos;
+  if (old){ delete old.owner; delete old.bagPos; bag.push(old); }
   setEquipped(u, slot, item);
   const dropped = [];
   if (item.kind === "shield"){
-    /* 穿盾牌時自動卸下雙手武器回背包 */
-    ["melee","bow"].forEach(sl => { const it = equippedIn(u, sl); if (isTwoHanded(it)){ it.owner = u.defId; G.backpack.push(it); setEquipped(u, sl, null); dropped.push(it.name); } });
+    /* 穿盾牌時自動卸下雙手武器回她的背包 */
+    ["melee","bow"].forEach(sl => { const it = equippedIn(u, sl); if (isTwoHanded(it)){ delete it.owner; delete it.bagPos; bag.push(it); setEquipped(u, sl, null); dropped.push(it.name); } });
   } else if (isTwoHanded(item) && u.shieldItem){
-    const sh = u.shieldItem; sh.owner = u.defId; G.backpack.push(sh); u.shieldItem = null; dropped.push(sh.name);
+    const sh = u.shieldItem; delete sh.owner; delete sh.bagPos; bag.push(sh); u.shieldItem = null; dropped.push(sh.name);
   }
-  log("🎒 <b>" + u.name + "</b> 換上" + itemIcon(item) + " <b>" + item.name + "</b>（" + itemDesc(item) + "）" + (old? "，" + old.name + " 回背包": "") +
-    (dropped.length? "；雙手武器與盾牌不可並存，自動卸下「" + dropped.join("、") + "」回背包": "") +
-    (slot === "bow"? "。射擊是基本 move，戰術裡排「射擊」即可；箭矢目前 " + (u.ammo || 0) + " 份，回營依持遠程武器者補滿": "") + "。", "loot");
+  const disgust = (item.goblin || item.name === "哥布林皮甲") ? " " + (GOBLIN_ARMOR_DISGUST[u.defId] || "「……好髒、好臭。」") : ""; /* 嫌棄只有台詞，無數值懲罰 */
+  log("🎒 <b>" + u.name + "</b> 換上" + itemIcon(item) + " <b>" + item.name + "</b>（" + itemDesc(item) + "）" + (old? "，" + old.name + " 回她的背包": "") +
+    (dropped.length? "；雙手武器與盾牌不可並存，自動卸下「" + dropped.join("、") + "」回她的背包": "") +
+    (slot === "bow"? "。射擊是基本 move，戰術裡排「射擊」即可；箭矢目前 " + (u.ammo || 0) + " 份，回營依持遠程武器者補滿": "") + "。" + disgust, "loot");
   afterGearChange();
 }
 function unequipToBackpack(u, slot){
@@ -5097,10 +5195,10 @@ function unequipToBackpack(u, slot){
      空手時砍劈、無遠程武器時射擊在戰術判定會自動跳過。 */
   const old = equippedIn(u, slot);
   if (!old) return;
-  old.owner = u.defId;
-  G.backpack.push(old);
+  delete old.owner; delete old.bagPos;
+  backpackOf(u).push(old);
   setEquipped(u, slot, null);
-  log("🎒 <b>" + u.name + "</b> 換下" + old.name + "，收回背包" +
+  log("🎒 <b>" + u.name + "</b> 換下" + old.name + "，收回她的背包" +
     (slot === "melee"? "（目前空手，砍劈會跳過）": slot === "bow"? "（目前無遠程武器，射擊會跳過）": "") + "。", "loot");
   afterGearChange();
 }
@@ -5141,6 +5239,82 @@ function gearFootprint(it){
   return [1, 2];
 }
 function gearSlotLabel(slot){ return slot === "melee" ? "武器" : slot === "bow" ? "遠程武器" : slot === "armor" ? "盔甲" : "盾牌"; }
+
+/* 背包格位（WCT-011）：6 欄格子，每件物品記 bagPos（左上格序號），可拖移整理；
+   位置不合法／重疊（舊存檔、換裝回包）時自動找第一個空位，不遺失不重疊。 */
+const BAG_COLS = 6;
+function bagRect(it, pos){ const fp = gearFootprint(it); return { col: pos % BAG_COLS, row: Math.floor(pos / BAG_COLS), w: fp[0], h: fp[1] }; }
+function bagRectFree(rect, occupied){
+  if (rect.col + rect.w > BAG_COLS) return false;
+  for (let r = rect.row; r < rect.row + rect.h; r++)
+    for (let c = rect.col; c < rect.col + rect.w; c++)
+      if (occupied.has(r * BAG_COLS + c)) return false;
+  return true;
+}
+function bagOccupy(rect, occupied){
+  for (let r = rect.row; r < rect.row + rect.h; r++)
+    for (let c = rect.col; c < rect.col + rect.w; c++) occupied.add(r * BAG_COLS + c);
+}
+function bagLayout(u){
+  const bag = backpackOf(u), occupied = new Set(), placed = new Array(bag.length).fill(null);
+  const tryPlace = (idx, pos) => {
+    if (typeof pos !== "number" || pos < 0) return false;
+    const rect = bagRect(bag[idx], pos);
+    if (!bagRectFree(rect, occupied)) return false;
+    bagOccupy(rect, occupied); placed[idx] = rect; bag[idx].bagPos = pos; return true;
+  };
+  bag.forEach((it, idx) => { if (typeof it.bagPos === "number") tryPlace(idx, it.bagPos); });
+  bag.forEach((it, idx) => {
+    if (placed[idx]) return;
+    for (let pos = 0; ; pos++) if (tryPlace(idx, pos)) break;
+  });
+  let rows = 4;
+  placed.forEach(r => { rows = Math.max(rows, r.row + r.h); });
+  return { placed, occupied, rows };
+}
+/* 背包內移動／交換：拖到空格移動、拖到物品格交換；放不下（超出欄寬或壓到別人）不動並提示 */
+function bagMoveOrSwap(u, fromIdx, targetPos, targetIdx){
+  const bag = backpackOf(u), item = bag[fromIdx];
+  if (!item) return false;
+  const { placed } = bagLayout(u);
+  const others = new Set();
+  bag.forEach((it, idx) => { if (idx !== fromIdx && idx !== targetIdx) bagOccupy(placed[idx], others); });
+  if (targetIdx != null && targetIdx !== fromIdx && bag[targetIdx]){
+    const other = bag[targetIdx];
+    const fp1 = gearFootprint(item);
+    const col1 = Math.max(0, Math.min(BAG_COLS - fp1[0], other.bagPos % BAG_COLS));
+    const pos1 = Math.floor(other.bagPos / BAG_COLS) * BAG_COLS + col1;
+    const tmp = new Set(others);
+    if (!bagRectFree(bagRect(item, pos1), tmp)){
+      __gearMsg = "⚠ 那裡放不下「" + item.name + "」（會壓到其他物品），換個位置試試。";
+      renderGear(); return false;
+    }
+    bagOccupy(bagRect(item, pos1), tmp);
+    const oldPos = item.bagPos;
+    item.bagPos = pos1;
+    /* 另一件先試原位置，放不下就找第一個空位（不同大小也能交換） */
+    const fp2 = gearFootprint(other);
+    const col2 = Math.max(0, Math.min(BAG_COLS - fp2[0], oldPos % BAG_COLS));
+    const pos2 = Math.floor(oldPos / BAG_COLS) * BAG_COLS + col2;
+    if (bagRectFree(bagRect(other, pos2), tmp)) other.bagPos = pos2;
+    else { for (let pos = 0; ; pos++) if (bagRectFree(bagRect(other, pos), tmp)){ other.bagPos = pos; break; } }
+    __gearSel = { type:"bag", idx: fromIdx };
+    __gearMsg = "🎒 「" + item.name + "」與「" + other.name + "」交換位置。";
+    renderGear(); scheduleSave(); return true;
+  }
+  const fp = gearFootprint(item);
+  const col = Math.max(0, Math.min(BAG_COLS - fp[0], targetPos % BAG_COLS));
+  const pos = Math.floor(targetPos / BAG_COLS) * BAG_COLS + col;
+  if (pos === item.bagPos) return false;
+  if (!bagRectFree(bagRect(item, pos), others)){
+    __gearMsg = "⚠ 那裡放不下「" + item.name + "」（會壓到其他物品），換個空格試試。";
+    renderGear(); return false;
+  }
+  item.bagPos = pos;
+  __gearSel = { type:"bag", idx: fromIdx };
+  __gearMsg = "🎒 「" + item.name + "」移到新位置。";
+  renderGear(); scheduleSave(); return true;
+}
 function renderGear(){
   const el = $("charGear");
   if (!el) return;
@@ -5148,7 +5322,7 @@ function renderGear(){
   if (!u) return;
   ensureGear(u);
   if (__gearSelHero !== __charSel){ __gearSelHero = __charSel; __gearSel = null; __gearMsg = ""; }
-  if (__gearSel && __gearSel.type === "bag" && !G.backpack[__gearSel.idx]) __gearSel = null;
+  if (__gearSel && __gearSel.type === "bag" && !backpackOf(u)[__gearSel.idx]) __gearSel = null;
   if (__gearSel && __gearSel.type === "equip" && !equippedIn(u, __gearSel.slot)) __gearSel = null;
   const slotCell = (slot) => {
     const it = equippedIn(u, slot);
@@ -5171,34 +5345,33 @@ function renderGear(){
       return '<div class="gear-row"><span class="slot">負重</span><span class="it' + (over? ' load-over': '') + '">' + load + ' / ' + capL +
       (over? '（超重，速度變慢）': '') +
       '<small>' + loadBreakdown(u).map(r => r.label + ' ' + r.weight).join('＋') + '</small></span></div>'; })();
-  let bagArea = 0;
-  const bagCells = G.backpack.map((it, idx) => {
+  const layout = bagLayout(u);
+  const bagCells = backpackOf(u).map((it, idx) => {
     const sel = __gearSel && __gearSel.type === "bag" && __gearSel.idx === idx;
-    const owner = (G.party.find(x => x.defId === it.owner) || {}).name || "—";
     const conflict = equipConflictNote(u, it);
-    const fp = gearFootprint(it); bagArea += fp[0] * fp[1];
+    const r = layout.placed[idx];
     return '<button type="button" class="gear-cell' + (sel? " selected": "") + '" data-bag-idx="' + idx + '" data-drag-bag="' + idx + '" ' +
-      'style="grid-column:span ' + fp[0] + ';grid-row:span ' + fp[1] + '" ' +
-      'title="' + it.name + '：' + itemDesc(it) + '・共同背包，由' + owner + '攜帶（只計負重）・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '・⚠ ' + conflict: '') + '" ' +
-      'aria-label="共同背包：' + it.name + '，' + itemDesc(it) + '，由' + owner + '攜帶。拖到' + gearSlotLabel(gearSlotOf(it)) + '格給' + u.name + '穿上">' +
-      '<span class="gc-carrier" title="攜帶者：' + owner + '（只計負重）">' + owner.charAt(0) + '</span>' +
+      'style="grid-column:' + (r.col + 1) + ' / span ' + r.w + ';grid-row:' + (r.row + 1) + ' / span ' + r.h + '" ' +
+      'title="' + it.name + '：' + itemDesc(it) + '・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '・⚠ ' + conflict: '') + '（拖到空格移動、拖到物品格交換、拖到裝備格穿上）" ' +
+      'aria-label="' + u.name + '的背包：' + it.name + '，' + itemDesc(it) + '。拖到空格移動、拖到其他物品交換、拖到' + gearSlotLabel(gearSlotOf(it)) + '格穿上">' +
       '<span class="gc-icon">' + gearIconSVG(it) + '</span><span class="gc-name">' + it.name + '</span></button>';
   }).join("");
-  const emptyCount = Math.max(0, 24 - bagArea);
-  const emptyCells = Array.from({ length: emptyCount }, () =>
-    '<div class="gear-cell empty-cell" data-drop-bag="1" aria-hidden="true"></div>').join("");
+  let emptyCells = "";
+  for (let pos = 0; pos < layout.rows * BAG_COLS; pos++){
+    if (layout.occupied.has(pos)) continue;
+    emptyCells += '<div class="gear-cell empty-cell" data-drop-bag="1" data-bag-cell="' + pos + '" ' +
+      'style="grid-column:' + (pos % BAG_COLS + 1) + ';grid-row:' + (Math.floor(pos / BAG_COLS) + 1) + '" aria-hidden="true"></div>';
+  }
   const bag = '<div class="bag-grid" id="bagGrid" data-drop-bag="1">' + bagCells + emptyCells + '</div>' +
-    '<p class="bag-legend">右上角小字＝攜帶者，只計她的負重，誰都能穿。' +
-    (G.backpack.length? "" : '背包是空的，掉落裝備會進到這裡。') + '</p>';
+    '<p class="bag-legend">' + (backpackOf(u).length? '拖到空格移動、拖到物品格交換；點選後再點目標格也可以。' : '她的背包是空的，掉落裝備會進負重最輕者的背包。') + '</p>';
   let detail = "";
   if (__gearSel && __gearSel.type === "bag"){
-    const it = G.backpack[__gearSel.idx];
+    const it = backpackOf(u)[__gearSel.idx];
     if (it){
-      const owner = (G.party.find(x => x.defId === it.owner) || {}).name || "—";
       const conflict = equipConflictNote(u, it);
       detail = '<div class="gear-detail"><b>' + it.name + '</b>（' + gearSlotLabel(gearSlotOf(it)) + '）：' + itemDesc(it) +
-        '・由' + owner + '攜帶・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '<br>⚠ ' + conflict: '') +
-        ' <button type="button" class="btn small" data-gear-action="equip">給' + u.name + '穿上</button></div>';
+        '・營地賣出 ' + sellPrice(it) + ' 金' + (conflict? '<br>⚠ ' + conflict: '') +
+        ' <button type="button" class="btn small" data-gear-action="equip">穿上</button></div>';
     }
   } else if (__gearSel && __gearSel.type === "equip"){
     const it = equippedIn(u, __gearSel.slot);
@@ -5219,13 +5392,13 @@ function renderGear(){
   el.innerHTML =
     '<div class="gear-cols">' +
     '<div class="char-box"><h3 class="pxfont">' + u.name + ' 已裝備</h3>' + worn + '</div>' +
-    '<div class="char-box"><h3 class="pxfont">共同背包（全隊共用・' + G.backpack.length + ' 件）</h3>' + bag +
+    '<div class="char-box"><h3 class="pxfont">' + u.name + ' 的背包（' + backpackOf(u).length + ' 件）</h3>' + bag +
     '<h3 class="pxfont" style="margin-top:14px">' + u.name + ' 的消耗品（個人持有）</h3>' + consum + '</div>' +
     '</div>' + detail +
     '<div class="gear-status" aria-live="polite">' + __gearMsg + '</div>';
 }
 function gearEquipBagIdx(u, idx, slot){
-  const it = G.backpack[idx];
+  const it = backpackOf(u)[idx];
   if (!it) return;
   if (gearSlotOf(it) !== slot){
     __gearMsg = "⚠ 「" + it.name + "」是" + gearSlotLabel(gearSlotOf(it)) + "，請拖到「" + gearSlotLabel(gearSlotOf(it)) + "」格。";
@@ -5260,7 +5433,7 @@ function gearUnequipSlot(u, slot){
     if (e.button !== undefined && e.button > 0) return;
     drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, active: false, ghost: null, srcEl: cell,
              bagIdx: cell.dataset.dragBag !== undefined ? +cell.dataset.dragBag : null,
-             equipSlot: cell.dataset.dragEquip || null, dropSlot: null, dropBag: false };
+             equipSlot: cell.dataset.dragEquip || null, dropSlot: null, dropBag: false, dropCell: null, dropBagIdx: null };
     try { cell.setPointerCapture(e.pointerId); } catch(err){}
   });
   root.addEventListener("pointermove", (e) => {
@@ -5269,7 +5442,7 @@ function gearUnequipSlot(u, slot){
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
       drag.active = true;
       const u = G.party[__charSel];
-      const it = drag.bagIdx !== null ? G.backpack[drag.bagIdx] : (u ? equippedIn(u, drag.equipSlot) : null);
+      const it = drag.bagIdx !== null ? (u ? backpackOf(u)[drag.bagIdx] : null) : (u ? equippedIn(u, drag.equipSlot) : null);
       const ghost = document.createElement("div");
       ghost.className = "gghost";
       ghost.innerHTML = '<div class="gc-icon">' + gearIconSVG(it) + '</div><span class="gc-name">' + (it ? it.name : "") + '</span>';
@@ -5282,12 +5455,18 @@ function gearUnequipSlot(u, slot){
     drag.ghost.style.top = e.clientY + "px";
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const slotEl = under && under.closest ? under.closest("[data-drop-slot]") : null;
+    const cellEl = !slotEl && under && under.closest ? under.closest("[data-bag-cell]") : null;
+    const itemEl = !slotEl && !cellEl && under && under.closest ? under.closest("[data-bag-idx]") : null;
     const bagEl = !slotEl && under && under.closest ? under.closest("[data-drop-bag]") : null;
     clearDrop();
     drag.dropSlot = slotEl ? slotEl.dataset.dropSlot : null;
     drag.dropBag = !!bagEl;
+    drag.dropCell = cellEl ? +cellEl.dataset.bagCell : null;
+    drag.dropBagIdx = itemEl ? +itemEl.dataset.bagIdx : null;
     if (slotEl) slotEl.classList.add("drop-target");
-    else if (bagEl){ const grid = $("bagGrid"); if (grid) grid.classList.add("drop-target"); }
+    else if (cellEl) cellEl.classList.add("drop-target");
+    else if (itemEl && drag.bagIdx !== null && drag.dropBagIdx !== drag.bagIdx) itemEl.classList.add("drop-target");
+    else if (bagEl && drag.equipSlot){ const grid = $("bagGrid"); if (grid) grid.classList.add("drop-target"); }
   });
   function finish(e, cancelled){
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -5300,6 +5479,9 @@ function gearUnequipSlot(u, slot){
     const u = G.party[__charSel];
     if (!u) return;
     if (d.bagIdx !== null && d.dropSlot) gearEquipBagIdx(u, d.bagIdx, d.dropSlot);
+    else if (d.bagIdx !== null && d.dropCell !== null) bagMoveOrSwap(u, d.bagIdx, d.dropCell, null);
+    else if (d.bagIdx !== null && d.dropBagIdx !== null && d.dropBagIdx !== d.bagIdx)
+      bagMoveOrSwap(u, d.bagIdx, backpackOf(u)[d.dropBagIdx] ? backpackOf(u)[d.dropBagIdx].bagPos : 0, d.dropBagIdx);
     else if (d.equipSlot && d.dropBag) gearUnequipSlot(u, d.equipSlot);
   }
   root.addEventListener("pointerup", (e) => finish(e, false));
@@ -5311,7 +5493,7 @@ function gearUnequipSlot(u, slot){
     const actBtn = ev.target.closest("[data-gear-action]");
     if (actBtn && __gearSel){
       if (actBtn.dataset.gearAction === "equip" && __gearSel.type === "bag"){
-        const it = G.backpack[__gearSel.idx];
+        const it = backpackOf(u)[__gearSel.idx];
         if (it) gearEquipBagIdx(u, __gearSel.idx, gearSlotOf(it));
       } else if (actBtn.dataset.gearAction === "unequip" && __gearSel.type === "equip"){
         gearUnequipSlot(u, __gearSel.slot);
@@ -5320,14 +5502,21 @@ function gearUnequipSlot(u, slot){
     }
     const bagCell = ev.target.closest("[data-bag-idx]");
     const slotCell = ev.target.closest("[data-drop-slot]");
+    const emptyCell = ev.target.closest("[data-bag-cell]");
     const bagArea = ev.target.closest("[data-drop-bag]");
     if (bagCell){
       const idx = +bagCell.dataset.bagIdx;
       if (__gearSel && __gearSel.type === "equip"){ gearUnequipSlot(u, __gearSel.slot); return; }
+      if (__gearSel && __gearSel.type === "bag" && __gearSel.idx !== idx){
+        bagMoveOrSwap(u, __gearSel.idx, backpackOf(u)[idx] ? backpackOf(u)[idx].bagPos : 0, idx); return;
+      }
       __gearSel = (__gearSel && __gearSel.type === "bag" && __gearSel.idx === idx) ? null : { type:"bag", idx };
       __gearMsg = "";
       renderGear();
       return;
+    }
+    if (emptyCell && __gearSel && __gearSel.type === "bag"){
+      bagMoveOrSwap(u, __gearSel.idx, +emptyCell.dataset.bagCell, null); return;
     }
     if (slotCell){
       const slot = slotCell.dataset.dropSlot;
@@ -5341,6 +5530,36 @@ function gearUnequipSlot(u, slot){
     }
     if (bagArea && __gearSel && __gearSel.type === "equip") gearUnequipSlot(u, __gearSel.slot);
   });
+})();
+
+
+/* 戰場 hover 資訊卡（WCT-009）：停留在敵人／我方身上才顯示武器、骰子、HP 數字 */
+(function bindPlateHover(){
+  const cvEl = document.getElementById("game"), tip = document.getElementById("plateTip");
+  if (!cvEl || !tip) return;
+  function showAt(clientX, clientY){
+    const rect = cvEl.getBoundingClientRect();
+    if (!rect.width) return;
+    const x = (clientX - rect.left) / rect.width * 960;
+    const y = (clientY - rect.top) / rect.height * 400;
+    const hits = window.__plateHits || [];
+    let hit = null;
+    for (let i = hits.length - 1; i >= 0; i--){
+      const h = hits[i];
+      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h){ hit = h; break; }
+    }
+    if (!hit){ tip.classList.remove("show"); return; }
+    if (tip.innerHTML !== hit.html) tip.innerHTML = hit.html;
+    tip.classList.add("show");
+    const frame = cvEl.parentElement.getBoundingClientRect();
+    let left = clientX - frame.left + 14, top = clientY - frame.top + 14;
+    left = Math.max(4, Math.min(frame.width - tip.offsetWidth - 4, left));
+    top = Math.max(4, Math.min(frame.height - tip.offsetHeight - 4, top));
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  cvEl.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") showAt(e.clientX, e.clientY); });
+  cvEl.addEventListener("pointerdown", (e) => showAt(e.clientX, e.clientY));
+  cvEl.addEventListener("pointerleave", () => tip.classList.remove("show"));
 })();
 
 /* ---------- 共同行動條（ATB）：敵我同一條軸，臉部特寫小頭像由下往上跑 ----------
@@ -5608,6 +5827,32 @@ h += '<optgroup label="Filter・硬門檻（不成立就跳下一條）">' + fil
 h += '<optgroup label="Sort／優先・只重排目標（沒該類也照常發動）">' + sortKeys.map(opt).join("") + '</optgroup>';
 return h;
 }
+
+/* 戰術警告（WCT-012）：畫面警告與一鍵最佳化宣稱共用同一口徑。
+   攻擊列即使無條件，也會因距離／無弓／無有效目標被引擎跳過（chooseHeroAction 的 moveValid），
+   所以攻擊列之後的另一招攻擊是備援、不是「永遠不會觸發」；同技能重複無條件列才算被遮蔽。 */
+const ATTACK_MOVE_TYPES = ["hack","volley","missile","fireball","metalRoar","beyondLimit","witherCurse","witherLegs","sleepSpell","forceCage"];
+function isShadowedRow(u, list, ri){
+  const r = list[ri];
+  if (!r || !r.on) return false;
+  return list.slice(0, ri).some(x => {
+    if (!x.on || !ruleIsUnconditional(x) || !isSkillAvailable(u, x.skill)) return false;
+    if (x.skill === r.skill) return true;
+    const xs = SKILLS[x.skill], rs = SKILLS[r.skill];
+    if (xs && rs && ATTACK_MOVE_TYPES.includes(xs.type) && ATTACK_MOVE_TYPES.includes(rs.type)) return false;
+    return true;
+  });
+}
+function tacticsWarningCount(u, rows){
+  let n = 0;
+  rows.forEach((r, ri) => {
+    if (!SKILLS[r.skill]) return;
+    if (!isSkillAvailable(u, r.skill)) n++;
+    if (isShadowedRow(u, rows, ri)) n++;
+  });
+  if (!rows.some(r => r.on && ruleIsUnconditional(r) && isSkillAvailable(u, r.skill))) n++; /* 無保底提示 */
+  return n;
+}
 function renderTactics(){
 __renderCharTabs();
 $("tactics").innerHTML = G.party.map((u, ci) => { if(ci!==__tacChar) return "";
@@ -5627,7 +5872,7 @@ return '<option value="' + k + '"' + (k === r.skill? " selected": "") + (a? "": 
 }).join("");
 const targetOpts = sk.targets.map(k =>
 '<option value="' + k + '"' + (k === r.target? " selected": "") + '>→ ' + (TARGET_LABEL[k] || k) + (PRIO_TARGETS.includes(k)? "": "") + '</option>').join("");
-const shadowed = r.on && list.slice(0, ri).some(x => x.on && ruleIsUnconditional(x));
+const shadowed = isShadowedRow(u, list, ri);
 const prioNote = (condKind(r.cond) === "sort" || condKind(r.cond2) === "sort")? "（含 Sort 優先：只重排目標，沒該類敵人也照常發動）": (PRIO_TARGETS.includes(r.target)? "（目標為優先指定：沒有該類敵人就改打一般目標，不會卡住）": "");
 const summary = "若「" + condLabel(r.cond) + "」" + (r.cond2 && r.cond2!== "none"? " 且「" + condLabel(r.cond2) + "」": "") + " → 用「" + moveName(u, r.skill) + "」對「" + (TARGET_LABEL[r.target] || r.target) + "」" + (sk.reactive? "（反應技，不佔回合）": "") + prioNote;
 return '<div class="rule' + (r.on? "": " off") + (avail? "": " locked") + '">' +
@@ -5656,7 +5901,8 @@ const hasFallback = u.tactics.some(r => r.on && ruleIsUnconditional(r) && isSkil
 const fallbackHint = hasFallback? "": '<div class="fallback-hint">💡 建議最後放一條無條件保底（條件1「總是」＋條件2「無」）。距離不夠或沒目標時行動條會滿條待命，不會亂打。</div>';
 const reactEmpty = u.reactions.length? "": '<div class="react-empty">尚未排反應技。保衛是基本 move、有得選不預設：按右邊新增，設定只保衛誰、什麼情況才擋（前面的人擋後面的人）。面對危險是自動反應，不用排。香卓莉爾學會法術防禦後預設自動觸發，也可在此排規則改條件。</div>';
 const optDirty = !!G.optimizer.dirtyByHero[u.defId];
-const optBar = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;background:var(--panel3);border:1.5px dashed var(--line-dark);padding:7px 9px"><b style="font-size:13.5px">一鍵最佳化</b><span style="font-size:12px;color:var(--ink-soft)">依已學技能自動排一組 0 警告的主動戰術（反應區不動）</span>' +
+const optPreviewWarn = (typeof optimizerGenerate === "function") ? tacticsWarningCount(u, optimizerGenerate(u)) : 0;
+const optBar = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;background:var(--panel3);border:1.5px dashed var(--line-dark);padding:7px 9px"><b style="font-size:13.5px">一鍵最佳化</b><span style="font-size:12px;color:var(--ink-soft)">依已學技能自動排一組 ' + optPreviewWarn + ' 警告的主動戰術（反應區不動；目前這組 ' + tacticsWarningCount(u, u.tactics) + ' 警告）</span>' +
 '<button class="btn small" data-opt="' + ci + '">✨ 最佳化' + (optDirty ? '<span class="optdot">新技能</span>' : '') + '</button>' +
 (G.optimizer.backup[u.defId] ? '<button class="btn small" data-optundo="' + ci + '">↩ 還原最佳化前</button>' : '') + '</div>';
 const book = u.allSkills.map(k => '<div>・<b>' + moveName(u, k) + '</b>' + (isSkillAvailable(u, k)? "": "（未學會）") + '：' + SKILLS[k].desc + '</div>').join("");
@@ -5864,11 +6110,12 @@ function renderRelics(){
 const parts = [];
 G.party.forEach(u => { ensureGear(u); parts.push('<div>' + itemIcon(u.weapon) + ' <b>' + u.name + '</b>：' + (u.weapon? u.weapon.name: '（空手）') + (u.bow? '・' + u.bow.name: '') + (u.equip? '・' + u.equip.name + (u.equip.durability!= null? '（面對危險 6− ' + u.equip.durability + ' 次損壞）': ''): '') + (u.shieldItem? '・' + u.shieldItem.name: '') + '（護甲 ' + armorOf(u) + '）</div>');});
 parts.push('<div>消耗品（個人持有）：' + consumSummary() + '</div>');
-if (G.backpack.length) G.backpack.forEach((it, idx) => {
+const bagEntries = allBackpackEntries();
+if (bagEntries.length) bagEntries.forEach(({ u, it, idx }) => {
 const inCamp = G.mode === "camp";
-parts.push('<div>🎒 共同背包：' + itemIcon(it) + ' ' + it.name + '（' + itemDesc(it) + '・由' + ((G.party.find(x => x.defId === it.owner) || {}).name || "—") + '攜帶） <button class="btn small" data-sell-idx="' + idx + '"' + (inCamp ? "" : ' disabled title="賣出只能在營地使用"') + '>' + (inCamp ? "賣出（" + sellPrice(it) + " 金）" : "回營地賣出（" + sellPrice(it) + " 金）") + '</button></div>');
+parts.push('<div>🎒 ' + u.name + '的背包：' + itemIcon(it) + ' ' + it.name + '（' + itemDesc(it) + '） <button class="btn small" data-sell-hero="' + u.defId + '" data-sell-idx="' + idx + '"' + (inCamp ? "" : ' disabled title="賣出只能在營地使用"') + '>' + (inCamp ? "賣出（" + sellPrice(it) + " 金）" : "回營地賣出（" + sellPrice(it) + " 金）") + '</button></div>');
 });
-else parts.push('<div><span class="empty">背包是空的——掉落裝備進背包，到「人物 → 裝備」穿上。</span></div>');
+else parts.push('<div><span class="empty">三人的背包都是空的——掉落裝備進負重最輕者的背包，到「人物 → 裝備」穿上。</span></div>');
 if (G.relics.length) G.relics.forEach(id => { const r = RELICS.find(x => x.id === id); if (r) parts.push('<div>🎁 <b>' + r.name + '</b> — ' + r.desc + '</div>');});
 else parts.push('<div><span class="empty">尚無本趟加成（菁英掉落）。</span></div>');
 $("relics").innerHTML = parts.join("");
@@ -5877,14 +6124,15 @@ $("relics").addEventListener("click", (ev) => {
 const b = ev.target.closest("[data-sell-idx]");
 if (!b || b.disabled) return;
 if (G.mode !== "camp"){ log("⚠ 賣出只能在營地使用——先回營地再賣。", "bad"); return; }
-const it = G.backpack[+b.dataset.sellIdx];
+const seller = G.party.find(x => x.defId === b.dataset.sellHero) || G.party[0];
+const it = backpackOf(seller)[+b.dataset.sellIdx];
 if (!it) return;
 b.disabled = true; /* 防連點重複賣同一格 */
-G.backpack.splice(+b.dataset.sellIdx, 1);
+backpackOf(seller).splice(+b.dataset.sellIdx, 1);
 const gain = sellPrice(it);
 G.gold += gain;
 G.stats.goldEarned += gain; /* 賣出所得計入「賺得金幣」統計 */
-log("💰 賣掉背包裡的" + it.name + "，+" + gain + " 金幣（" + (it.goblin || it.name === "哥布林皮甲" ? "哥布林皮甲照剩餘耐久 " + (it.durability == null ? (it.maxDurability || 3) : it.durability) + "/" + (it.maxDurability || 3) + " 比例，滿耐久 5 金" : "售價約買價半價") + "）。", "loot");
+log("💰 賣掉" + seller.name + "背包裡的" + it.name + "，+" + gain + " 金幣（" + (it.goblin || it.name === "哥布林皮甲" ? "哥布林皮甲照剩餘耐久 " + (it.durability == null ? (it.maxDurability || 3) : it.durability) + "/" + (it.maxDurability || 3) + " 比例，滿耐久 5 金" : "售價約買價半價") + "）。", "loot");
 renderRelics(); if (typeof renderGear === "function") renderGear(); syncControls(); scheduleSave();
 });
 function renderBonds(){
@@ -6081,7 +6329,7 @@ function frame(now){
         if (dsig !== frame._detailSig){ frame._detailSig = dsig; renderCharacter(); }
       }
       if (__mainTab === "character" && __charSub === "gear"){
-        const gsig = __charSel + "|" + G.gold + "|" + G.backpack.length + "|" + G.party.map(x=>loadOf(x)).join(",") + "|" + G.backpack.map(it=>it.owner||"").join(",") + "|" + G.party.map(x => (x.potions||0) + "," + (x.antidotes||0) + "," + x.ammo + "," + x.herbs + "," + (x.rations||0)).join(";") + "|" + G.party.map(x => (x.weapon||{}).name + "/" + (x.bow||{}).name + "/" + (x.equip||{}).name + "/" + (x.shieldItem||{}).name + "/" + ((x.equip||{}).durability)).join(",");
+        const gsig = __charSel + "|" + G.gold + "|" + G.party.map(x=>backpackOf(x).length).join(",") + "|" + G.party.map(x=>loadOf(x)).join(",") + "|" + G.party.map(x=>backpackOf(x).map(it=>it.name+"@"+it.bagPos).join(".")).join(",") + "|" + G.party.map(x => (x.potions||0) + "," + (x.antidotes||0) + "," + x.ammo + "," + x.herbs + "," + (x.rations||0)).join(";") + "|" + G.party.map(x => (x.weapon||{}).name + "/" + (x.bow||{}).name + "/" + (x.equip||{}).name + "/" + (x.shieldItem||{}).name + "/" + ((x.equip||{}).durability)).join(",");
         if (gsig !== frame._gearSig){ frame._gearSig = gsig; renderGear(); }
       }
       /* re-render upgrade buttons only when affordability/levels change (avoids eating clicks) */
@@ -6185,8 +6433,8 @@ function scheduleSave(){
 function serializeGame(){
 return {
 version: 2, gameVersion: GAME_VERSION, savedAt: Date.now(),
-heroes: G.party.map(u => ({ level:u.lv, bankedXp:u.exp, carriedXp:u.pendingExp, battleCarriedXp:(u._battlePendingExp || 0), skillPoints:u.skillPoints, attrPoints:u.attrPoints || 0, attrs:Object.assign({}, u.attrs), attrAllocated:Object.assign({}, u.attrAllocated || {}), learnedSkills:u.learned.slice(), legacyLearned:(u.legacyLearned||[]).slice(), equip:u.equip, weapon:u.weapon, bow:u.bow, shieldItem:u.shieldItem, ammo:u.ammo, herbs:u.herbs, potions:u.potions || 0, antidotes:u.antidotes || 0, rations:u.rations || 0, stats:Object.assign({}, heroStats(u)) })),
-backpack: JSON.parse(JSON.stringify(G.backpack || [])),
+heroes: G.party.map(u => ({ level:u.lv, bankedXp:u.exp, carriedXp:u.pendingExp, battleCarriedXp:(u._battlePendingExp || 0), skillPoints:u.skillPoints, attrPoints:u.attrPoints || 0, attrs:Object.assign({}, u.attrs), attrAllocated:Object.assign({}, u.attrAllocated || {}), learnedSkills:u.learned.slice(), legacyLearned:(u.legacyLearned||[]).slice(), equip:u.equip, weapon:u.weapon, bow:u.bow, shieldItem:u.shieldItem, backpack: JSON.parse(JSON.stringify(backpackOf(u))), ammo:u.ammo, herbs:u.herbs, potions:u.potions || 0, antidotes:u.antidotes || 0, rations:u.rations || 0, stats:Object.assign({}, heroStats(u)) })),
+backpack: JSON.parse(JSON.stringify(allBackpackEntries().map(({u,it}) => Object.assign({}, it, { owner: u.defId })))), /* 相容舊版共用背包欄位；新版以 heroes[].backpack 為準 */
 tactics: G.party.map(u => ({ active: JSON.parse(JSON.stringify(u.tactics)), reactions: JSON.parse(JSON.stringify(u.reactions || [])) })),
 formation: normalizeFormation(G.formation),
 journeyRoles: normalizeJourneyRoles(G.journeyRoles), journeyRolesManual: !!G.journeyRolesManual,
@@ -6361,13 +6609,21 @@ if (d.inventory) ["potions","antidotes","goblinArmor","spareArmor"].forEach(k =>
 if (!d.heroes.some(h => h && typeof h.potions === "number") && d.inventory && typeof d.inventory.potions === "number") G.party[1].potions = G.inventory.potions;
 if (!d.heroes.some(h => h && typeof h.antidotes === "number") && d.inventory && typeof d.inventory.antidotes === "number") G.party[2].antidotes = G.inventory.antidotes;
 G.inventory.potions = 0; G.inventory.antidotes = 0;
-/* 背包：新存檔直接還原；舊存檔的備用盔甲計數轉成背包物品（不遺失） */
-G.backpack = Array.isArray(d.backpack)? d.backpack.filter(it => it && typeof it === "object" && it.name): [];
-for (let i = 0; i < G.inventory.goblinArmor; i++) G.backpack.push({ kind:"armor", name:"哥布林皮甲", armor:1, durability:3, maxDurability:3, goblin:true, price:5 });
-for (let i = 0; i < G.inventory.spareArmor; i++) G.backpack.push({ kind:"armor", name:"皮甲", armor:1, durability:null, price:25 });
+/* 背包（WCT-011）：新存檔還原三人各自背包；舊存檔共用背包依原攜帶者分回三人（無攜帶者給負重最輕者），備用盔甲計數一併轉入，不遺失 */
+G.party.forEach(u => { u.backpack = []; });
+if (d.heroes.some(h => h && Array.isArray(h.backpack))){
+  d.heroes.forEach((h, i) => {
+    const u = G.party[i]; if (!u || !h || !Array.isArray(h.backpack)) return;
+    u.backpack = h.backpack.filter(it => it && typeof it === "object" && it.name);
+    u.backpack.forEach(it => { normalizeWeaponItem(it); delete it.owner; });
+  });
+} else if (Array.isArray(d.backpack)) {
+  migrateSharedBackpack(d.backpack.filter(it => it && typeof it === "object" && it.name));
+}
+for (let i = 0; i < G.inventory.goblinArmor; i++) backpackOf(lightestHero()).push({ kind:"armor", name:"哥布林皮甲", armor:1, durability:3, maxDurability:3, goblin:true, price:5 });
+for (let i = 0; i < G.inventory.spareArmor; i++) backpackOf(lightestHero()).push({ kind:"armor", name:"皮甲", armor:1, durability:null, price:25 });
 G.inventory.goblinArmor = 0; G.inventory.spareArmor = 0;
-G.backpack.forEach(normalizeWeaponItem); /* PF 制遷移：劣質弓→短弓、良弓→長弓、釘頭錘→晨星錘，骰階照 PF 校正 */
-ensureBackpackOwners(); /* 舊存檔背包物品無持有者 → 依序給負重最輕者 */
+G.backpack = []; /* 共用欄位遷移完清空，之後只用各自背包 */
 G.party.forEach(u => resolveGearConflicts(u, false)); /* 舊存檔雙手武器＋盾牌並存 → 盾牌回背包 */
 if (Array.isArray(d.maxStage)) G.maxStage = [0,1,2].map(i => Math.max(0, Math.min(BOSS_EVERY, num(d.maxStage[i], 0))));
 if (Array.isArray(d.tactics)) d.tactics.forEach((t, i) => {
@@ -6767,7 +7023,7 @@ let _optHero = 0;
 function openOptimizer(ci){
   _optHero = ci;
   const u = G.party[ci];
-  $("optText").textContent = "將為 " + u.name + " 用已學技能重排主動戰術（反應區不動），覆蓋目前排法。套用前的排法會保留一份，按「還原最佳化前」可以回到現在這組（只能還原一次）。";
+  $("optText").textContent = "將為 " + u.name + " 用已學技能重排主動戰術（反應區不動），覆蓋目前排法。套用後這組有 " + tacticsWarningCount(u, optimizerGenerate(u)) + " 個警告（與戰術頁顯示同口徑）。套用前的排法會保留一份，按「還原最佳化前」可以回到現在這組（只能還原一次）。";
   $("optOverlay").classList.add("show");
 }
 $("btnOptCancel").addEventListener("click", () => { $("optOverlay").classList.remove("show"); });
@@ -6778,7 +7034,7 @@ $("btnOptConfirm").addEventListener("click", () => {
   u.tactics = optimizerGenerate(u);
   G.optimizer.dirtyByHero[u.defId] = false;
   $("optOverlay").classList.remove("show");
-  log("✨ 已為 <b>" + u.name + "</b> 一鍵最佳化主動戰術（" + u.tactics.length + " 行，反應區未更動）。不滿意可按「還原最佳化前」回到上一組。", "sys");
+  log("✨ 已為 <b>" + u.name + "</b> 一鍵最佳化主動戰術（" + u.tactics.length + " 行、" + tacticsWarningCount(u, u.tactics) + " 警告，反應區未更動）。不滿意可按「還原最佳化前」回到上一組。", "sys");
   renderTactics(); scheduleSave();
 });
 function undoOptimizer(ci){
@@ -6838,7 +7094,7 @@ const head = [
 "區域：" + ZONES[G.zone].name + "｜模式：" + G.mode + "｜波次：" + G.run.wave + "｜金幣：" + G.gold + "｜斗篷草：" + G.stardust,
 "站位：" + formationSummary() + "｜旅途職責：" + journeyRolesSummary(),
 "隊伍：" + G.party.map(u => { ensureGear(u); return u.name + " Lv." + u.lv + " 屬性" + Object.keys(ATTR_LABEL).map(k => ATTR_LABEL[k] + u.attrs[k]).join("/") + " 待分配屬性" + (u.attrPoints||0) + " 待選" + u.skillPoints + " 已學[" + u.learned.map(id => nodeName(id)).join("、") + "]" + " HP " + Math.ceil(u.hp) + "/" + u.maxHp + " 第" + u.slot + "格 武器" + (u.weapon? u.weapon.name: "（空手）") + (u.bow? "+" + u.bow.name: "") + " 護甲" + armorOf(u) + (u.equip? "(" + u.equip.name + ")": "") + (u.shieldItem? "(" + u.shieldItem.name + ")": "") + " 負重" + loadOf(u) + "/" + loadCap(u) + " 累計經驗 " + u.exp + " 暫時經驗 " + u.pendingExp; }).join("；"),
-"背包：" + (G.backpack.length? G.backpack.map(it => it.name).join("、"): "（空）") + "｜消耗品（個人持有）：" + consumSummary(),
+"背包：" + G.party.map(u => u.name + "（" + (backpackOf(u).length? backpackOf(u).map(it => it.name).join("、"): "空") + "）").join("｜") + "｜消耗品（個人持有）：" + consumSummary(),
 "戰術：" + G.party.map(u => u.name + " 主動[" + u.tactics.map(r => (SKILLS[r.skill] ? moveName(u, r.skill) : r.skill) + "/" + condLabel(r.cond)).join("、") + "] 反應[" + (u.reactions||[]).map(r => (SKILLS[r.skill] ? moveName(u, r.skill) : r.skill)).join("、") + "]").join("；"),
 "紀錄保留：僅保留最近 500 條，本次匯出 " + logEntries.length + " 條；更早的紀錄已截斷、不在匯出內。",
 "---- 紀錄（最近 " + logEntries.length + " 條，最新在最上面，與畫面一致；超過 500 條的更早紀錄已截斷）----"
