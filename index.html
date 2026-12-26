@@ -1431,7 +1431,10 @@
           <ul>
             <li>八倍速（WCT-037）：速度按鈕循環 ×1 → ×2 → ×3 → ×4 → ×8 → ×1，方便快速跑多輪統計；×8 會存進存檔、重開照舊，舊存檔的速度照舊相容。</li>
             <li>倍速不改結果：固定步進只改每幀跑幾步、不改判定順序，步數上限隨倍速放大（×8 上限 24 步），畫面掉幀也不漏算；同 seed 下 ×1 與 ×8 已驗證戰鬥紀錄與結果一致。</li>
-            <li>敵人數量、經驗、傷害與難度數字不動；存檔格式相容、零外部請求。</li>
+            <li>1-8 王戰重構（WCT-038，版號不變）：固定雙首領——哥布林座狼矛騎兵隊長（菁英騎兵＋座狼）＋哥布林強酸術士長老（菁英術士），配少量護衛：盾矛衛兵 1 名（站長老前面掩護）＋撒網矛手 1 名，共 4 格（原隊長＋五名護衛共 6 格）。兩位首領都倒下才算征服、才結算；呼喚只由隊長負責（第 3 次行動呼喚一次），長老不呼喚、專心強酸法球，避免雙菁英同時叫人爆場。先打隊長還是先打長老，由戰術決定。</li>
+            <li>哥布林配合戰術（WCT-038）：盤點後改進行動邏輯——①網集火：有人被破網絆住時，搆得到的哥布林優先集火被網住的人（近戰、投石、弓手、術士、投矛騎兵、衝鋒都照此序），其次集火血量不到一半的人，沒有才打最前排；弓手與術士不再隨機亂射。撒網型也會優先網血量不到一半的人。②盾護射手：盾衛（盾矛／盾刀衛兵）站在弓手或術士前面時，被掩護者護甲 +1（盾衛倒下或不在前面就失效，hover 會標示掩護中）。③射手後撤：弓手／術士被逼到面前、身後有同伴能擋時，先退到同伴身後讓同伴站前排（佔用該次行動），沒人可退才被逼入近戰／照常施法。野豬、座狼、犬魔行為不變；前排投石改砍（WCT-031）照舊。</li>
+            <li>哥布林全詳細資料集中表（程式整理，版號不變）：22 種敵人的名稱、階級、HP、護甲、武器傷害與距離、經驗、掉落、行為、呼喚、配合戰術與站位序，集中成程式裡單一資料區塊（拆成獨立檔案延後 v0.3）；圖鑑行為欄（擊殺 30 解鎖）同步顯示呼喚與配合說明，數值與原表逐項核對不變。</li>
+            <li>存檔格式相容、零外部請求；經驗門檻與傷害數字不動（王戰組成與哥布林選目標方式改變，難度請以五輪統計對照）。</li>
           </ul>
           <h3>v0.2.12（2026-12-27）</h3>
           <ul>
@@ -2052,14 +2055,29 @@ defaultTactics:[
 ];
 
 /* ---------------- Enemies & zones ---------------- */
-/* 敵人規格（Joyce 2026-12-23 定案，同版號 v1.7.8 更新）：哥布林軍團分三級
-   XP 135（HP3／護甲0）・200（HP3／護甲1）・600（HP12／護甲1，盾牌型護甲2）；
-   騎兵 600＋座狼 600 分開血池；鋒刃野豬 600；犬魔 1200。大哥布林先不出。
-   隊長／長老＝菁英稱呼（步兵／騎兵／術士都可能菁英，加成照舊 HP+4／護甲+1／第一骰升階）。
-   武器：短矛及遠1d4、鏽蝕短劍觸及1d4、彎刀觸及1d4、投石短程1d3、簡陋短弓遠程1d4、
-   破網及遠捕捉、強酸法球遠程1d10+1無視護甲、撕咬近身1d6。
-   weapons＝該敵人的武器組（behavior 決定每回合用哪把）；sprite＝Joyce 新哥布林圖，
-   無圖變體共用最接近的一張。defy＝被攻擊者面對危險的屬性。 */
+/* ================================================================
+   哥布林／敵人全詳細資料集中表（WCT-038 追加，Joyce 同意；版號維持
+   v0.2.13，拆成獨立資料檔案延後 v0.3——目前單檔內集中在這一區塊，
+   改敵人數值／說明只改這裡，不要散改各處）
+   每條欄位：name 名稱｜tier 階級｜hp｜armor 護甲｜xp 經驗｜gold 金幣基準
+   dex 敏捷（行動速度）｜kind 種類｜behavior 行為代號（邏輯在
+   chooseEnemyActionInner）｜behaviorText 行為說明（圖鑑顯示）
+   weapons 武器組（傷害骰／距離見下方 WPN 武器表；野豬／犬魔內嵌）
+   summon 呼喚規則｜coord 配合戰術｜drops 掉落（圖鑑顯示）
+   rank 開場站位序（小在前：坦克0／近戰騎兵1／破網2／投石投矛3／弓手術士4）
+   sprite 圖｜color 備援色｜archer/caster/shield/rider/barghest 兵種旗標
+   共用規則：菁英加成 HP+4／護甲+1／第一把傷害武器骰升一階／經驗升一階
+   （ELITE_XP_STEP）／金幣×3，首領金幣再×3；菁英呼喚第 3 次行動呼喚
+   低一級 1d3 隻、每場 1 次（野豬／犬魔除外，1-8 長老 noSummon 不呼喚）；
+   集火序＝被網住＞血量不到一半＞最前排（coordOrder）。
+   敵人規格定案（Joyce 2026-12-23）：哥布林三級 XP135（HP3／護甲0）・
+   200（HP3／護甲1）・600（HP12／護甲1，盾牌型護甲2）；騎兵600＋座狼600
+   分開血池；鋒刃野豬600；犬魔1200。大哥布林先不出。
+   ================================================================ */
+const ELITE_XP_STEP = { 135:200, 200:400, 600:800, 1200:1600 };
+/* 武器表：label 名稱｜die 傷害骰｜flat 固定加值｜range 距離
+   （hand 觸及1／close 近身2／reach 及遠3／near 短程5／far 遠程不限）
+   defy＝被攻擊者面對危險的屬性；ignoreArmor 無視護甲；pierce 穿甲 */
 const WPN = {
 sling:{ k:"sling", label:"投石", die:3, range:"near", defy:"dex" },
 spear:{ k:"spear", label:"短矛", die:4, range:"reach", defy:"str" },
@@ -2073,36 +2091,167 @@ throwSpear:{ k:"throwSpear", label:"投擲短矛", die:4, range:"near", defy:"de
 };
 const ENEMY_DEF = {
 /* --- 哥布林 135：HP3／護甲0（林緣主力） --- */
-g135SlingSpear:{ name:"哥布林投石矛手", tier:135, hp:3, armor:0, xp:135, gold:3, dex:11, kind:"goblin", color:"#5f9e4d", sprite:"gob-spear", behavior:"slingFirst", weapons:["sling","spear"] },
-g135SlingSword:{ name:"哥布林投石劍手", tier:135, hp:3, armor:0, xp:135, gold:3, dex:11, kind:"goblin", color:"#5f9e4d", sprite:"gob-sword", behavior:"slingFirst", weapons:["sling","sword"] },
-g135Bow:{ name:"哥布林弓手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11, kind:"goblin", color:"#7ab84a", sprite:"gob-bow", behavior:"bow", archer:true, weapons:["bow","sword"] },
-g135NetSpear:{ name:"哥布林撒網矛手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11, kind:"goblin", color:"#6fae56", sprite:"gob-net-spear", behavior:"net", weapons:["net","spear"] },
-g135NetBlade:{ name:"哥布林撒網刀手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11, kind:"goblin", color:"#6fae56", sprite:"gob-net-blade", behavior:"net", weapons:["net","blade"] },
+g135SlingSpear:{ name:"哥布林投石矛手", tier:135, hp:3, armor:0, xp:135, gold:3, dex:11,
+  kind:"goblin", behavior:"slingFirst", weapons:["sling","spear"], rank:3,
+  sprite:"gob-spear", color:"#5f9e4d",
+  behaviorText:"站最前排直接衝鋒近戰；不在前排先投石、之後衝鋒（有野豬坦克時躲在後面投石）",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標；有人被網住且在投石距離內時改投石集火她",
+  drops:"經驗 135・金幣約 3・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g135SlingSword:{ name:"哥布林投石劍手", tier:135, hp:3, armor:0, xp:135, gold:3, dex:11,
+  kind:"goblin", behavior:"slingFirst", weapons:["sling","sword"], rank:3,
+  sprite:"gob-sword", color:"#5f9e4d",
+  behaviorText:"站最前排直接衝鋒近戰；不在前排先投石、之後衝鋒（有野豬坦克時躲在後面投石）",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標；有人被網住且在投石距離內時改投石集火她",
+  drops:"經驗 135・金幣約 3・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g135Bow:{ name:"哥布林弓手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11,
+  kind:"goblin", behavior:"bow", archer:true, weapons:["bow","sword"], rank:4,
+  sprite:"gob-bow", color:"#7ab84a",
+  behaviorText:"遠程射擊；被逼到面前先退到同伴身後，沒人可退才改用近戰武器",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序射擊（被網住＞血量不到一半＞最前排）；盾衛在前面掩護時護甲 +1",
+  drops:"經驗 135・金幣約 4・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g135NetSpear:{ name:"哥布林撒網矛手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11,
+  kind:"goblin", behavior:"net", weapons:["net","spear"], rank:2,
+  sprite:"gob-net-spear", color:"#6fae56",
+  behaviorText:"先投破網絆住人（冷卻 3 次行動），之後近戰追打；掙脫破網者被追打",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"優先網血量不到一半的人；網住後全隊集火被網住者",
+  drops:"經驗 135・金幣約 4・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g135NetBlade:{ name:"哥布林撒網刀手", tier:135, hp:3, armor:0, xp:135, gold:4, dex:11,
+  kind:"goblin", behavior:"net", weapons:["net","blade"], rank:2,
+  sprite:"gob-net-blade", color:"#6fae56",
+  behaviorText:"先投破網絆住人（冷卻 3 次行動），之後近戰追打；掙脫破網者被追打",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"優先網血量不到一半的人；網住後全隊集火被網住者",
+  drops:"經驗 135・金幣約 4・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
 /* --- 哥布林 200：HP3／護甲1（深處主力） --- */
-g200SlingBlade:{ name:"哥布林披甲投石刀手", tier:200, hp:3, armor:1, xp:200, gold:5, dex:11, kind:"goblin", color:"#55883f", sprite:"gob-net-blade", behavior:"slingFirst", weapons:["sling","blade"] },
-g200Bow:{ name:"哥布林披甲弓手", tier:200, hp:3, armor:1, xp:200, gold:5, dex:11, kind:"goblin", color:"#6a9a42", sprite:"gob-bow", behavior:"bow", archer:true, weapons:["bow","blade"] },
-g200NetSpear:{ name:"哥布林披甲撒網矛手", tier:200, hp:3, armor:1, xp:200, gold:6, dex:11, kind:"goblin", color:"#5f9e4d", sprite:"gob-net-spear", behavior:"net", weapons:["net","spear"] },
-g200Dual:{ name:"哥布林披甲雙刀手", tier:200, hp:3, armor:1, xp:200, gold:6, dex:12, kind:"goblin", color:"#4e8a3e", sprite:"gob-net-blade", behavior:"dual", weapons:["blade","sword"] },
+g200SlingBlade:{ name:"哥布林披甲投石刀手", tier:200, hp:3, armor:1, xp:200, gold:5, dex:11,
+  kind:"goblin", behavior:"slingFirst", weapons:["sling","blade"], rank:3,
+  sprite:"gob-net-blade", color:"#55883f",
+  behaviorText:"站最前排直接衝鋒近戰；不在前排先投石、之後衝鋒（有野豬坦克時躲在後面投石）",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標；有人被網住且在投石距離內時改投石集火她",
+  drops:"經驗 200・金幣約 5・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g200Bow:{ name:"哥布林披甲弓手", tier:200, hp:3, armor:1, xp:200, gold:5, dex:11,
+  kind:"goblin", behavior:"bow", archer:true, weapons:["bow","blade"], rank:4,
+  sprite:"gob-bow", color:"#6a9a42",
+  behaviorText:"遠程射擊；被逼到面前先退到同伴身後，沒人可退才改用近戰武器",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序射擊（被網住＞血量不到一半＞最前排）；盾衛在前面掩護時護甲 +1",
+  drops:"經驗 200・金幣約 5・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g200NetSpear:{ name:"哥布林披甲撒網矛手", tier:200, hp:3, armor:1, xp:200, gold:6, dex:11,
+  kind:"goblin", behavior:"net", weapons:["net","spear"], rank:2,
+  sprite:"gob-net-spear", color:"#5f9e4d",
+  behaviorText:"先投破網絆住人（冷卻 3 次行動），之後近戰追打；掙脫破網者被追打",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"優先網血量不到一半的人；網住後全隊集火被網住者",
+  drops:"經驗 200・金幣約 6・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g200Dual:{ name:"哥布林披甲雙刀手", tier:200, hp:3, armor:1, xp:200, gold:6, dex:12,
+  kind:"goblin", behavior:"dual", weapons:["blade","sword"], rank:1,
+  sprite:"gob-net-blade", color:"#4e8a3e",
+  behaviorText:"雙武器同時攻擊（兩段傷害）",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標近戰",
+  drops:"經驗 200・金幣約 6・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
 /* --- 哥布林 600：HP12／護甲1（盾牌型護甲2＋呼喚） --- */
-g600Acid:{ name:"哥布林強酸術士", tier:600, hp:12, armor:1, xp:600, gold:14, dex:10, kind:"goblin", color:"#8a6fc0", sprite:"acid-mage", behavior:"acid", caster:true, weapons:["acid","spear"] },
-g600ShieldSpear:{ name:"哥布林盾矛衛兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:9, kind:"goblin", color:"#4e7a3e", sprite:"gob-spear", behavior:"summon", shield:true, weapons:["spear"] },
-g600ShieldBlade:{ name:"哥布林盾刀衛兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:9, kind:"goblin", color:"#4e7a3e", sprite:"gob-net-blade", behavior:"summon", shield:true, weapons:["blade"] },
-g600SlingSpear:{ name:"哥布林壯碩投石矛手", tier:600, hp:12, armor:1, xp:600, gold:11, dex:10, kind:"goblin", color:"#55883f", sprite:"gob-spear", behavior:"slingFirst", weapons:["sling","spear"] },
-g600Bow:{ name:"哥布林壯碩弓手", tier:600, hp:12, armor:1, xp:600, gold:11, dex:10, kind:"goblin", color:"#6a9a42", sprite:"gob-bow", behavior:"bow", archer:true, weapons:["bow","blade"] },
+g600Acid:{ name:"哥布林強酸術士", tier:600, hp:12, armor:1, xp:600, gold:14, dex:10,
+  kind:"goblin", behavior:"acid", caster:true, weapons:["acid","spear"], rank:4,
+  sprite:"acid-mage", color:"#8a6fc0",
+  behaviorText:"強酸法球遠程攻擊（無視護甲）；被逼到面前先退到同伴身後，沒人可退照常施法",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次（1-8 長老例外：不呼喚）",
+  coord:"照集火序選目標；盾衛在前面掩護時護甲 +1",
+  drops:"經驗 600・金幣約 14・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g600ShieldSpear:{ name:"哥布林盾矛衛兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:9,
+  kind:"goblin", behavior:"summon", shield:true, weapons:["spear"], rank:1,
+  sprite:"gob-spear", color:"#4e7a3e",
+  behaviorText:"近戰攻擊；人數劣勢時呼喚哥布林支援",
+  summon:"敵方人數少於我方、間隔至少 3 次行動時呼喚低一級 1d3 隻，每場最多 2 次；菁英改第 3 次行動呼喚 1 次",
+  coord:"站在弓手／術士前面掩護她（護甲 +1）；照集火序選目標近戰",
+  drops:"經驗 600・金幣約 12・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g600ShieldBlade:{ name:"哥布林盾刀衛兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:9,
+  kind:"goblin", behavior:"summon", shield:true, weapons:["blade"], rank:1,
+  sprite:"gob-net-blade", color:"#4e7a3e",
+  behaviorText:"近戰攻擊；人數劣勢時呼喚哥布林支援",
+  summon:"敵方人數少於我方、間隔至少 3 次行動時呼喚低一級 1d3 隻，每場最多 2 次；菁英改第 3 次行動呼喚 1 次",
+  coord:"站在弓手／術士前面掩護她（護甲 +1）；照集火序選目標近戰",
+  drops:"經驗 600・金幣約 12・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g600SlingSpear:{ name:"哥布林壯碩投石矛手", tier:600, hp:12, armor:1, xp:600, gold:11, dex:10,
+  kind:"goblin", behavior:"slingFirst", weapons:["sling","spear"], rank:3,
+  sprite:"gob-spear", color:"#55883f",
+  behaviorText:"站最前排直接衝鋒近戰；不在前排先投石、之後衝鋒（有野豬坦克時躲在後面投石）",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標；有人被網住且在投石距離內時改投石集火她",
+  drops:"經驗 600・金幣約 11・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+g600Bow:{ name:"哥布林壯碩弓手", tier:600, hp:12, armor:1, xp:600, gold:11, dex:10,
+  kind:"goblin", behavior:"bow", archer:true, weapons:["bow","blade"], rank:4,
+  sprite:"gob-bow", color:"#6a9a42",
+  behaviorText:"遠程射擊；被逼到面前先退到同伴身後，沒人可退才改用近戰武器",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序射擊（被網住＞血量不到一半＞最前排）；盾衛在前面掩護時護甲 +1",
+  drops:"經驗 600・金幣約 11・15% 掉哥布林皮甲；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
 /* --- 座狼騎兵 600（騎兵 HP12／護甲1，盾牌型護甲2）＋座狼 600（HP3／護甲1，分開血池） --- */
-riderSpear:{ name:"哥布林座狼矛騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11, kind:"rider", color:"#5f9e4d", sprite:"warg-rider-spear", dismountedSprite:"gob-spear", behavior:"rider", rider:true, weapons:["spear"] },
-riderBlade:{ name:"哥布林座狼刀騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11, kind:"rider", color:"#5f9e4d", sprite:"warg-rider-scimitar", dismountedSprite:"gob-net-blade", behavior:"rider", rider:true, weapons:["blade"] },
-riderShieldSpear:{ name:"哥布林座狼盾矛騎兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:10, kind:"rider", color:"#4e7a3e", sprite:"warg-rider-spear-shield", dismountedSprite:"gob-spear", behavior:"rider", rider:true, shield:true, weapons:["spear"] },
-riderShieldBlade:{ name:"哥布林座狼盾刀騎兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:10, kind:"rider", color:"#4e7a3e", sprite:"warg-rider-scimitar-shield", dismountedSprite:"gob-net-blade", behavior:"rider", rider:true, shield:true, weapons:["blade"] },
-riderThrow:{ name:"哥布林座狼投矛騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11, kind:"rider", color:"#6fae56", sprite:"warg-rider-spear", dismountedSprite:"gob-spear", behavior:"riderThrow", rider:true, weapons:["throwSpear"] },
-wargMount:{ name:"座狼", tier:600, hp:3, armor:1, xp:600, gold:3, dex:12, kind:"warg", color:"#4a4a52", behavior:"mount", weapons:["bite"] },
+riderSpear:{ name:"哥布林座狼矛騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11,
+  kind:"rider", behavior:"rider", rider:true, weapons:["spear"], rank:1,
+  sprite:"warg-rider-spear", dismountedSprite:"gob-spear", color:"#5f9e4d",
+  behaviorText:"騎座狼衝鋒，武器＋座狼撕咬；砍劈只能打座狼、射擊騎兵 -1；座狼倒下後下地作戰",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次（1-8 隊長即此型菁英首領）",
+  coord:"照集火序選目標衝鋒",
+  drops:"經驗 600・金幣約 11；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+riderBlade:{ name:"哥布林座狼刀騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11,
+  kind:"rider", behavior:"rider", rider:true, weapons:["blade"], rank:1,
+  sprite:"warg-rider-scimitar", dismountedSprite:"gob-net-blade", color:"#5f9e4d",
+  behaviorText:"騎座狼衝鋒，武器＋座狼撕咬；砍劈只能打座狼、射擊騎兵 -1；座狼倒下後下地作戰",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標衝鋒",
+  drops:"經驗 600・金幣約 11；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+riderShieldSpear:{ name:"哥布林座狼盾矛騎兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:10,
+  kind:"rider", behavior:"rider", rider:true, shield:true, weapons:["spear"], rank:1,
+  sprite:"warg-rider-spear-shield", dismountedSprite:"gob-spear", color:"#4e7a3e",
+  behaviorText:"騎座狼衝鋒，武器＋座狼撕咬；砍劈只能打座狼、射擊騎兵 -1；座狼倒下後下地作戰",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標衝鋒；騎兵盾只護自己，不掩護後排射手",
+  drops:"經驗 600・金幣約 12；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+riderShieldBlade:{ name:"哥布林座狼盾刀騎兵", tier:600, hp:12, armor:2, xp:600, gold:12, dex:10,
+  kind:"rider", behavior:"rider", rider:true, shield:true, weapons:["blade"], rank:1,
+  sprite:"warg-rider-scimitar-shield", dismountedSprite:"gob-net-blade", color:"#4e7a3e",
+  behaviorText:"騎座狼衝鋒，武器＋座狼撕咬；砍劈只能打座狼、射擊騎兵 -1；座狼倒下後下地作戰",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標衝鋒；騎兵盾只護自己，不掩護後排射手",
+  drops:"經驗 600・金幣約 12；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+riderThrow:{ name:"哥布林座狼投矛騎兵", tier:600, hp:12, armor:1, xp:600, gold:11, dex:11,
+  kind:"rider", behavior:"riderThrow", rider:true, weapons:["throwSpear"], rank:3,
+  sprite:"warg-rider-spear", dismountedSprite:"gob-spear", color:"#6fae56",
+  behaviorText:"騎座狼投擲短矛，不打近戰；座狼倒下後下地作戰",
+  summon:"一般不呼喚；菁英時第 3 次行動呼喚一次",
+  coord:"照集火序選目標投矛",
+  drops:"經驗 600・金幣約 11；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
+wargMount:{ name:"座狼", tier:600, hp:3, armor:1, xp:600, gold:3, dex:12,
+  kind:"warg", behavior:"mount", weapons:["bite"], rank:1, color:"#4a4a52",
+  behaviorText:"與騎兵共用一格、撕咬攻擊；騎兵倒下後獨立作戰",
+  summon:"不呼喚",
+  coord:"跟隨騎兵撕咬同一目標；獨立時只打最前排，不參與集火序",
+  drops:"經驗 600・金幣約 3；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
 /* --- 鋒刃野豬 600：HP16／護甲1，獠牙 1d10 穿甲3 近身（獸穴坦克） --- */
-boar:{ name:"鋒刃野豬", tier:600, hp:16, armor:1, xp:600, gold:8, dex:8, kind:"boar", color:"#6e4a32", behavior:"boar",
-  weapons:[{ k:"tusk", label:"獠牙", die:10, range:"close", defy:"str", pierce:3 }] },
+boar:{ name:"鋒刃野豬", tier:600, hp:16, armor:1, xp:600, gold:8, dex:8,
+  kind:"boar", behavior:"boar", rank:0, color:"#6e4a32",
+  weapons:[{ k:"tusk", label:"獠牙", die:10, range:"close", defy:"str", pierce:3 }],
+  behaviorText:"站最前排當坦克，獠牙穿甲 3",
+  summon:"不呼喚（菁英也不呼喚）",
+  coord:"擋在最前面；身後哥布林躲著遠程攻擊（投石型不衝鋒），野豬倒下才上前",
+  drops:"經驗 600・金幣約 8；菁英／首領額外掉消耗品／本趟加成／永久裝備" },
 /* --- 犬魔 1200：HP20／護甲2，撕咬1d8觸及・利爪1d6近身・吞食成長・恐懼嚎叫 --- */
-barghest:{ name:"犬魔", tier:1200, hp:20, armor:2, xp:1200, gold:90, dex:12, kind:"barghest", color:"#1e1e26", sprite:"barghest", behavior:"barghest", barghest:true,
-  weapons:[{ k:"bite8", label:"撕咬", die:8, range:"hand", defy:"str" }, { k:"claw", label:"利爪", die:6, range:"close", defy:"str" }] }
+barghest:{ name:"犬魔", tier:1200, hp:20, armor:2, xp:1200, gold:90, dex:12,
+  kind:"barghest", behavior:"barghest", barghest:true, rank:0,
+  sprite:"barghest", color:"#1e1e26",
+  weapons:[{ k:"bite8", label:"撕咬", die:8, range:"hand", defy:"str" }, { k:"claw", label:"利爪", die:6, range:"close", defy:"str" }],
+  behaviorText:"吞食瀕死哥布林成長（每 2 點 HP 上限 +10）、恐懼嚎叫全體、撕咬與利爪；不會睡著",
+  summon:"不呼喚（菁英也不呼喚）",
+  coord:"不參與集火序；優先吞食瀕死哥布林，其次恐懼嚎叫，再打最前排",
+  drops:"經驗 1200・金幣約 90・首領斗篷草（本趟首殺 20、重複 8）；菁英／首領額外掉消耗品／本趟加成／永久裝備" }
 };
+/* ---------------- 敵人全詳細資料集中表結束 ---------------- */
 const ZONES = [
 { name:"低語霧林・林緣", sub:"尼布格靈汀近郊｜哥布林前哨", bossKind:"captain",
 sky:["#9db8a6","#c8d4bd"], far:"#5a7263", mid:"#3f5a44", ground:"#4c6647", ground2:"#3e563a", deco:"pine"},
@@ -2233,7 +2382,15 @@ journeyLines: [], _journeyFx: null, /* 本段旅途擲骰結果（走路畫面�
 function relicMod(id){ return G.relics.includes(id)? 1: 0;}
 function damageBonus(u){ return Math.floor(G.altar.atk/2) + Math.floor(G.upgrades.atk/3) + (G.supplies.atk>0?1:0) + relicMod("rAtk");}
 function healBonus(){ return G.upgrades.heal + relicMod("rHeal")*2;}
-function armorOf(u){ return ((u.equip && u.equip.armor) || 0) + ((u.shieldItem && u.shieldItem.armor) || 0) + (u.isEnemy? 0: relicMod("rDef")) + (u.mageArmor? 2: 0) + (u.parryArmor || 0);}
+/* 盾護射手（WCT-038）：盾衛步兵（盾矛／盾刀衛兵）站在弓手或術士前面時，
+   被掩護者護甲 +1；盾衛倒下、沉睡、被囚禁或不在前面就失效。
+   騎兵盾只護自己，不掩護後排。 */
+function shieldCoverArmor(u){
+if (!u || !u.isEnemy || !(u.archer || u.caster)) return 0;
+return G.enemies.some(x => x !== u && x.alive && x.shield && x.kind === "goblin" &&
+  !x.sleeping && !x.caged && x.slot < u.slot) ? 1 : 0;
+}
+function armorOf(u){ return ((u.equip && u.equip.armor) || 0) + ((u.shieldItem && u.shieldItem.armor) || 0) + (u.isEnemy? 0: relicMod("rDef")) + (u.mageArmor? 2: 0) + (u.parryArmor || 0) + shieldCoverArmor(u);}
 /* ---- 裝備（Joyce 2026-12-21 定案）：傷害骰綁武器、照 PF 制（d20pfsrd 校正），誰裝都用該骰，
    角色差異來自屬性修正；武器同時決定距離標籤與速度。雙手武器不可同時裝盾牌。
    盔甲（u.equip，舊欄位）與盾牌（u.shieldItem；u.shield 是舊版數值護盾欄位，不可混用）加護甲。掉落進背包，人物《裝備》分頁穿脫。 ---- */
@@ -2586,7 +2743,6 @@ return true;
 }
 syncPartyPositions();
 
-const ELITE_XP_STEP = { 135:200, 200:400, 600:800, 1200:1600};
 function dieStep(d){ return d>=10?12:d>=8?10:d>=6?8:d>=4?6:4;}
 /* 武器組文字：替代武器以「／」連（投石／短矛），同時傷害以「＋」連（雙武器、騎兵＋撕咬） */
 function wpnText(w){ return w.die? w.label + " d" + w.die + (w.flat? "+" + w.flat: ""): w.label + "（捕捉）"; }
@@ -2617,7 +2773,7 @@ const u = {
 defId: key, name: opts.nameOverride || ((elite? "菁英": "") + d.name) /* v0.2.10：菁英前綴不加頓號，直接接新全名 */, tier: d.tier, kind: d.kind, color: d.color,
 sprite: d.sprite || null, dismountedSprite: d.dismountedSprite || null, behavior: d.behavior, weapons,
 caster: !!d.caster, archer: !!d.archer, shield: !!d.shield, barghest: !!d.barghest, rider: !!d.rider,
-boss: !!opts.boss, elite, dismounted: false, isMount: false, mount: null, riderRef: null,
+boss: !!opts.boss, elite, noSummon: !!opts.noSummon, dismounted: false, isMount: false, mount: null, riderRef: null,
 maxHp: d.hp + (elite? 4: 0), hp: 0, /* 每輪全敵 HP+2 已移除（Joyce 2026-12-23 定案） */
 armor: d.armor + (elite? 1: 0), dex: d.dex,
 xp: elite? (ELITE_XP_STEP[d.xp] || d.xp): d.xp,
@@ -2993,7 +3149,12 @@ standing.forEach(h => { h.pendingExp += share; h._battlePendingExp = (h._battleP
 G.battleExp = (G.battleExp || 0) + share * standing.length;
 logConsequence("⚔ <b>" + ename(u) + "</b> 被擊倒｜金幣 +" + gold + "，經驗 " + u.xp + "÷3，每人 +" + share + (standing.length < 3 ? "（倒下者不分）" : ""), u.boss ? "loot" : "");
 collapseEnemies();
-if (u.boss){ dropEliteLoot(u); G._pendingBossDown = u; }
+/* 雙首領（1-8 隊長＋長老，WCT-038）：兩位都倒下才記首領結算；
+   只倒一位就撤退不算征服。單首領場行為不變。 */
+if (u.boss){ dropEliteLoot(u);
+  const otherBoss = aliveEnemies().find(x => x.boss);
+  if (otherBoss) logConsequence("👑 首領 <b>" + ename(u) + "</b> 倒下，但 <b>" + ename(otherBoss) + "</b> 還在——兩位首領都擊敗才算征服。", "bad");
+  else G._pendingBossDown = u; }
 else if (u.elite) dropEliteLoot(u);
 else if (u.kind === "goblin" && rng() < 0.15) gainGoblinArmor();
 if (typeof scheduleSave === "function") scheduleSave();
@@ -3984,6 +4145,26 @@ const w = melee.find(x => inRange(x.range, dist));
 return w? { wpns: e.behavior === "dual"? melee.slice(): [w], defy: w.defy, pierce: w.pierce || 0, ignoreArmor: !!w.ignoreArmor }: null;
 }
 function boarTankAlive(){ return G.enemies.some(x => x.alive && x.kind === "boar"); }
+/* 哥布林配合戰術・集火序（WCT-038，盤點後改進）：
+   ①被破網絆住的人（網集火）②血量不到一半的人（補刀）③最前排。
+   召喚元素不算集火對象（照舊只在最前排時被打）。弓手／術士原隨機
+   選目標，改照此序與同伴集火同一人。 */
+function coordOrder(list){
+return list.slice().sort((a,b) => {
+const rank = (u) => (u.netted && !u.isSummon) ? 0 : (!u.isSummon && u.hp < u.maxHp * 0.5) ? 1 : 2;
+const ra = rank(a), rb = rank(b);
+if (ra !== rb) return ra - rb;
+if (ra === 1 && a.hp / a.maxHp !== b.hp / b.maxHp) return a.hp / a.maxHp - b.hp / b.maxHp;
+return a.slot - b.slot;
+});
+}
+function coordFocus(list){ const ordered = coordOrder(list); return ordered.length ? ordered[0] : null; }
+/* 射手後撤掩護者（WCT-038）：身後最近的非射手同伴（盾衛／近戰／破網／
+   投石／騎兵／野豬），弓手與術士被逼近時退到她身後、讓她站前排。 */
+function coverAllyBehind(e){
+return aliveEnemies().filter(x => x !== e && x.alive && !x.isMount && x.slot > e.slot &&
+  !x.archer && !x.caster).sort((a,b) => a.slot - b.slot)[0] || null;
+}
 function chooseEnemyActionInner(e){
 if (e.sleeping || e.caged) return null; /* 沉睡／力場監牢：不能行動 */
 if (e.isMount && e.riderRef && e.riderRef.alive) return null; /* 座狼不獨立行動 */
@@ -4005,7 +4186,7 @@ const vis = visibleHeroes();
 if (!vis.length) return null;
 const b = e.behavior;
 /* 菁英呼喚優先於本職行為（術士菁英也會在第 3 次行動先呼喚）；犬魔／野豬除外 */
-if (!e.deaf && e.elite && e.kind !== "boar" && e.kind !== "barghest" && !e.isMount &&
+if (!e.deaf && e.elite && !e.noSummon && e.kind !== "boar" && e.kind !== "barghest" && !e.isMount &&
     e.summonsUsed < 1 && e.sinceSummon >= 2 && enemySlotCount() < ENEMY_SLOTS)
   return { kind:"summon", label:"呼喚哥布林", eliteSummon:true, time: enemyMoveTime(e, "summon") };
 /* 犬魔：先吞食瀕死哥布林成長，其次恐懼嚎叫（首回合＋每 4 次行動），再撕咬／利爪 */
@@ -4025,54 +4206,68 @@ return null;
    菁英呼喚不看敵我人數——第 3 次行動呼喚一次、每場最多 1 次（v1.8.0 難度下調）；
    一般盾牌兵呼喚人數少於我方才用、間隔至少 3 次行動。兩者皆佔用該次行動、
    叫低一級 1d3 隻、上限塞滿敵方 8 格。野豬／犬魔／座狼不呼喚。 */
-if (!e.deaf && b === "summon" && e.summonsUsed < (e.elite ? 1 : 2) && e.sinceSummon >= 3 && /* 菁英盾牌兵也不能用一般呼喚繞過每場 1 次上限 */
+if (!e.deaf && !e.noSummon && b === "summon" && e.summonsUsed < (e.elite ? 1 : 2) && e.sinceSummon >= 3 && /* 菁英盾牌兵也不能用一般呼喚繞過每場 1 次上限 */
     enemySlotCount() < aliveParty().length && enemySlotCount() < ENEMY_SLOTS)
   return { kind:"summon", label:"呼喚哥布林", time: enemyMoveTime(e, "summon") };
 if (b === "net" && e.netCooldown <= 0){
-const t = frontOf(heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
+/* 網人序（WCT-038）：優先網血量不到一半的人（網住再集火補刀），沒有才網最前排 */
+const t = coordFocus(heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
 if (t) return { kind:"net", target: t, label:"投擲破網", time: enemyMoveTime(e, "reach") };
 }
 if (b === "acid"){
-const t = randOf(heroesInRange(e, "far"));
+/* 術士後撤（WCT-038）：被逼到面前且身後有同伴能擋，先退到同伴身後（佔用行動） */
+const cover = vis.some(u => distBetween(u, e) <= 1) ? coverAllyBehind(e) : null;
+if (cover) return { kind:"retreat", target: cover, label:"後撤掩護", time: enemyMoveTime(e, "close") };
+const t = coordFocus(heroesInRange(e, "far")); /* 集火序選目標，不再隨機（WCT-038） */
 if (t) return atkPending(e, t, [wpnOf(e, "acid")], "強酸法球"); /* 盡可能用法術 */
 }
 if (b === "bow"){
 const close = frontOf(vis.filter(u => distBetween(u, e) <= 1));
 const melee = e.weapons.find(w => w.range === "hand");
+/* 弓手後撤（WCT-038）：被逼到面前且身後有同伴能擋，先退到同伴身後（佔用行動）；
+   沒人可退才被逼入近戰照舊。 */
+if (close){ const cover = coverAllyBehind(e);
+  if (cover) return { kind:"retreat", target: cover, label:"後撤掩護", time: enemyMoveTime(e, "close") }; }
 if (close && melee){ const p = atkPending(e, close, [melee], "砍劈", "砍劈"); p.forcedMelee = true; return p; } /* WCT-032：頭上寫動作「砍劈」不寫武器名；被逼入近戰瞬間浮字照舊 */
-const t = randOf(vis); /* 短弓任意射擊，不特地打後排 */
+const t = coordFocus(vis); /* 集火序選目標，不再隨機亂射（WCT-038） */
 if (t) return atkPending(e, t, [wpnOf(e, "bow")], "射擊", "射擊"); /* WCT-032：頭上寫「射擊」不寫武器名 */
 return null;
 }
 if (b === "slingFirst"){
 const sling = wpnOf(e, "sling"), melee = e.weapons.find(w => w.k !== "sling");
-const mt = melee? frontOf(heroesInRange(e, melee.range)): null;
+const mt = melee? coordFocus(heroesInRange(e, melee.range)): null;
 /* WCT-031：站在最前排（敵方第 1 格）又搆得到人就直接衝鋒近戰，不投石——
    第一動也不例外。不在前排照舊：先投石再衝鋒；野豬坦克在前時躲在後面
    投石，野豬倒下才上前。搆不到人（mt 空）才投石，不待命。 */
 if (mt && e.slot === 1) return atkPending(e, mt, [melee], "衝鋒", "衝鋒");
+/* 網集火（WCT-038）：被網住的人在投石距離內、近戰搆不到時，改投石集火她 */
+const nettedNear = heroesInRange(e, "near").filter(u => u.netted && !u.isSummon)
+  .sort((a,c) => a.slot - c.slot)[0];
+if (nettedNear && !(mt && mt.netted)) return atkPending(e, nettedNear, [sling], "投石");
 if (e.acts === 0 || boarTankAlive() || !mt){
-const t = frontOf(heroesInRange(e, "near"));
+const t = coordFocus(heroesInRange(e, "near"));
 if (t) return atkPending(e, t, [sling], "投石");
 }
 if (mt) return atkPending(e, mt, [melee], "衝鋒", "衝鋒"); /* 不管短矛彎刀，log 只寫衝鋒 */
 return null;
 }
 if (b === "riderThrow"){
-const t = frontOf(heroesInRange(e, "near")); /* 不近戰，只以短程投擲短矛 */
+const t = coordFocus(heroesInRange(e, "near")); /* 不近戰，只以短程投擲短矛；集火序選目標 */
 if (t) return atkPending(e, t, [wpnOf(e, "throwSpear")], "投矛", "投矛"); /* WCT-032：頭上寫動作「投矛」 */
 return null;
 }
-/* 一般近戰：雙武器兩段、騎兵武器＋撕咬、野豬獠牙、座狼撕咬、盾牌兵、破網型追打武器 */
-const front = frontOf(vis);
-if (front){
-const atk = enemyMeleeAttack(e, front);
+/* 一般近戰：雙武器兩段、騎兵武器＋撕咬、野豬獠牙、座狼撕咬、盾牌兵、破網型追打武器。
+   哥布林／騎兵照集火序在搆得到的人裡選（網住＞半血＞最前排，WCT-038）；
+   野豬／座狼照舊只打最前排。 */
+const meleeOrder = (e.kind === "goblin" || e.kind === "rider") ? coordOrder(vis) : [frontOf(vis)].filter(Boolean);
+for (const cand of meleeOrder){
+const atk = enemyMeleeAttack(e, cand);
 if (atk){
 /* WCT-032：頭上預告與 log 一律寫動作不寫武器名——哥布林／座狼騎兵近戰
    「衝鋒」（雙武器、騎兵武器＋撕咬也一樣）；野豬獠牙、座狼／犬魔撕咬、
    利爪本身就是動作名，保留。武器細節看圖鑑。 */
 const verb = (e.kind === "goblin" || e.kind === "rider") ? "衝鋒" : atk.wpns[0].label;
-const p = atkPending(e, front, atk.wpns, verb, verb);
+const p = atkPending(e, cand, atk.wpns, verb, verb);
 p.defy = atk.defy;
 return p;
 }
@@ -4087,15 +4282,14 @@ return null;
    且 pending 非空使僵局自動接近永不觸發、戰鬥拖很久。改為原地待命：
    英雄能打就正常推進，雙方都搆不到時 checkBattleStalemate 會讓英雄接近。 */
 function chargeCanReach(e){
-const t = frontOf(visibleHeroes()); /* 執行衝鋒時攻擊的對象（最前排可見英雄） */
-if (!t) return false;
+const candidates = coordOrder(visibleHeroes()); /* 衝鋒照集火序選目標（WCT-038） */
+if (!candidates.length) return false;
 const fromSlot = e.slot;
 e.slot = 1; /* 模擬衝到第 1 格後的距離（不動其他敵人站位） */
-const melee = enemyMeleeAttack(e, t);
-const dist = distBetween(t, e);
-const ranged = e.weapons.find(w => w.die && inRange(w.range, dist));
+const can = candidates.some(t => enemyMeleeAttack(e, t) ||
+  e.weapons.some(w => w.die && inRange(w.range, distBetween(t, e))));
 e.slot = fromSlot;
-return !!(melee || ranged);
+return can;
 }
 function chooseEnemyAction(e){
 const pending = chooseEnemyActionInner(e);
@@ -4160,17 +4354,32 @@ collapseEnemies();
 log("📯 <b>" + ename(e) + "</b> " + (pending.eliteSummon? "菁英呼喚": "呼喚") + "哥布林支援｜擲 1d3=" + want + "，來了 " + n + " 隻：" + (names.join("、") || "無") + "（本場已呼喚 " + e.summonsUsed + "/" + (e.elite ? 1 : 2) + " 次）", "bad");
 return;
 }
+if (pending.kind === "retreat"){
+/* 射手後撤（WCT-038）：與身後掩護者交換站位，掩護者站到前面。
+   出手時掩護者已倒下／不在身後就原地不動（不改打近戰，避免預告與結果不符）。 */
+const cover = pending.target;
+if (!cover || !cover.alive || cover.slot <= e.slot){
+  log("🏃 <b>" + ename(e) + "</b> 想後撤，但身後已無同伴可掩護，原地待命。", "bad"); return; }
+const fromSlot = e.slot, coverSlot = cover.slot;
+e.slot = coverSlot; cover.slot = fromSlot; collapseEnemies();
+floatText(e.x, e.y - 140, "後撤掩護！", "#ffd76e", true);
+log("🏃 <b>" + ename(e) + "</b> 被逼近，後撤到 <b>" + ename(cover) + "</b> 身後（第" + fromSlot + "格→第" + e.slot + "格），讓 " + ename(cover) + " 擋在前面掩護射手。", "bad");
+return;
+}
 if (pending.kind === "charge"){
 const fromSlot = e.slot;
 e.slot = 0; collapseEnemies(); /* 衝到敵方第 1 格，其餘敵人依序後移一格 */
-const t = frontOf(visibleHeroes());
-if (!t){ log("💨 <b>" + ename(e) + "</b> 衝鋒到第1格（原第" + fromSlot + "格），但看不到可攻擊的目標。", "bad"); return; }
+const candidates = coordOrder(visibleHeroes()); /* 衝鋒照集火序選目標（WCT-038） */
+if (!candidates.length){ log("💨 <b>" + ename(e) + "</b> 衝鋒到第1格（原第" + fromSlot + "格），但看不到可攻擊的目標。", "bad"); return; }
+for (const t of candidates){
 const melee = enemyMeleeAttack(e, t);
 if (melee){
 e.lungeT = 0.25;
 enemyAttackResolve(e, t, { wpns: melee.wpns, defy: melee.defy, pierce: melee.pierce || 0, ignoreArmor: !!melee.ignoreArmor, verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格" });
 return;
 }
+}
+for (const t of candidates){
 const dist = distBetween(t, e);
 const ranged = e.weapons.find(w => w.die && inRange(w.range, dist));
 if (ranged){
@@ -4178,13 +4387,15 @@ e.lungeT = 0.25;
 enemyAttackResolve(e, t, { wpns:[ranged], defy: ranged.defy, ignoreArmor: !!ranged.ignoreArmor, isSpell: ranged.k === "acid", verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格" });
 return;
 }
-log("💨 <b>" + ename(e) + "</b> 衝鋒到第1格（原第" + fromSlot + "格），但武器仍搆不到 " + t.name + "（距離" + dist + "）。", "bad");
+}
+const t = candidates[0];
+log("💨 <b>" + ename(e) + "</b> 衝鋒到第1格（原第" + fromSlot + "格），但武器仍搆不到 " + t.name + "（距離" + distBetween(t, e) + "）。", "bad");
 return;
 }
 if (pending.kind === "net"){
 let t = pending.target;
 if (!t.alive || t.invisible || t.netted || !inRange("reach", distBetween(t, e)))
-  t = frontOf(heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
+  t = coordFocus(heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
 if (!t) return;
 e.netCooldown = 3;
 t.netted = { by: e };
@@ -4368,7 +4579,8 @@ if (pending) executeEnemyAction(e, pending);
 /* 區域組成（Joyce 2026-12-23 定案，敵方 8 格）：
    林緣 1-1 三隻 135、1-2 四隻出短矛、1-3 五隻出網型、1-4 六隻出騎兵、
    1-5 五隻出法師（強酸 600 型）、1-6 六隻 200 型混入、1-7 六隻破網＋法師（v0.2.12 WCT-036 各加回一隻）、
-   1-8 菁英騎兵隊長＋護衛 5 隻共六隻（首領場，見 spawnEncounter；v0.2.12 WCT-036 護衛 4→5）。
+   1-8 雙首領（WCT-038，版號維持 v0.2.13）：菁英座狼矛騎兵隊長＋菁英強酸術士長老，
+   配盾矛衛兵＋撒網矛手各 1 名護衛共 4 格（見 spawnEncounter）。
    深處／獸穴常態 7–8 隻；獸穴不出騎兵（太狹窄），野豬坦克在前。 */
 function encounterKeys(zoneIdx, stage){
 const pick = (arr) => arr[Math.floor(rng() * arr.length)];
@@ -4410,6 +4622,7 @@ return keys.slice(0, ENEMY_SLOTS);
    以行為（behavior）為準，不看備用近戰武器（弓手的短劍只是被逼近時用）。 */
 function enemyFormationRank(key){
 const d = ENEMY_DEF[key]; if (!d) return 2;
+if (typeof d.rank === "number") return d.rank; /* 站位序集中在敵人全詳細資料表 rank 欄 */
 if (d.barghest || key === "boar") return 0;
 if (d.caster || d.archer) return 4;
 if (d.behavior === "riderThrow") return 3;
@@ -4462,10 +4675,16 @@ log("🧪 [DEBUG] 本場敵人由作弊面板指定：" + G.enemies.filter(e => 
 } else if (isBoss){
 let b;
 if (zone.bossKind === "captain"){
+/* 1-8 雙首領王戰（WCT-038，Joyce 定案，版號維持 v0.2.13）：固定菁英座狼
+   騎兵隊長＋菁英強酸術士長老，配少量護衛——盾矛衛兵站長老前面掩護
+   （盾護射手護甲 +1）、撒網矛手網人後全隊集火。共 4 格。
+   呼喚只由隊長負責（菁英呼喚第 3 次行動一次），長老 noSummon 不呼喚、
+   專心強酸，避免雙菁英同時叫人爆場。兩位首領都倒下才結算（killUnit）。 */
 b = addEnemy("riderSpear", { slot:1, elite:true, boss:true, nameOverride:"哥布林座狼矛騎兵隊長" });
-sortEnemyKeysByWeapon(["g135NetSpear","g135SlingSpear","g200SlingBlade","g135Bow","g200NetSpear"])
-  .forEach((k, i) => addEnemy(k, { slot:i + 2 })); /* 1-8：隊長＋護衛 5 隻共六隻（v0.2.12 WCT-036 護衛 4→5、補回 v0.2.3 拿掉的 200 型破網；XP 門檻與其他數字不動），護衛依武器排序 */
-log("👹 首領出現：<b>哥布林座狼矛騎兵隊長</b>（菁英騎兵，與座狼分開血池，砍劈只能打座狼、射擊騎兵-1），帶著五名護衛迎戰！", "bad");
+addEnemy("g600ShieldSpear", { slot:2 });
+addEnemy("g135NetSpear", { slot:3 });
+addEnemy("g600Acid", { slot:4, elite:true, boss:true, noSummon:true, nameOverride:"哥布林強酸術士長老" });
+log("👹👹 雙首領出現：<b>哥布林座狼矛騎兵隊長</b>（菁英騎兵，與座狼分開血池，砍劈只能打座狼、射擊騎兵-1）與 <b>哥布林強酸術士長老</b>（菁英術士，強酸法球無視護甲、不呼喚，呼喚由隊長負責），帶著盾矛衛兵與撒網矛手兩名護衛迎戰——盾衛擋在長老前面掩護、撒網網住人後全隊集火。兩位首領都擊敗才算征服！", "bad");
 } else if (zone.bossKind === "elder"){
 b = addEnemy("g600Acid", { slot:1, elite:true, boss:true, nameOverride:"哥布林強酸術士長老" });
 sortEnemyKeysByWeapon(["g600ShieldSpear","g200NetSpear","riderBlade","g200Dual","g200Bow","g200SlingBlade","g200Bow"])
@@ -5417,6 +5636,7 @@ function enemyShortDesc(e){
 function enemyTipHTML(e){
   const st = [e.sleeping? "沉睡": "", e.caged? "力場監牢": "", e.deaf? "耳聾": "",
     e.curseAtk? "枯槁詛咒（傷害-1）": "", e.slowed? "萎足詛咒（速度-20%）": "",
+    shieldCoverArmor(e)? "🛡盾衛掩護中（護甲+1）": "",
     e.enrageHero? "全力攻擊 " + e.enrageHero.name: ""].filter(Boolean).join("・");
   const ha = codexHpArmorText(e);
   const k = codexKills(e.defId);
@@ -7204,19 +7424,7 @@ log("🎒 補給：" + n.name + " 補滿（扣 " + n.price + " 金，剩 " + G.g
 renderSupplyDue(); syncControls(); renderRelics(); scheduleSave();
 });
 /* ---------------- 怪物圖鑑頁（v0.2.8）---------------- */
-const CODEX_BEHAVIOR = {
-  slingFirst:"站最前排直接衝鋒近戰；不在前排先投石、之後衝鋒（有野豬坦克時躲在後面投石）",
-  bow:"遠程射擊；被逼到面前改用近戰武器",
-  net:"先投破網絆住前排，之後近戰追打",
-  acid:"強酸法球遠程攻擊（無視護甲）；被逼近改用短矛",
-  dual:"雙武器同時攻擊",
-  summon:"近戰攻擊；人數劣勢時呼喚哥布林支援",
-  rider:"騎座狼衝鋒，武器＋座狼撕咬；座狼倒下後下地作戰",
-  riderThrow:"騎座狼投擲短矛，不打近戰",
-  mount:"與騎兵共用一格、撕咬攻擊；騎兵倒下後獨立作戰",
-  boar:"站最前排當坦克，獠牙穿甲",
-  barghest:"吞食瀕死哥布林成長、恐懼嚎叫全體、撕咬與利爪"
-};
+/* 行為／呼喚／配合／掉落說明集中在敵人全詳細資料表（ENEMY_DEF 各條欄位），圖鑑直接讀表 */
 function codexWeaponText(def){
   return def.weapons.map(w0 => {
     const w = typeof w0 === "string" ? WPN[w0] : w0;
@@ -7225,6 +7433,7 @@ function codexWeaponText(def){
   }).join("／");
 }
 function codexDropText(key, def){
+  if (def.drops) return def.drops; /* 掉落說明集中在敵人全詳細資料表 */
   let t = "經驗 " + def.xp + "・金幣約 " + def.gold;
   if (def.kind === "goblin") t += "・15% 掉哥布林皮甲";
   if (key === "barghest") t += "・首領斗篷草（本趟首殺 20、重複 8）";
@@ -7266,7 +7475,7 @@ function renderCodex(){
         : "熟悉度 100%：我方攻擊傷害 +1") + "</div>" +
       '<div class="cx-rows">' +
       row("HP／護甲", hpArmor, k < 1) +
-      row("行為", k >= 30 ? CODEX_BEHAVIOR[def.behavior] + "（" + codexWeaponText(def) + "）" : "??", k < 30) +
+      row("行為", k >= 30 ? def.behaviorText + "（" + codexWeaponText(def) + "）｜呼喚：" + def.summon + "｜配合：" + def.coord : "??", k < 30) +
       row("掉落", k >= 50 ? codexDropText(key, def) : "??", k < 50) +
       row("熟悉獎勵", k >= 100 ? "我方對該種攻擊傷害 +1（生效中）" : "??（擊殺 100 解鎖）", k < 100) +
       "</div></div>";
@@ -9057,7 +9266,7 @@ try { _hadSave = loadGame(); }
 catch(e){ try { log("⚠ 存檔載入發生未預期錯誤（" + ((e && e.message) || e) + "），以目前狀態繼續。", "bad"); } catch(_){} }
 checkRestoreBackup();
 if (!_hadSave) log("🆕 新存檔：先到「隊伍」排站位（預設古 1・海 2・香 4）與旅途職責（預設香領路人・古斥候・海軍需官）、「戰術」小分頁確認每人的 move 順序，想保衛隊友記得在反應區排保衛；屬性與個人統計在「人物」頁，掉落裝備進背包、到「人物 → 裝備」穿上。每人口糧 5/5。然後出發。", "sys");
-log("🟠 敵方 8 格：哥布林軍團分 135／200／600 三級——投石先攻、破網絆人、術士強酸法球無視護甲；菁英呼喚第 3 次行動發動、每場最多 1 次（不看人數），一般盾牌兵呼喚須人數劣勢、間隔至少 3 次行動、每場最多 2 次；騎兵砍劈只能打座狼、射擊 −1。敵人前排倒下後排自動補位。", "sys");
+log("🟠 敵方 8 格：哥布林軍團分 135／200／600 三級——投石先攻、破網絆人、術士強酸法球無視護甲；哥布林會配合：網住人後集火她、其次打血量不到一半的人，盾衛站在弓手／術士前面掩護（護甲 +1），弓手／術士被逼近會退到同伴身後。菁英呼喚第 3 次行動發動、每場最多 1 次（不看人數），一般盾牌兵呼喚須人數劣勢、間隔至少 3 次行動、每場最多 2 次；騎兵砍劈只能打座狼、射擊 −1。敵人前排倒下後排自動補位。", "sys");
 _safeRender("戰術", renderTactics); _safeRender("強化", renderUpgrades); _safeRender("遺物", renderRelics);
 _safeRender("區域", renderZoneTabs); _safeRender("隊伍卡", renderPartyCards); _safeRender("統計", renderStats);
 _safeRender("技能樹", renderSkillTree); _safeRender("人物詳細", renderCharacter); _safeRender("隊伍編輯", renderFormation);
