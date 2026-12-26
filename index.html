@@ -473,6 +473,28 @@
       /* DW171-003（v1.7.8）：測試模式武裝徽章——只在帶 test=herb 參數開啟時顯示，一般開啟零痕跡 */
       .test-herb-badge{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#5b3a00; background:#ffe9a8; border:2px solid #b8860b; border-radius:999px; padding:2px 10px; }
       .test-herb-badge[hidden]{ display:none; }
+      /* v0.2.11 WCT-035 Debug 作弊模式：開啟時紅標常駐，不與正式遊玩混淆 */
+      .debug-badge{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#fff5f0; background:#b03a2e; border:2px solid #7c241a; border-radius:999px; padding:2px 10px; }
+      .debug-badge[hidden]{ display:none; }
+      #debugPill{ position:fixed; left:max(10px, env(safe-area-inset-left, 0px)); bottom:max(10px, calc(env(safe-area-inset-bottom, 0px) + var(--bottom-padding, 0px) + 10px)); z-index:95; pointer-events:none; font-size:12.5px; font-weight:800; color:#fff5f0; background:#b03a2e; border:2px solid #7c241a; border-radius:999px; padding:4px 12px; box-shadow:0 3px 0 rgba(0,0,0,.35); max-width:calc(100vw - 20px); }
+      #debugPill[hidden]{ display:none; }
+      .debug-panel{ grid-column:1/-1; }
+      .debug-panel.debug-on{ border-color:#b03a2e; box-shadow:0 0 0 2px rgba(176,58,46,.35), var(--shadow); }
+      .dbg-group{ border-top:1.5px dashed var(--line); padding:10px 0 2px; }
+      .dbg-group h3{ margin:0 0 8px; font-size:14px; }
+      .dbg-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; font-size:13.5px; }
+      .dbg-row select, .dbg-row input[type="number"]{ font-family:inherit; font-size:14px; font-weight:700; padding:7px; border:2px solid var(--line-dark); background:var(--panel); color:var(--ink); max-width:100%; }
+      .dbg-row input[type="number"]{ width:92px; }
+      .dbg-note{ font-size:12.5px; color:var(--ink-soft); line-height:1.6; margin:4px 0 8px; }
+      .dbg-hero-name{ font-weight:800; min-width:118px; }
+      .dbg-row input[type="text"]{ font-family:inherit; font-size:14px; font-weight:700; padding:7px; border:2px solid var(--line-dark); background:var(--panel); color:var(--ink); max-width:100%; }
+      .dbg-slots{ display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin-bottom:8px; }
+      .dbg-slot{ display:flex; gap:6px; align-items:center; font-size:13px; min-width:0; }
+      .dbg-slot .slot-no{ font-weight:800; color:var(--accent-ink); flex:none; width:44px; }
+      .dbg-slot select{ flex:1 1 auto; min-width:0; font-family:inherit; font-size:13.5px; font-weight:700; padding:6px; border:2px solid var(--line-dark); background:var(--panel); color:var(--ink); }
+      .dbg-io{ width:100%; min-height:110px; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11.5px; line-height:1.5; color:var(--ink); background:var(--panel2); border:2px solid var(--line-dark); padding:8px 10px; overflow-wrap:anywhere; }
+      .btn.dbg-arm{ background:#b03a2e; border-color:#7c241a; color:#fff5f0; box-shadow:0 3px 0 #7c241a; }
+      @media (max-width:640px){ .dbg-slots{ grid-template-columns:1fr; } }
       .battle-top .controls{ display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; }
       .stage-wrap{ display:flex; gap:8px; align-items:stretch; }
       .stage-wrap .stage-frame{ flex:1 1 auto; min-width:0; }
@@ -920,10 +942,12 @@
           try {
             /* 清除前先把現有存檔留一份救援備份：載入失敗多半是程式問題、
                不是存檔壞掉，下次成功載入時會跳出「還原備份存檔」讓玩家選。 */
-            var cur = localStorage.getItem("fangzhizhanshu.save.v1") || localStorage.getItem("fangzhizhanshu.save.v1.bak");
-            if (cur) localStorage.setItem("fangzhizhanshu.save.v1.rescue", cur);
-            localStorage.removeItem("fangzhizhanshu.save.v1");
-            localStorage.removeItem("fangzhizhanshu.save.v1.bak");
+            var dbgBoot = /debug\s*=\s*(1|true|on)/.test(decodeURIComponent((window.location.search||"")+" "+(window.location.hash||"")));
+            var base = "fangzhizhanshu.save.v1" + (dbgBoot ? ".debug" : "");
+            var cur = localStorage.getItem(base) || localStorage.getItem(base + ".bak");
+            if (cur) localStorage.setItem(base + ".rescue", cur);
+            localStorage.removeItem(base);
+            localStorage.removeItem(base + ".bak");
           } catch(e){}
           location.reload();
         });
@@ -988,7 +1012,9 @@
           return false;
         }
         function hasSave(){
-          var keys = ["fangzhizhanshu.save.v1", "fangzhizhanshu.save.v1.bak"];
+          var dbgTitle = /debug\s*=\s*(1|true|on)/.test(decodeURIComponent((window.location.search||"")+" "+(window.location.hash||"")));
+          var base = "fangzhizhanshu.save.v1" + (dbgTitle ? ".debug" : "");
+          var keys = [base, base + ".bak"];
           for (var i = 0; i < keys.length; i++){
             try {
               var raw = localStorage.getItem(keys[i]);
@@ -1033,7 +1059,7 @@
           resetBtn.disabled = !save;
           resetBtn.title = save ? "清掉整個存檔（二次確認），停在首頁" : "尚無存檔可重置";
           newBtn.title = save ? "清掉目前存檔重新開始（二次確認），歸零後直接進新局" : "從 Lv.1 開始";
-          try { var v = (typeof GAME_VERSION !== "undefined") ? String(GAME_VERSION) : ""; var m = v.match(/^(?:DW-)?v?([\d.]+)/); document.getElementById("titleVersion").textContent = (m ? "v" + m[1] : v) + (window.__testHerbLabel ? "・🧪 測試模式已武裝（" + window.__testHerbLabel + "）" : ""); } catch(e){}
+          try { var v = (typeof GAME_VERSION !== "undefined") ? String(GAME_VERSION) : ""; var m = v.match(/^(?:DW-)?v?([\d.]+)/); document.getElementById("titleVersion").textContent = (m ? "v" + m[1] : v) + (/debug\s*=\s*(1|true|on)/.test(decodeURIComponent((window.location.search||"")+" "+(window.location.hash||""))) ? "・🧪 DEBUG 測試存檔槽" : "") + (window.__testHerbLabel ? "・🧪 測試模式已武裝（" + window.__testHerbLabel + "）" : ""); } catch(e){}
           screen.classList.add("show");
           document.body.style.overflow = "hidden";
           pickSource();
@@ -1097,6 +1123,7 @@
         video.addEventListener("error", function(){ video.style.display = "none"; }, true);
       })();
     </script>
+    <div id="debugPill" hidden>🧪 DEBUG 測試槽</div>
     <div class="wrap">
       <div class="main-nav" id="mainNav">
         <nav class="main-tabs" role="tablist" aria-label="主要分頁">
@@ -1118,6 +1145,7 @@
           <span class="bt-res"><span class="dot gold"></span>金幣 <b class="pxfont" id="resGold">0</b></span>
           <span class="bt-res"><span class="dot star"></span>斗篷草 <b class="pxfont" id="resStar">0</b></span>
           <span class="test-herb-badge" id="testHerbBadge" hidden>🧪 測試模式已武裝（下一場首敵菁英必掉藥草）</span>
+          <span class="debug-badge" id="debugBadge" hidden>🧪 DEBUG 測試槽</span>
         </div>
         <div class="controls">
           <button class="btn primary" id="btnGo">▶ 出發冒險</button>
@@ -1319,6 +1347,10 @@
             <h2 class="pxfont">冒險統計</h2>
             <div class="stat-list" id="stats"></div>
           </section>
+          <section class="panel debug-panel" id="debugPanelWrap">
+            <h2 class="pxfont">🧪 Debug 測試模式（開發階段）</h2>
+            <div id="debugPanel"></div>
+          </section>
           <section class="panel">
             <h2 class="pxfont">重置進度</h2>
             <p class="sub">清掉整個存檔，回到標題主畫面從 Lv.1 重新開始。</p>
@@ -1395,6 +1427,19 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.11（2026-12-27）</h3>
+          <ul>
+            <li>Debug 測試模式（WCT-035，開發階段，照 Sakura 需求清單）：網址加 <b>#debug=1</b> 開啟（設定頁也有進入按鈕），畫面左下與冒險頁常駐紅色徽章，標明情境編號與測試槽；拿掉 #debug=1 即回正常遊玩。</li>
+            <li>獨立測試存檔槽：debug 期間只讀寫測試槽，正常存檔完全不碰；面板可匯出／匯入測試存檔 JSON（下載檔案或貼上文字）、重置測試槽，驗完能證明沒污染正常進度。</li>
+            <li>情境編號：面板可自訂（如 WCT-015），debug 期間每條冒險紀錄與匯出表頭都標 [DEBUG 情境編號]，取證對得上票。</li>
+            <li>指定敵方組成與站位：敵方 8 格逐格選種類／菁英排入下一場；可鎖定敵方行動順序（依站位逐隻行動、起跑與速度抖動固定）。圖鑑擊殺一鍵設 99／100（單種或全部）。</li>
+            <li>舊存檔樣本一鍵載入：三人戰術換成無「回到原來位置」的舊預設（海茵潔改過的排法當對照組），載入後自動驗證補齊結果並寫進紀錄（驗 WCT-017；順手修好舊預設補齊一直沒生效的 bug）。</li>
+            <li>指定關卡與隊伍狀態：跳區域／場次、全隊等級與 HP 比例預設、逐人 HP／等級、站位預設、經驗差 1 升級。</li>
+            <li>暫停單步與鎖骰 seed：單步 0.1 秒／0.5 秒／到下一個行動；鎖定 seed 後所有遊戲隨機（骰子、敵人組成、掉落等）照種子重現，可重置種子重播同一場。</li>
+            <li>狀態注入：逐人強制倒下／拉起、全滅注入、我方與敵方狀態（隱形、鏡影、破網、恐懼、沉睡、力場監牢、詛咒等）一鍵上／清；另有無敵、立刻獲勝、強制被逼入近戰（驗 WCT-015）、金幣／斗篷草／補給調整。</li>
+            <li>靜音本來就有：在「設定 → 音量與開關」把「靜音（音效）」切到關，或音量拉到 0。</li>
+            <li>正常遊玩（不帶 #debug=1）敵人數量、經驗、傷害與難度數字不動，存檔格式相容、零外部請求。</li>
+          </ul>
           <h3>v0.2.10（2026-12-26）</h3>
           <ul>
             <li>敵人新全名：哥布林全加「哥布林」開頭、種類加兵種（哥布林投石矛手、哥布林弓手、哥布林披甲雙刀手、哥布林強酸術士、哥布林盾矛衛兵、哥布林壯碩弓手、哥布林座狼矛騎兵……共 22 種，200 階加「披甲」、600 階加「壯碩」分階級）；座狼、鋒刃野豬不改，犬魔就是犬魔、不加英文。首領跟著改：哥布林座狼矛騎兵隊長、哥布林強酸術士長老；菁英前綴拿掉頓號。圖鑑、開場名單、紀錄全照新名，圖鑑進度照舊保留。</li>
@@ -1593,7 +1638,51 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.10（2026-12-26）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.11（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+/* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
+   開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
+   畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
+   後段 log／存檔／戰鬥函式在初始化期間就會讀到，不能等 debug 面板段才宣告。 */
+function dbgParamOn(){
+  try {
+    const dec = (x) => { try { return decodeURIComponent(String(x || "")); } catch(e){ return String(x || ""); } };
+    return /debug\s*=\s*(1|true|on)(?![\w-])/.test(dec(window.location.search) + " " + dec(window.location.hash));
+  } catch(e){ return false; }
+}
+window.__debugSession = dbgParamOn();
+let _dbgScenario = "DBG-001";        /* 情境編號：進測試槽存檔，每條紀錄標示 */
+let _dbgLockOrder = false;           /* 鎖敵方行動順序（依站位逐隻） */
+let _dbgSeedLocked = false, _dbgSeedValue = "", _dbgSeedState = 0, _dbgSeedCount = 0;
+/* 情境編號會進紀錄 HTML，匯入的測試存檔也帶得進來——只留安全字元，防注入 */
+function dbgSafeScenario(v){
+  const t = String(v == null ? "" : v).replace(/[^\p{L}\p{N} .:\/_-]+/gu, "_").trim().slice(0, 40);
+  return t || "DBG-001";
+}
+function dbgSeedHash(str){
+  let h = 2166136261 >>> 0;
+  const t = String(str == null ? "" : str);
+  for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) || 2654435769;
+}
+function dbgSeedReset(value){
+  _dbgSeedValue = String(value == null ? "" : value);
+  _dbgSeedState = dbgSeedHash(_dbgSeedValue);
+  _dbgSeedCount = 0;
+}
+/* 遊戲隨機單一入口：鎖 seed 時走 mulberry32 可重現序列（骰子、敵人組成、
+   掉落、目標抽選全走這裡）；未鎖時就是 Math.random，正常遊玩行為不變。
+   純視覺粒子不走這裡（幀數相關，會污染重現序列）。 */
+function rng(){
+  if (_dbgSeedLocked && window.__debugSession){
+    _dbgSeedState = (_dbgSeedState + 0x6D2B79F5) >>> 0;
+    let t = _dbgSeedState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    _dbgSeedCount++;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  return Math.random();
+}
 /* DW171-003 可控驗證（v1.7.7，v1.7.8 補 hash）：網址帶 test=herb 開啟時武裝一次——
    下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發後立即失效並寫紀錄標示。
    同時接受 ?test=herb（location.search）與 #test=herb（location.hash）：公開連結的
@@ -2113,7 +2202,7 @@ const G = {
   run: { wave:0, bestWave:0 }, runActive: false, bestWaveAll: 0,
   barghestKills: 0, barghestKilledThisRun: false,
   codex: {}, /* 怪物圖鑑（v0.2.8）：defId → { seen, kills }，永久保留、進存檔 */
-  settings: { muted:false, volume:1, autoRetry:true, autoCampOnDeath:false },
+  settings: { muted:false, volume:1, autoRetry:true, autoCampOnDeath:false, debugOn:!!window.__debugSession, debugGod:false, debugNext:null, debugNextElite:false, debugNextSlots:null }, /* v0.2.11 WCT-035：debugOn 只由 #debug=1 決定（切測試槽），不從正常存檔讀 */
   optimizer: { backup:{}, dirtyByHero:{} },
   fx: { songT:0, rhapT:0 },
   snapshot: null, settleOpen: false, _autoCamped: false,
@@ -2521,7 +2610,7 @@ maxHp: d.hp + (elite? 4: 0), hp: 0, /* 每輪全敵 HP+2 已移除（Joyce 2026-
 armor: d.armor + (elite? 1: 0), dex: d.dex,
 xp: elite? (ELITE_XP_STEP[d.xp] || d.xp): d.xp,
 gold: Math.round(d.gold * (elite? 3: 1) * (opts.boss? 3: 1)),
-gauge: 0, startGauge: Math.random() * 25, speedJitter: 0.85 + Math.random() * 0.30,
+gauge: 0, startGauge: rng() * 25, speedJitter: (_dbgLockOrder && window.__debugSession) ? 1 : 0.85 + rng() * 0.30, /* 鎖行動順序時速度抖動固定 1，順序可重現 */
 alive: true, isEnemy: true, slot: opts.slot || 1, pending: null, nextDmgBonus: 0, nextDmgCharges: 0,
 netCooldown: 0, summonsUsed: 0, sinceSummon: elite? 0: 99, growth: 0, /* 菁英呼喚：第 3 次行動起每 3 次呼喚一次；一般盾牌兵 sinceSummon 初始 99＝人數劣勢即可呼喚 */
 buffs: { atkUp: 0}, spdBuffT: 0,
@@ -2537,6 +2626,7 @@ return u;
 function addEnemy(key, opts){
 opts = opts || {};
 const e = makeEnemy(key, opts);
+e._dbgSeq = (G._dbgSeqCounter = (G._dbgSeqCounter || 0) + 1); /* debug 鎖順序的出場序（召喚支援排在後面） */
 assignEnemyTag(e);
 G.enemies.push(e);
 codexSeenMark(e);
@@ -2565,11 +2655,12 @@ let _deferredLogs = [], _logOrderDepth = 0, _flushingDeferred = false;
 function writeLog(html, cls){
 logCount++;
 const plain = String(html).replace(/<[^>]*>/g, "");
-logEntries.push("#" + logCount + " [第" + (G._curStage || (G.run ? G.run.wave : 0)) + "場] " + plain);
+logEntries.push("#" + logCount + " [第" + (G._curStage || (G.run ? G.run.wave : 0)) + "場]" +
+  (window.__debugSession ? " [DEBUG 情境:" + _dbgScenario + " 測試槽]" : "") + " " + plain);
 while (logEntries.length > 500) logEntries.shift();
 const p = document.createElement("p");
 if (cls) p.className = cls;
-p.innerHTML = '<span class="t">#' + logCount + '</span>' + html;
+p.innerHTML = '<span class="t">#' + logCount + (window.__debugSession ? " 🧪" + _dbgScenario : "") + '</span>' + html;
 logEl.prepend(p);
 while (logEl.children.length > 60) logEl.removeChild(logEl.lastChild);
 /* 紀錄進存檔（S2-002）：離上次存檔超過 4 秒才排存檔，避免戰鬥中每條紀錄都寫 localStorage；
@@ -2671,7 +2762,7 @@ return target === "bossEnemy" ? es.reduce((a,b) => a.hp > b.hp ? a : b) : front(
 if (target === "frontEnemy") return front();
 if (target === "lowestEnemy") return es.reduce((a,b) => a.hp < b.hp ? a : b);
 if (target === "strongestEnemy") return es.reduce((a,b) => a.hp > b.hp ? a : b);
-return es[Math.floor(Math.random()*es.length)];
+return es[Math.floor(rng()*es.length)];
 }
 function pickAlly(target, self, includeDown){
 if (target === "self") return (self.alive || includeDown) ? self : null;
@@ -2710,7 +2801,7 @@ function guardRuleAllows(guardian, victim, attacker, guardSkillId){
 }
 
 /* ---------------- Dice & damage ---------------- */
-function rollDie(sides){ return 1 + Math.floor(Math.random() * sides); }
+function rollDie(sides){ return 1 + Math.floor(rng() * sides); }
 function rollDice(count, sides){ const rolls = []; let total = 0; for (let i=0;i<count;i++){ const r = rollDie(sides); rolls.push(r); total += r; } return { rolls, total }; }
 function tierOf(total){ return total >= 10 ? "10+" : total >= 7 ? "7–9" : "6−"; }
 /* v0.2.8 log 格式：段位只寫意思（完全成功／部分成功／失敗），不寫 10+／7–9／6− */
@@ -2780,6 +2871,14 @@ opts = opts || {};
 if (!target.alive && !opts.allowDown) return 0;
 const armor = effArmor(target, opts);
 const amount = Math.max(0, raw - armor);
+/* v0.2.11 WCT-035 debug 無敵：我方三人不扣血（召喚元素不算）；浮字提示，
+   紀錄每場只註明一次，避免刷屏。關閉 debug 時完全不走這裡。 */
+if (amount > 0 && G.settings.debugOn && G.settings.debugGod && G.party.includes(target)){
+floatText(target.x, target.y - 118, "🧪無敵", "#ffd76e", false);
+if (G._dbgGodLoggedFor !== G.battles){ G._dbgGodLoggedFor = G.battles;
+  logConsequence("🧪 [DEBUG] 無敵生效：<b>" + target.name + "</b> 本應受 " + amount + " 點傷害，已擋下（本場後續命中只跳浮字、不逐條寫紀錄）。", "sys"); }
+return 0;
+}
 if (target.sleeping && raw > 0){ target.sleeping = false; logConsequence("💤 <b>" + (target.isEnemy ? ename(target) : target.name) + "</b> 因痛苦醒來了！", "sys"); }
 if (target.parryArmor && raw > 0) target.parryArmor = 0; /* 決鬥者招架：下次受擊護甲 +1 已用掉 */
 target.hp = Math.max(0, target.hp - amount);
@@ -2842,16 +2941,16 @@ function dropEliteLoot(e){
 const testHerbDrop = !!(e && e._testHerbDrop);
 if (testHerbDrop) e._testHerbDrop = false;
 const testNote = testHerbDrop? "（測試模式 test=herb 指定掉落：治療藥草）": "";
-const roll = Math.random();
+const roll = rng();
 if (testHerbDrop || roll < 0.34){
-if (!testHerbDrop && Math.random() < 0.5){ const holder = G.party.slice().sort((a,b) => (a.potions||0) - (b.potions||0))[0]; holder.potions = (holder.potions || 0) + 1; logConsequence("🎁 菁英掉落消耗品：治療藥水 +1，給" + holder.name + "（她持有 " + holder.potions + " 瓶）。", "loot"); }
+if (!testHerbDrop && rng() < 0.5){ const holder = G.party.slice().sort((a,b) => (a.potions||0) - (b.potions||0))[0]; holder.potions = (holder.potions || 0) + 1; logConsequence("🎁 菁英掉落消耗品：治療藥水 +1，給" + holder.name + "（她持有 " + holder.potions + " 瓶）。", "loot"); }
 else { const hai = G.party[2];
 if (hai.herbs < HERB_CAP){ hai.herbs += 1; logConsequence("🎁 菁英掉落消耗品：治療藥草 +1（海茵潔持有 " + hai.herbs + "/" + HERB_CAP + " 份）。" + testNote, "loot"); }
 else { const comp = 3; G.gold += comp; G.stats.goldEarned += comp; logConsequence("🎁 菁英掉落消耗品：治療藥草，但海茵潔藥草已滿 " + HERB_CAP + "/" + HERB_CAP + "，改給等值金幣補償 +" + comp + " 金（藥草不超過上限）。" + testNote, "loot"); } }
 } else if (roll < 0.67){
 dropRelic();
 } else {
-const item = JSON.parse(JSON.stringify(EQUIP_POOL[Math.floor(Math.random() * EQUIP_POOL.length)]));
+const item = JSON.parse(JSON.stringify(EQUIP_POOL[Math.floor(rng() * EQUIP_POOL.length)]));
 gainToBackpack(item, "🎁 菁英掉落永久裝備");
 }
 if (typeof renderRelics === "function") renderRelics();
@@ -2859,7 +2958,7 @@ if (typeof renderRelics === "function") renderRelics();
 function dropRelic(){
 const pool = RELICS.filter(r => !G.relics.includes(r.id));
 if (!pool.length){ G.gold += 15; logConsequence("🎁 本趟加成已集滿，改掉落 15 金幣。", "loot"); return; }
-const r = pool[Math.floor(Math.random()*pool.length)];
+const r = pool[Math.floor(rng()*pool.length)];
 G.relics.push(r.id);
 logConsequence("🎁 拾獲本趟加成 <b>" + r.name + "</b>：" + r.desc + "（回營地／全滅將清除）", "loot");
 if (typeof renderRelics === "function") renderRelics();
@@ -2874,7 +2973,7 @@ if (source && !source.isEnemy) heroStats(source).kills++;
 if (u.isMount && u.riderRef && u.riderRef.alive){ u.riderRef.dismounted = true; logConsequence("🐺 " + ename(u) + "倒下，<b>" + ename(u.riderRef) + "</b> 下地作戰。", "sys"); }
 if (u.rider && u.mount && u.mount.alive){ u.mount.isMount = false; logConsequence("🐺 " + ename(u) + "倒下，<b>" + ename(u.mount) + "</b> 失控，繼續撕咬前排！", "bad"); }
 codexKillMark(u);
-const gold = Math.max(1, Math.round(u.gold * (1 + relicMod("rGold")*0.25) * (0.8 + Math.random()*0.5)));
+const gold = Math.max(1, Math.round(u.gold * (1 + relicMod("rGold")*0.25) * (0.8 + rng()*0.5)));
 G.gold += gold; G.stats.goldEarned += gold;
 const share = Math.floor(u.xp / 3 * (1 + 0.2 * G.altar.xp));
 const standing = aliveParty();
@@ -2884,7 +2983,7 @@ logConsequence("⚔ <b>" + ename(u) + "</b> 被擊倒｜金幣 +" + gold + "，�
 collapseEnemies();
 if (u.boss){ dropEliteLoot(u); G._pendingBossDown = u; }
 else if (u.elite) dropEliteLoot(u);
-else if (u.kind === "goblin" && Math.random() < 0.15) gainGoblinArmor();
+else if (u.kind === "goblin" && rng() < 0.15) gainGoblinArmor();
 if (typeof scheduleSave === "function") scheduleSave();
 } else {
 heroStats(u).downs++;
@@ -2921,7 +3020,7 @@ u._missedArrows = 0;
 if (!m) return;
 missed += m;
 let got = 0;
-for (let i = 0; i < m; i++) if (Math.random() < 0.5) got++;
+for (let i = 0; i < m; i++) if (rng() < 0.5) got++;
 if (got){ u.ammo = (u.ammo || 0) + got; recovered += got; }
 details.push(u.name + " 未命中 " + m + " 支、回收 " + got + " 支（箭矢 " + u.ammo + " 份）");
 });
@@ -3371,7 +3470,7 @@ log(tag + " <b>" + u.name + "</b>「" + skName + "」" + roll.text + "：射偏�
 return;
 }
 if (gusVolley && roll.tier === "6−"){
-if (Math.random() < 0.5){
+if (rng() < 0.5){
 moveHeroToSlot(u, 1);
 const gd = moveDice(u, pending.skill);
 const dmg = heroDamageRoll(u, 0, gd.die, gd.count, t);
@@ -3462,9 +3561,9 @@ arcaneEncore(u);
 const others = aliveParty().filter(x => x!== u && x!== t && x.hp < x.maxHp);
 if (others.length){ const o = others[0]; const r2 = healUnit(u, o, rollDie(8) + (hasMove(u, "healSong")? rollDie(8): 0) + healBonus()); log("♪ 效果擴散到 <b>" + o.name + "</b>，回復 " + r2 + " HP。", "good");}
 } else if (roll.tier === "6−"){
-if (Math.random() < 0.5){
+if (rng() < 0.5){
 const pool = aliveEnemies(); /* 6− 擴散只到敵人 */
-if (pool.length){ const o = pool[Math.floor(Math.random() * pool.length)]; const amt2 = rollDie(8); o.hp = Math.min(o.maxHp, o.hp + amt2); floatText(o.x, o.y - 118, "+" + amt2 + "（擴散）", "#8fe07a"); log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 回復 " + amt2 + " HP。", "bad");}
+if (pool.length){ const o = pool[Math.floor(rng() * pool.length)]; const amt2 = rollDie(8); o.hp = Math.min(o.maxHp, o.hp + amt2); floatText(o.x, o.y - 118, "+" + amt2 + "（擴散）", "#8fe07a"); log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 回復 " + amt2 + " HP。", "bad");}
 } else provokeAttack(u);
 }
 return;
@@ -3475,7 +3574,7 @@ const roll = roll2d6(u, "cha", u.name + "奧術技藝");
 /* 10+：50% 擴散到另一名同伴／50% 目標增傷延續成 2 次（兩次傷害各 +1d4） */
 let spreadTo = null, doubleBuff = false, spreadFallback = false;
 if (roll.tier === "10+"){
-if (Math.random() < 0.5){
+if (rng() < 0.5){
 const others = aliveParty().filter(x => x!== t);
 if (others.length) spreadTo = others[0];
 else { doubleBuff = true; spreadFallback = true; }
@@ -3491,9 +3590,9 @@ roll.tier === "6−"? "bad": "good");
 if (roll.tier === "10+") arcaneEncore(u);
 if (spreadTo){ grantDmgBonus(spreadTo, 1, vileDice); floatText(spreadTo.x, spreadTo.y - 130, "下一次傷害 +" + vileDice + "d4", "#e0a83c", true); log("♪ 10+ 效果擴散到 <b>" + spreadTo.name + "</b>，下一次傷害也 +" + vileDice + "d4。", "good");}
 else if (roll.tier === "6−"){
-if (Math.random() < 0.5){
+if (rng() < 0.5){
 const pool = aliveEnemies(); /* 6− 擴散只到敵人 */
-if (pool.length){ const o = pool[Math.floor(Math.random() * pool.length)]; grantDmgBonus(o, 1); log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 下一次傷害 +1d4。", "bad");}
+if (pool.length){ const o = pool[Math.floor(rng() * pool.length)]; grantDmgBonus(o, 1); log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 下一次傷害 +1d4。", "bad");}
 } else provokeAttack(u);
 }
 return;
@@ -3515,9 +3614,9 @@ const t = pickAlly(pending.target, u) || u;
 const roll = roll2d6(u, "cha", u.name + "奧術技藝");
 if (roll.tier === "6−"){
 log(tag + " <b>" + u.name + "</b>「" + sk.name + "」" + roll.text + "：援助失敗。", "bad");
-if (Math.random() < 0.5){
+if (rng() < 0.5){
 const pool = aliveEnemies(); /* 6− 擴散只到敵人 */
-if (pool.length){ const o = pool[Math.floor(Math.random() * pool.length)]; o.nextFlatBonus = (o.nextFlatBonus || 0) + 2; log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 下一次傷害 +2。", "bad");}
+if (pool.length){ const o = pool[Math.floor(rng() * pool.length)]; o.nextFlatBonus = (o.nextFlatBonus || 0) + 2; log("♪ 效果擴散到敵人：<b>" + ename(o) + "</b> 下一次傷害 +2。", "bad");}
 } else provokeAttack(u);
 return;
 }
@@ -3562,7 +3661,7 @@ if (sk.type === "sleepSpell"){
 const roll = castRoll(u);
 const count = rollDie(4);
 const pool = aliveEnemies().filter(e => !e.sleeping && !e.caged && !e.sleepImmune)
-  .sort(() => Math.random() - 0.5).slice(0, count);
+  .sort(() => rng() - 0.5).slice(0, count);
 pool.forEach(e => { e.sleeping = true; e.pending = null; e.gauge = 0; floatText(e.x, e.y - 140, "沉睡 💤", "#b48ce0", true); });
 const immuneNote = aliveEnemies().some(e => e.sleepImmune)? "（犬魔不會睡著，不受影響）": "";
 log(tag + " <b>" + u.name + "</b>「" + sk.name + "」施法 " + roll.text + "：擲 1d4＝" + count + "，" + (pool.length? "<b>" + pool.map(e => ename(e)).join("、") + "</b> 陷入沉睡（痛苦或噪音會吵醒）": "沒有敵人睡著") + immuneNote + "。", roll.tier === "6−"? "bad": "good");
@@ -3654,7 +3753,7 @@ const adj = aliveEnemies().filter(e => e !== t && !e.caged && Math.abs(e.slot - 
 const heroesAdj = aliveParty().filter(h => distBetween(h, t) <= 2);
 const pool = adj.map(e => ({ o:e, isEnemy:true })).concat(heroesAdj.map(h => ({ o:h, isEnemy:false })));
 if (pool.length){
-const c = pool[Math.floor(Math.random() * pool.length)]; /* 前／後一格 50% 擇一（我方在距離 2 內也可能被波及） */
+const c = pool[Math.floor(rng() * pool.length)]; /* 前／後一格 50% 擇一（我方在距離 2 內也可能被波及） */
 if (c.isEnemy) msg += "；聲波失控波及 " + roarHit(c.o);
 else { const dmg = rollDie(10); const dealt = dealRawDamage(u, c.o, dmg, { color:"#ffd76e" }); msg += "；聲波失控波及隊友 <b>" + c.o.name + "</b> 1d10＝" + dmg + "，-" + dealt + " HP"; }
 } else msg += "；聲波失控，但附近沒有其他對象";
@@ -3708,7 +3807,7 @@ const ELEMENT_KINDS = [
 ];
 const SUMMON_DICE_STEPS = [[1,4],[1,6],[1,8],[1,10],[2,6],[2,8],[3,6]];
 function summonElementUnit(caster){
-const kind = ELEMENT_KINDS[Math.floor(Math.random() * ELEMENT_KINDS.length)];
+const kind = ELEMENT_KINDS[Math.floor(rng() * ELEMENT_KINDS.length)];
 const mods = { str:1, dex:1, con:1, int:1, wis:1, cha:1 };
 let hp = 1, step = 0;
 const times = rollDie(6);
@@ -3716,7 +3815,7 @@ const notes = [];
 for (let i = 0; i < times; i++){
 const pick = rollDie(3);
 if (pick === 1){ const keys = Object.keys(mods).filter(k => mods[k] < 2);
-  if (keys.length){ const k = keys[Math.floor(Math.random() * keys.length)]; mods[k] = 2; notes.push(ATTR_LABEL[k] + "修正 +2"); }
+  if (keys.length){ const k = keys[Math.floor(rng() * keys.length)]; mods[k] = 2; notes.push(ATTR_LABEL[k] + "修正 +2"); }
   else { hp += caster.lv * 2; notes.push("HP +" + (caster.lv * 2)); } }
 else if (pick === 2){ if (step < SUMMON_DICE_STEPS.length - 1){ step++; notes.push("傷害骰升階為 " + SUMMON_DICE_STEPS[step][0] + "d" + SUMMON_DICE_STEPS[step][1]); }
   else { hp += caster.lv * 2; notes.push("HP +" + (caster.lv * 2)); } }
@@ -3849,7 +3948,7 @@ function frontTarget(){ const ps = aliveParty().filter(u =>!u.invisible); return
 function visibleHeroes(){ return aliveParty().concat((G.summons || []).filter(x => x.alive)).filter(u => !u.invisible); }
 function heroesInRange(e, range){ return visibleHeroes().filter(u => inRange(range, distBetween(u, e))); }
 function frontOf(list){ return list.length? list.reduce((a,b) => a.slot < b.slot? a: b): null; }
-function randOf(list){ return list.length? list[Math.floor(Math.random() * list.length)]: null; }
+function randOf(list){ return list.length? list[Math.floor(rng() * list.length)]: null; }
 function wpnOf(e, k){ return e.weapons.find(w => w.k === k) || null; }
 function atkPending(e, target, wpns, label, verb){
 const w = wpns[0];
@@ -4036,7 +4135,7 @@ for (let i = 0; i < n; i++){
 /* 低一級：600 呼喚擲 1d3（1–2 來 135、3 來 200）；200 呼喚來 135；135 菁英呼喚同級 135 */
 const tierKey = e.tier >= 600? (rollDie(3) === 3? "200": "135"): "135";
 const pool = Object.keys(ENEMY_DEF).filter(k => ENEMY_DEF[k].tier === +tierKey && ENEMY_DEF[k].kind === "goblin");
-const key = pool[Math.floor(Math.random() * pool.length)];
+const key = pool[Math.floor(rng() * pool.length)];
 summonKeys.push(key);
 }
 sortEnemyKeysByWeapon(summonKeys).forEach(key => {
@@ -4187,7 +4286,7 @@ else tail = u.name + " 已無口糧可再損失";
 }
 let forage = "";
 const forageChance = roll.tier === "10+"? 0.5: roll.tier === "7–9"? 0.25: 0;
-if (forageChance && Math.random() < forageChance){
+if (forageChance && rng() < forageChance){
 const hai = G.party.find(x => x.defId === "hai");
 if (hai && hai.herbs < HERB_CAP){ hai.herbs++; forage = "；🌿 採集到藥草 1 份（海茵潔持有 " + hai.herbs + "/" + HERB_CAP + "）"; }
 else forage = "；🌿 採集到藥草，但海茵潔藥草已滿 " + HERB_CAP + "/" + HERB_CAP + "，沒帶走";
@@ -4228,9 +4327,11 @@ function applyJourneyAtSpawn(){
 const fx = G._journeyFx;
 if (!fx) return;
 G.party.forEach(u => { if (u.alive) u.gauge = fx.heroStart; });
-G.enemies.forEach(e => { e.gauge = fx.enemyStart; });
+const dbgLock = _dbgLockOrder && window.__debugSession; /* 鎖順序時敵方起跑固定 0，不吃領路人起跑 */
+G.enemies.forEach(e => { e.gauge = dbgLock ? 0 : fx.enemyStart; });
 if (fx.heroStart || fx.enemyStart)
-log("🧭 領路人效果（整趟有效）：我方行動條起跑 " + fx.heroStart + "%、敵方起跑 " + fx.enemyStart + "%。", "sys");
+log("🧭 領路人效果（整趟有效）：我方行動條起跑 " + fx.heroStart + "%、敵方起跑 " + (dbgLock ? 0 : fx.enemyStart) + "%" +
+  (dbgLock ? "（🧪 鎖行動順序：敵方起跑改 0，依站位逐隻出手）" : "") + "。", "sys");
 if (fx.scoutTier === "10+"){
 log("👁 斥候先發制人：我方每人立即行動一次！", "good");
 G.party.filter(u => u.alive).sort((a,b) => a.slot - b.slot).forEach(u => {
@@ -4239,6 +4340,8 @@ const pending = chooseHeroAction(u);
 if (pending){ u.actedOnce = true; executeMove(u, pending); }
 else log("👁 <b>" + u.name + "</b> 先手但沒有有效 move，待命。");
 });
+} else if (fx.scoutTier === "6−" && dbgLock){
+log("🧪 [DEBUG] 鎖行動順序中：被埋伏的敵方立即行動改為照站位順序跑行動條（不一次全上）。", "sys");
 } else if (fx.scoutTier === "6−"){
 log("👁 被埋伏：敵方每隻立即行動一次！", "bad");
 aliveEnemies().slice().sort((a,b) => a.slot - b.slot).forEach(e => {
@@ -4256,7 +4359,7 @@ if (pending) executeEnemyAction(e, pending);
    1-8 菁英騎兵隊長＋護衛 4 隻共五隻（首領場，見 spawnEncounter；v0.2.3 護衛 5→4）。
    深處／獸穴常態 7–8 隻；獸穴不出騎兵（太狹窄），野豬坦克在前。 */
 function encounterKeys(zoneIdx, stage){
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const pick = (arr) => arr[Math.floor(rng() * arr.length)];
 const keys = [];
 const g135 = ["g135SlingSpear","g135SlingSword","g135Bow","g135NetSpear","g135NetBlade"];
 const g135NoNet = ["g135SlingSpear","g135SlingSword","g135Bow"];
@@ -4269,22 +4372,22 @@ if (stage <= 1){ fill(3, ["g135SlingSword","g135Bow"]); } /* 1-1：三隻 135（
 else if (stage === 2){ keys.push("g135SlingSpear"); fill(4, g135NoNet); } /* 1-2：四隻，開始有短矛 */
 else if (stage === 3){ keys.push(pick(["g135NetSpear","g135NetBlade"])); fill(5, g135); } /* 1-3：五隻，開始有網型 */
 else if (stage === 4){ keys.push(pick(riders)); fill(6, g135); } /* 1-4：六隻，開始有騎兵 */
-else if (stage === 5){ keys.push("g600Acid"); if (Math.random() < 0.5) keys.push(pick(riders)); fill(5, g135); } /* 1-5：五隻（v0.2.2 Joyce 裁示只調數量），開始有法師 */
-else if (stage === 6){ keys.push(pick(g200), pick(g200)); if (Math.random() < 0.5) keys.push(pick(riders)); fill(5, g135.concat(g200)); } /* 1-6：五隻（v0.2.2），200 型混入 */
-else { keys.push(pick(["g135NetSpear","g135NetBlade","g200NetSpear"]), "g600Acid"); if (Math.random() < 0.5) keys.push(pick(riders)); fill(5, g135.concat(g200)); } /* 1-7：五隻（v0.2.2），破網＋法師同場 */
+else if (stage === 5){ keys.push("g600Acid"); if (rng() < 0.5) keys.push(pick(riders)); fill(5, g135); } /* 1-5：五隻（v0.2.2 Joyce 裁示只調數量），開始有法師 */
+else if (stage === 6){ keys.push(pick(g200), pick(g200)); if (rng() < 0.5) keys.push(pick(riders)); fill(5, g135.concat(g200)); } /* 1-6：五隻（v0.2.2），200 型混入 */
+else { keys.push(pick(["g135NetSpear","g135NetBlade","g200NetSpear"]), "g600Acid"); if (rng() < 0.5) keys.push(pick(riders)); fill(5, g135.concat(g200)); } /* 1-7：五隻（v0.2.2），破網＋法師同場 */
 } else if (zoneIdx === 1){
-const n = 7 + (Math.random() < 0.5? 1: 0); /* 深處常態 7–8 隻 */
-if (Math.random() < 0.6) keys.push(pick(g600));
+const n = 7 + (rng() < 0.5? 1: 0); /* 深處常態 7–8 隻 */
+if (rng() < 0.6) keys.push(pick(g600));
 keys.push(pick(riders));
-if (Math.random() < 0.4) keys.push(pick(riders));
+if (rng() < 0.4) keys.push(pick(riders));
 fill(n, g200.concat(g200, g135));
 } else {
-const n = 7 + (Math.random() < 0.5? 1: 0); /* 獸穴常態 7–8 隻，步兵為主、不出騎兵 */
-if (Math.random() < 0.45){
+const n = 7 + (rng() < 0.5? 1: 0); /* 獸穴常態 7–8 隻，步兵為主、不出騎兵 */
+if (rng() < 0.45){
 keys.push("boar"); /* 野豬坦克在前，哥布林躲後面遠程，野豬倒下才上前 */
 fill(n, ["g200Bow","g200Bow","g200SlingBlade","g600Bow","g600Acid","g200NetSpear"]);
 } else {
-if (Math.random() < 0.5) keys.push(pick(["g600ShieldSpear","g600ShieldBlade","g600Acid"]));
+if (rng() < 0.5) keys.push(pick(["g600ShieldSpear","g600ShieldBlade","g600Acid"]));
 fill(n, g200.concat(g135));
 }
 }
@@ -4323,7 +4426,28 @@ syncPartyPositions();
 const testHerb = _testHerbArmed;
 if (testHerb){ _testHerbArmed = false; _testHerbConsumed = true; syncTestHerbBadge(); }
 const stage = Math.min(BOSS_EVERY, G.encountersInZone);
-if (isBoss){
+/* v0.2.11 WCT-035 debug 指定下一場敵人：照指定種類／數量／順序生成（不排序，
+   方便擺前排驗證）；首領場指定時第一隻視為首領（菁英＋結算照常）。用完即清。 */
+const dbgSlots = (window.__debugSession && Array.isArray(G.settings.debugNextSlots) && G.settings.debugNextSlots.length)
+  ? G.settings.debugNextSlots.filter(x => x && ENEMY_DEF[x.key] && x.slot >= 1 && x.slot <= ENEMY_SLOTS)
+      .sort((a, b) => a.slot - b.slot).slice(0, ENEMY_SLOTS) : null;
+const dbgKeys = (!dbgSlots && window.__debugSession && Array.isArray(G.settings.debugNext) && G.settings.debugNext.length)
+  ? G.settings.debugNext.filter(k => ENEMY_DEF[k]).slice(0, ENEMY_SLOTS) : null;
+if (dbgSlots && dbgSlots.length){
+G.settings.debugNextSlots = null;
+dbgSlots.forEach((x, i) => addEnemy(x.key, { slot:x.slot, elite: !!x.elite || (isBoss && i === 0), boss: isBoss && i === 0 }));
+if (testHerb && G.enemies[0]) G.enemies[0]._testHerbDrop = true;
+log("🧪 [DEBUG] 本場敵人由作弊面板指定組成與站位：" + G.enemies.filter(e => !e.isMount).map(e =>
+  "第" + e.slot + "格" + ename(e) + "（" + e.name + (e.elite && !e.boss ? "・菁英" : "") + "）").join("、") +
+  (isBoss ? "（首領場：最前指定者視為首領，擊敗結算照常）" : "") + "。", "sys");
+} else if (dbgKeys && dbgKeys.length){
+const dbgElite = !!G.settings.debugNextElite;
+G.settings.debugNext = null; G.settings.debugNextElite = false;
+dbgKeys.forEach((k, i) => addEnemy(k, { slot:i + 1, elite: (dbgElite && i === 0) || (isBoss && i === 0), boss: isBoss && i === 0 }));
+if (testHerb && G.enemies[0]) G.enemies[0]._testHerbDrop = true;
+log("🧪 [DEBUG] 本場敵人由作弊面板指定：" + G.enemies.filter(e => !e.isMount).map(e => ename(e) + "（" + e.name + "）").join("、") +
+  (dbgElite && !isBoss ? "，第一隻為菁英" : "") + (isBoss ? "（首領場：第一隻視為首領，擊敗結算照常）" : "") + "。", "sys");
+} else if (isBoss){
 let b;
 if (zone.bossKind === "captain"){
 b = addEnemy("riderSpear", { slot:1, elite:true, boss:true, nameOverride:"哥布林座狼矛騎兵隊長" });
@@ -4344,7 +4468,7 @@ log("🐺🌑 傳說中的黑色魔犬 <b>犬魔</b> 從霧林深處現身！牠
 if (testHerb) b._testHerbDrop = true;
 } else {
 const keys = encounterKeys(G.zone, stage);
-const elite = testHerb || Math.random() < 0.15; /* 菁英 15%：第一隻（步兵／騎兵／術士都可能） */
+const elite = testHerb || rng() < 0.15; /* 菁英 15%：第一隻（步兵／騎兵／術士都可能） */
 const sortedKeys = sortEnemyKeysByWeapon(keys); keys.length = 0; sortedKeys.forEach(k => keys.push(k));
 keys.forEach((key, i) => addEnemy(key, { slot:i + 1, elite: elite && i === 0 }));
 if (testHerb && G.enemies[0]) G.enemies[0]._testHerbDrop = true;
@@ -4355,6 +4479,15 @@ if (testHerb) log("🧪 測試模式（" + _testHerbSource + "）已觸發：本
 /* 每場戰鬥行動條清空：敵我全員從底部重新開始跑（旅途效果在開場 log 後套用起跑／先手） */
 G.party.forEach(u => { u.actedOnce = false; u.pending = null; u.gauge = 0; u._skillUses = {}; u._battlePendingExp = 0; });
 G.enemies.forEach(e => { e.pending = null; e.gauge = G._journeyFx? 0: (e.startGauge || 0);}); /* 無旅途效果時敵人起跑錯開 0–25%，同種不同步；有旅途擲骰照領路人結果起跑 */
+if (_dbgLockOrder && window.__debugSession){
+  /* 鎖行動順序：出場序＝站位序（座狼跟騎兵同格不另排），起跑全 0、抖動固定，
+     之後 update 只放行目前輪到的那隻跑行動條，敵方出手序必照站位。 */
+  G.enemies.slice().sort((a, b) => a.slot - b.slot || (a.isMount ? 1 : 0) - (b.isMount ? 1 : 0))
+    .forEach((e, i) => { e._dbgSeq = i + 1; e._dbgActed = false; e.gauge = 0; e.speedJitter = 1; });
+  G._dbgSeqCounter = G.enemies.length;
+  log("🧪 [DEBUG] 已鎖定敵方行動順序（依站位）：" + G.enemies.filter(e => !(e.isMount && e.riderRef && e.riderRef.alive))
+    .sort((a, b) => a._dbgSeq - b._dbgSeq).map(e => ename(e)).join(" → ") + "，一輪全員出手後重排。", "sys");
+}
 G.battleExp = 0; G._fallPrompted = {}; G._campAfterBattle = false; G._fallPromptShown = false; G._pendingBossDown = null; G._focusName = null; _stalemateT = 0;
 hideFallPrompt();
 G.mode = "battle";
@@ -4501,10 +4634,10 @@ add(20, [
 cands.sort((a,b) => b.score - a.score);
 const picked = cands.slice(0, 3);
 const speakers = G.party.slice();
-for (let i = speakers.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = speakers[i]; speakers[i] = speakers[j]; speakers[j] = t; }
+for (let i = speakers.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); const t = speakers[i]; speakers[i] = speakers[j]; speakers[j] = t; }
 return {
 title: zoneName + "・第 " + stage + " 場打輸後",
-lines: picked.map((c, i) => ({ defId: speakers[i % speakers.length].defId, text: c.lines[Math.floor(Math.random() * c.lines.length)] }))
+lines: picked.map((c, i) => ({ defId: speakers[i % speakers.length].defId, text: c.lines[Math.floor(rng() * c.lines.length)] }))
 };
 }
 function renderCampfireTalk(){
@@ -4655,7 +4788,7 @@ if (!u.alive) return;
 partyAct(u);
 if (u.pending){
 u.gauge += 100 * dt / u.pending.time;
-if (u.gauge >= 100){ const p = u.pending; u.pending = null; u.gauge = 0; u.actedOnce = true; if (p.skill === "__escape") executeEscape(u); else executeMove(u, p);}
+if (u.gauge >= 100){ const p = u.pending; u.pending = null; u.gauge = 0; u.actedOnce = true; G._dbgActionSeq = (G._dbgActionSeq || 0) + 1; if (p.skill === "__escape") executeEscape(u); else executeMove(u, p);}
 } else {
 u.gauge = Math.min(100, u.gauge + 100 * dt / 3);
 }
@@ -4671,19 +4804,28 @@ if (!el.alive) return;
 summonAct(el);
 if (el.pending){
 el.gauge += 100 * dt / el.pending.time;
-if (el.gauge >= 100){ el.pending = null; el.gauge = 0; el.actedOnce = true; executeSummon(el); }
+if (el.gauge >= 100){ el.pending = null; el.gauge = 0; el.actedOnce = true; G._dbgActionSeq = (G._dbgActionSeq || 0) + 1; executeSummon(el); }
 } else {
 el.gauge = Math.min(100, el.gauge + 100 * dt / 3);
 }
 });
+const dbgLockNow = _dbgLockOrder && window.__debugSession;
+let dbgCurrent = null;
+if (dbgLockNow){
+  const eligible = aliveEnemies().filter(e => !(e.isMount && e.riderRef && e.riderRef.alive) && !e.sleeping && !e.caged);
+  if (eligible.length && eligible.every(e => e._dbgActed)) eligible.forEach(e => { e._dbgActed = false; });
+  dbgCurrent = eligible.filter(e => !e._dbgActed)
+    .sort((a, b) => (a._dbgSeq || a.slot) - (b._dbgSeq || b.slot))[0] || null;
+}
 G.enemies.forEach(e => {
 if (!e.alive) return;
 if (e.sleeping || e.caged){ e.pending = null; return; } /* 沉睡／囚禁：行動條凍結 */
 if (e.isMount && e.riderRef && e.riderRef.alive) return; /* 座狼由騎兵行動帶動撕咬，不獨立跑條 */
 enemyAct(e);
+if (dbgLockNow && e !== dbgCurrent) return; /* 鎖順序：還沒輪到的敵人行動條凍結（頭上預告照常選招顯示） */
 if (e.pending){
 e.gauge += 100 * dt / e.pending.time;
-if (e.gauge >= 100){ const p = e.pending; e.pending = null; e.gauge = 0; executeEnemyAction(e, p);}
+if (e.gauge >= 100){ const p = e.pending; e.pending = null; e.gauge = 0; e._dbgActed = true; G._dbgActionSeq = (G._dbgActionSeq || 0) + 1; executeEnemyAction(e, p);}
 } else {
 e.gauge = Math.min(100, e.gauge + 100 * dt / 3);
 }
@@ -4695,7 +4837,7 @@ G.party.forEach(u => { u.gauge = 0; u.pending = null; clearBattleState(u); });
 G.summons = [];
 syncPartyPositions();
 G.mode = "walk";
-G.walkTimer = 3.2 + Math.random()*2.2;
+G.walkTimer = 3.2 + rng()*2.2;
 G.enemies = [];
 hideFallPrompt();
 settleBattleExp("victory");
@@ -7203,6 +7345,7 @@ function renderJourney(){
 function syncControls(){
   renderJourney();
   if (typeof syncTestHerbBadge === "function") syncTestHerbBadge();
+  if (typeof syncDebugBadge === "function") syncDebugBadge(); /* v0.2.11 WCT-035 debug 紅標常駐同步 */
   const inField = G.mode === "walk" || G.mode === "battle";
   $("btnGo").disabled = inField || G.mode === "wipe";
   $("btnGo").textContent = G.mode === "camp" ? "▶ 出發冒險" : "▶ 冒險中…";
@@ -7377,7 +7520,9 @@ document.addEventListener("pointerdown", () => {
 }, { passive: true });
 
 /* ---------------- 存檔續玩（localStorage，主檔＋備份＋損壞防護） ---------------- */
-const SAVE_KEY = "fangzhizhanshu.save.v1", SAVE_BAK = SAVE_KEY + ".bak";
+/* v0.2.11 WCT-035：#debug=1 時整頁只用獨立測試槽（.debug 後綴），
+   正常槽的 key 在 debug 期間完全不讀不寫，驗完拿掉參數即回正常進度。 */
+const SAVE_KEY = "fangzhizhanshu.save.v1" + (window.__debugSession ? ".debug" : ""), SAVE_BAK = SAVE_KEY + ".bak";
 const SAVE_RESCUE = SAVE_KEY + ".rescue", SAVE_RESTORE_DISMISSED = SAVE_KEY + ".restoreDismissed";
 let _saveTimer = null, _lastSaveAt = 0;
 /* 還原備份提示顯示期間暫停自動存檔，避免新局存檔蓋掉備份、讓玩家沒得選 */
@@ -7405,7 +7550,7 @@ inventory: Object.assign({}, G.inventory),
 maxStage: G.maxStage.slice(),
 run: { wave:G.run.wave, bestWave:G.run.bestWave, campSupplies:{ atk:G.supplies.atk, hp:G.supplies.hp, spd:G.supplies.spd }, runActive:G.runActive },
 waveStartSnapshot: G.snapshot,
-settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath },
+settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath, debugOn:!!window.__debugSession, debugGod:!!G.settings.debugGod, debugNext:(Array.isArray(G.settings.debugNext) ? G.settings.debugNext.slice(0, 8) : null), debugNextElite:!!G.settings.debugNextElite, debugNextSlots:(Array.isArray(G.settings.debugNextSlots) ? G.settings.debugNextSlots.slice(0, 8) : null), debugScenario:_dbgScenario, debugLockOrder:!!_dbgLockOrder, debugSeed:{ locked:!!_dbgSeedLocked, value:_dbgSeedValue, state:_dbgSeedState >>> 0, count:_dbgSeedCount } },
 optimizer: { backup:G.optimizer.backup, dirtyByHero:G.optimizer.dirtyByHero },
 logEntries: logEntries.slice(-500), logCount: logCount, /* 紀錄歷史進存檔（S2-002）：最近 500 條，重新整理後還原 */
 extra: { zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun, codex: JSON.parse(JSON.stringify(G.codex || {})), campfireTalk: G._campfireTalk ? JSON.parse(JSON.stringify(G._campfireTalk)) : null } /* WCT-034：未點掉的火堆檢討進存檔 */
@@ -7440,7 +7585,8 @@ function updateSaveNote(msg){
   const el = document.getElementById("saveNote");
   if (!el) return;
   if (msg){ el.textContent = msg; return; }
-  el.textContent = "自動存檔中（" + GAME_VERSION + "）｜三人 Lv." + G.party.map(u => u.lv).join(" / ") + "・金幣 " + G.gold + "・斗篷草 " + G.stardust + (_lastSaveAt ? "・上次存檔 " + new Date(_lastSaveAt).toLocaleTimeString() : "");
+  el.textContent = (window.__debugSession ? "🧪 DEBUG 測試存檔槽（正常存檔不動）｜" : "正常存檔槽｜") +
+    "自動存檔中（" + GAME_VERSION + "）｜三人 Lv." + G.party.map(u => u.lv).join(" / ") + "・金幣 " + G.gold + "・斗篷草 " + G.stardust + (_lastSaveAt ? "・上次存檔 " + new Date(_lastSaveAt).toLocaleTimeString() : "");
 }
 function applySave(d){
   const num = (v, def) => (typeof v === "number" && isFinite(v)) ? v : def;
@@ -7470,6 +7616,30 @@ function applySave(d){
     G.settings.volume = Math.max(0, Math.min(1, num(d.settings.volume, 1))); /* 舊存檔無音量欄位 → 預設全開，相容 */
     G.settings.autoRetry = d.settings.autoRetry !== false;
     G.settings.autoCampOnDeath = !!d.settings.autoCampOnDeath;
+    /* v0.2.11 WCT-035 debug 狀態：只認 #debug=1 測試槽；正常槽即使有舊 debug
+       欄位也一律忽略，正常遊玩永遠不會被作弊狀態污染。 */
+    G.settings.debugOn = !!window.__debugSession;
+    G.settings.debugGod = window.__debugSession ? !!d.settings.debugGod : false;
+    G.settings.debugNext = (window.__debugSession && Array.isArray(d.settings.debugNext))
+      ? d.settings.debugNext.filter(k => ENEMY_DEF[k]).slice(0, ENEMY_SLOTS) : null;
+    if (G.settings.debugNext && !G.settings.debugNext.length) G.settings.debugNext = null;
+    G.settings.debugNextElite = window.__debugSession ? !!d.settings.debugNextElite : false;
+    G.settings.debugNextSlots = (window.__debugSession && Array.isArray(d.settings.debugNextSlots))
+      ? d.settings.debugNextSlots.filter(x => x && ENEMY_DEF[x.key] && x.slot >= 1 && x.slot <= ENEMY_SLOTS)
+          .map(x => ({ key:x.key, slot:Math.floor(x.slot), elite:!!x.elite })).slice(0, ENEMY_SLOTS) : null;
+    if (G.settings.debugNextSlots && !G.settings.debugNextSlots.length) G.settings.debugNextSlots = null;
+    if (window.__debugSession){
+      if (typeof d.settings.debugScenario === "string" && d.settings.debugScenario.trim())
+        _dbgScenario = dbgSafeScenario(d.settings.debugScenario);
+      _dbgLockOrder = !!d.settings.debugLockOrder;
+      const ds = d.settings.debugSeed;
+      if (ds && typeof ds === "object"){
+        _dbgSeedLocked = !!ds.locked;
+        _dbgSeedValue = typeof ds.value === "string" ? ds.value.slice(0, 80) : "";
+        _dbgSeedState = (typeof ds.state === "number" && isFinite(ds.state)) ? (ds.state >>> 0) : dbgSeedHash(_dbgSeedValue);
+        _dbgSeedCount = Math.max(0, Math.floor(num(ds.count, 0)));
+      }
+    } else { _dbgLockOrder = false; _dbgSeedLocked = false; }
     const sp = num(d.settings.speed, 1);
     if (sp === 1 || sp === 2 || sp === 3 || sp === 4) G.speed = sp; /* WCT-033：×4 進存檔，舊存檔 1–3 照舊 */
   }
@@ -7613,7 +7783,7 @@ const OLD_DEFAULT_SIG = {
 G.party.forEach(u => {
   const sig = (u.tactics || []).map(r => r.skill + "|" + r.cond + "|" + r.target).join(",");
   if (OLD_DEFAULT_SIG[u.defId] && sig === OLD_DEFAULT_SIG[u.defId]){
-    const def = PARTY_DEF.find(d => d.defId === u.defId);
+    const def = PARTY_DEF.find(d => d.id === u.defId); /* WCT-017 根因：PARTY_DEF 用 id 不是 defId，之前永遠找不到、舊預設從沒補齊過 */
     if (def) u.tactics = JSON.parse(JSON.stringify(def.defaultTactics));
   }
 });
@@ -7650,7 +7820,7 @@ function loadGame(){
     log("⚠ 存檔載入失敗（" + ((e && e.message) || e) + "），原始存檔已另存備份，本次以新局開始；請把戰鬥紀錄複製回報。", "bad");
     return false;
   }
-  log("💾 已載入存檔（" + (d.version === 1 ? "舊版存檔已遷移：等級、站位、金幣、斗篷草、祭壇保留，戰術換現行預設" : GAME_VERSION) + "）：三人 Lv." + G.party.map(u => u.lv).join(" / ") + "、金幣 " + G.gold + "、斗篷草 " + G.stardust + (Array.isArray(d.logEntries) && d.logEntries.length ? "；冒險紀錄已還原 " + Math.min(500, d.logEntries.length) + " 條" : "") + (G._restoredMidBattle ? "；上次在第 " + G._restoredMidBattle + " 場戰鬥中離開，該場未完成不計進度，下次出發仍從第 " + G._restoredMidBattle + " 場開始" : "") + (G._voidedBattleExp ? "；未完成場次的暫存經驗 " + G._voidedBattleExp + " 已作廢（重打該場重新計算，不重複計算）" : "") + (G._clearedRelicsOnLoad ? "；本趟加成 " + G._clearedRelicsOnLoad + " 件已清除（回營不保留）" : "") + "——在營地按「出發冒險」接著玩。", "sys");
+  log("💾 已載入" + (window.__debugSession ? "🧪 DEBUG 測試槽存檔（正常存檔未讀未寫）" : "存檔") + "（" + (d.version === 1 ? "舊版存檔已遷移：等級、站位、金幣、斗篷草、祭壇保留，戰術換現行預設" : GAME_VERSION) + "）：三人 Lv." + G.party.map(u => u.lv).join(" / ") + "、金幣 " + G.gold + "、斗篷草 " + G.stardust + (Array.isArray(d.logEntries) && d.logEntries.length ? "；冒險紀錄已還原 " + Math.min(500, d.logEntries.length) + " 條" : "") + (G._restoredMidBattle ? "；上次在第 " + G._restoredMidBattle + " 場戰鬥中離開，該場未完成不計進度，下次出發仍從第 " + G._restoredMidBattle + " 場開始" : "") + (G._voidedBattleExp ? "；未完成場次的暫存經驗 " + G._voidedBattleExp + " 已作廢（重打該場重新計算，不重複計算）" : "") + (G._clearedRelicsOnLoad ? "；本趟加成 " + G._clearedRelicsOnLoad + " 件已清除（回營不保留）" : "") + "——在營地按「出發冒險」接著玩。", "sys");
   return true;
 }
 /* ---------- 備份存檔還原 ----------
@@ -7749,6 +7919,8 @@ function _resetInPlace(autoStart){
     G.healCharges = 0; G.healPurchases = 0; G.run = { wave:0, bestWave:0 }; G.runActive = false;
     G.bestWaveAll = 0; G.barghestKills = 0; G.barghestKilledThisRun = false;
     G.codex = {}; G._tagSeq = {};
+    G.settings.debugOn = !!window.__debugSession; G.settings.debugGod = false; G.settings.debugNext = null; G.settings.debugNextElite = false; G.settings.debugNextSlots = null;
+    _dbgScenario = "DBG-001"; _dbgLockOrder = false; _dbgSeedLocked = false; _dbgSeedValue = ""; _dbgSeedCount = 0; /* v0.2.11：重置只清目前槽（debug 時只清測試槽） */
     G.optimizer = { backup:{}, dirtyByHero:{} }; G.snapshot = null; G.settleOpen = false; G._autoCamped = false;
     G._bossJourneyPending = false; G._bossCampPending = false;
     G.battleExp = 0; G._fallPrompted = {}; G._campAfterBattle = false; G._fallPromptShown = false; G._pendingBossDown = null;
@@ -7784,7 +7956,9 @@ function _resetInPlace(autoStart){
     if (typeof window.__titleAfterReset === "function") window.__titleAfterReset(autoStart);
   }
 }
-$("btnRestart").addEventListener("click", (ev) => { if (ev.isTrusted) window.__restartAutoStart = false; _restartDisarm(); $("restartOverlay").classList.add("show"); });
+$("btnRestart").addEventListener("click", (ev) => { if (ev.isTrusted) window.__restartAutoStart = false; _restartDisarm();
+  if (window.__debugSession){ const w = $("restartWarn"); if (w) w.textContent = "🧪 目前在 DEBUG 測試槽：這次重置只清測試槽，正常存檔完全不動。"; }
+  $("restartOverlay").classList.add("show"); });
 $("btnRestartCancel").addEventListener("click", () => { window.__restartAutoStart = false; _restartDisarm(); $("restartOverlay").classList.remove("show"); });
 $("btnRestartConfirm").addEventListener("click", () => {
   if (!_restartArmed){
@@ -7909,9 +8083,10 @@ function renderSettings(){
     '<input type="range" id="volRange" min="0" max="100" step="5" value="' + volPct + '" aria-label="音量">' +
     '<span class="vol-val" id="volVal">' + volPct + '%</span>' +
     '<button class="btn small" type="button" data-sfx-test="1">試聽</button></div>' +
-    '<div class="toggle-row"><div class="info"><b>音效</b><div class="ds">攻擊／法術／治療等提示音</div></div>' + tgl("sound", !G.settings.muted) + '</div>' +
+    '<div class="toggle-row"><div class="info"><b>靜音（音效）</b><div class="ds">攻擊／法術／治療等提示音；切到「關」即靜音（音量拉到 0 也可以）</div></div>' + tgl("sound", !G.settings.muted) + '</div>' +
     '<div class="toggle-row"><div class="info"><b>自動輪迴</b><div class="ds">全滅結算後自動重新出發</div></div>' + tgl("autoRetry", G.settings.autoRetry) + '</div>' +
     '<div class="toggle-row"><div class="info"><b>倒下自動回營</b><div class="ds">任一隊員倒下就自動回營休整</div></div>' + tgl("autoCampOnDeath", G.settings.autoCampOnDeath) + '</div>';
+  if (typeof renderDebug === "function") renderDebug();
 }
 $("settingsPanel").addEventListener("click", (ev) => {
   const test = ev.target.closest("[data-sfx-test]");
@@ -7933,6 +8108,765 @@ $("settingsPanel").addEventListener("input", (ev) => {
   const v = $("volVal"); if (v) v.textContent = Math.round(G.settings.volume * 100) + "%";
   scheduleSave();
 });
+
+/* ---------------- v0.2.11 WCT-035 Debug 測試模式（開發階段，Sakura 需求）----------------
+   入口：網址 #debug=1（或設定頁按鈕切換，換槽靠重新載入保證乾淨）。
+   Debug 期間整頁只讀寫獨立測試存檔槽，正常存檔不碰；畫面常駐紅色徽章、
+   每條紀錄標情境編號。工具：指定敵方組成站位＋鎖行動順序、圖鑑 99/100、
+   舊存檔樣本驗補齊、指定關卡隊伍狀態、暫停單步、鎖骰 seed、強制倒下／
+   拉起／全滅與狀態注入、測試槽匯出匯入 JSON 與重置。 */
+let _dbgSel = { enemy:"g135Bow", count:3, elite:false, codex:"g135Bow", zone:0, stage:8, _init:false,
+  slots:["","","","","","","",""], slotElites:[false,false,false,false,false,false,false,false],
+  ioText:"", scenarioInput:null, seedInput:null, teamLv:2, teamHpPct:"100",
+  heroStateIdx:0, heroState:"invisible", enemyStateTarget:"first", enemyState:"sleeping",
+  armReset:false, armWipe:false };
+function dbgLog(msg, cls){ log("🧪 [DEBUG 情境:" + _dbgScenario + "] " + msg, cls || "sys"); }
+function dbgEsc(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function syncDebugBadge(){
+  const on = !!window.__debugSession;
+  const queued = on && ((Array.isArray(G.settings.debugNextSlots) && G.settings.debugNextSlots.length) ||
+    (Array.isArray(G.settings.debugNext) && G.settings.debugNext.length));
+  const txt = "🧪 DEBUG 測試槽・情境 " + _dbgScenario +
+    (on && G.settings.debugGod ? "・無敵" : "") +
+    (on && _dbgLockOrder ? "・鎖行動順序" : "") +
+    (on && _dbgSeedLocked ? "・seed「" + _dbgSeedValue + "」" : "") +
+    (queued ? "・下一場已指定敵人" : "");
+  ["debugBadge", "debugPill"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = !on;
+    if (on && el.textContent !== txt) el.textContent = txt;
+  });
+  const wrap = document.getElementById("debugPanelWrap");
+  if (wrap) wrap.classList.toggle("debug-on", on);
+}
+function dbgEnemyOptions(sel, allowEmpty){
+  return (allowEmpty ? '<option value=""' + (!sel ? " selected" : "") + '>（空）</option>' : "") +
+    Object.keys(ENEMY_DEF).map(k =>
+      '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' +
+      ENEMY_DEF[k].name + "（" + ENEMY_DEF[k].tier + "）</option>").join("");
+}
+function dbgAfter(){
+  renderDebug(); syncDebugBadge();
+  if (typeof renderCodex === "function") renderCodex();
+  if (typeof renderPartyCards === "function") renderPartyCards();
+  if (typeof renderSkillTree === "function") renderSkillTree();
+  if (typeof renderZoneTabs === "function") renderZoneTabs();
+  if (typeof renderSupplies === "function") renderSupplies();
+  if (typeof renderTactics === "function") renderTactics();
+  if (typeof renderFormation === "function") renderFormation();
+  syncControls(); scheduleSave();
+}
+function dbgClearBattle(){
+  G.enemies = []; G.summons = []; G.projectiles = []; G.paused = false;
+  G.mode = "camp"; G.settleOpen = false; G._pendingBossDown = null; G._campAfterBattle = false;
+  ["wipeOverlay","bossOverlay"].forEach(id => { const o = $(id); if (o) o.classList.remove("show"); });
+  if (typeof hideFallPrompt === "function") hideFallPrompt();
+}
+function dbgRerenderAll(){
+  ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
+   "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
+   "renderCodex","renderBonds","syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
+    if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} }
+  });
+  syncPartyPositions();
+}
+let _dbgReloading = false;
+function dbgEnterDebug(){
+  try { saveGame(); } catch(e){} /* 先把正常進度存好，再切測試槽 */
+  _dbgReloading = true;
+  try {
+    const h = window.location.hash || "";
+    if (/debug\s*=/.test(h)) window.location.hash = h.replace(/debug\s*=\s*[^&]*/, "debug=1");
+    else window.location.hash = h ? h + "&debug=1" : "debug=1";
+  } catch(e){}
+  location.reload();
+}
+function dbgExitDebug(){
+  try { saveGame(); } catch(e){} /* 測試槽先存好 */
+  _dbgReloading = true;
+  try {
+    const clean = (t) => String(t || "").replace(/([#?&])debug\s*=\s*[^&]*/g, "$1").replace(/([#?&])&+/g, "$1").replace(/[#?&]$/, "");
+    const url = window.location.pathname + clean(window.location.search) + clean(window.location.hash);
+    history.replaceState(null, "", url);
+  } catch(e){ try { window.location.hash = ""; } catch(_){} }
+  location.reload();
+}
+window.addEventListener("hashchange", () => {
+  if (_dbgReloading) return;
+  if (dbgParamOn() !== !!window.__debugSession) location.reload(); /* 手動加／拿掉 #debug=1 就換槽重載 */
+});
+function dbgSetScenario(id){
+  if (!String(id || "").trim()) return false;
+  _dbgScenario = dbgSafeScenario(id); _dbgSel.scenarioInput = _dbgScenario;
+  return true;
+}
+function dbgQueueSlots(){
+  const list = [];
+  _dbgSel.slots.forEach((k, i) => { if (k && ENEMY_DEF[k]) list.push({ key:k, slot:i + 1, elite:!!_dbgSel.slotElites[i] }); });
+  if (!list.length){ dbgLog("站位指定是空的：先在敵方 8 格裡至少選一隻，再排入下一場。", "bad"); return false; }
+  G.settings.debugNextSlots = list; G.settings.debugNext = null; G.settings.debugNextElite = false;
+  dbgLog("指定下一場敵方組成與站位：" + list.map(x => "第" + x.slot + "格" + ENEMY_DEF[x.key].name + (x.elite ? "（菁英）" : "")).join("、") +
+    "。出發／下一場生成時照站位出現（空格保留），用完自動清除" + (_dbgLockOrder ? "；行動順序已鎖定，依站位逐隻出手" : "") + "。");
+  return true;
+}
+function dbgExportText(){
+  const data = serializeGame();
+  data._debugExport = { kind:"whitecloak-debug-save", gameVersion:GAME_VERSION, scenario:_dbgScenario,
+    exportedAt:new Date().toISOString(), note:"DEBUG 測試槽存檔，匯入只會寫入測試槽，不碰正常存檔" };
+  return JSON.stringify(data, null, 2);
+}
+function dbgImportData(data, sourceLabel){
+  /* 匯入的 JSON 可能來自別人分享的測試存檔：所有字串先拿掉角括號，
+     之後進 innerHTML 的欄位（情境編號、物品名等）都不會變成標記注入。 */
+  const stripAngles = (v) => {
+    if (typeof v === "string") return v.replace(/[<>]/g, "");
+    if (Array.isArray(v)) return v.map(stripAngles);
+    if (v && typeof v === "object"){ const o = {}; Object.keys(v).forEach(k => { o[k] = stripAngles(v[k]); }); return o; }
+    return v;
+  };
+  let d = stripAngles(data);
+  if (d && typeof d === "object" && d._debugExport && d.heroes) { /* 匯出格式本身就是存檔＋標記 */ }
+  else if (d && typeof d === "object" && (d.save || d.data)) d = d.save || d.data;
+  if (!d || (d.version !== 1 && d.version !== 2) || !Array.isArray(d.heroes) || d.heroes.length !== 3){
+    dbgLog("匯入失敗（" + sourceLabel + "）：不是有效的存檔 JSON（需要 version 1/2 與三名英雄）。測試槽未更動。", "bad");
+    return false;
+  }
+  let prevRaw = null;
+  try { prevRaw = localStorage.getItem(SAVE_KEY); } catch(e){}
+  try {
+    const raw = JSON.stringify(d);
+    localStorage.setItem(SAVE_KEY, raw); localStorage.setItem(SAVE_BAK, raw);
+    applySave(JSON.parse(raw));
+  } catch(e){
+    try { if (prevRaw) { localStorage.setItem(SAVE_KEY, prevRaw); localStorage.setItem(SAVE_BAK, prevRaw); } } catch(_){}
+    dbgLog("匯入失敗（" + sourceLabel + "）：" + ((e && e.message) || e) + "。已還原匯入前的測試槽，重新載入中。", "bad");
+    setTimeout(() => location.reload(), 600);
+    return false;
+  }
+  dbgClearBattle(); dbgRerenderAll();
+  dbgLog("已匯入測試存檔（" + sourceLabel + "）到測試槽：三人 Lv." + G.party.map(u => u.lv).join(" / ") +
+    "、金幣 " + G.gold + "、斗篷草 " + G.stardust + "、情境 " + _dbgScenario + "。正常存檔未讀未寫。", "good");
+  return true;
+}
+function dbgOldSample(){
+  /* WCT-017：一鍵產生「無回位舊預設」舊存檔樣本。古／香用舊預設原樣（應自動補齊
+     回到原來位置），海用改過的排法當對照組（不應被動到）。 */
+  const sample = JSON.parse(JSON.stringify(serializeGame()));
+  sample.gold = 123; sample.stardust = 7;
+  sample.heroes.forEach((h, i) => {
+    const def = PARTY_DEF[i];
+    h.level = 2; h.bankedXp = PF_XP[2]; h.carriedXp = 0; h.battleCarriedXp = 0;
+    h.skillPoints = 0; h.attrPoints = 0; h.attrs = Object.assign({}, def.attrs);
+    h.attrAllocated = { str:0, dex:0, con:0, int:0, wis:0, cha:0 };
+    h.learnedSkills = []; h.backpack = []; h.stats = defaultHeroStats();
+  });
+  sample.tactics = [
+    { active:[
+      { cond:"allyLow50", cond2:"none", skill:"arcaneHeal", target:"lowestAlly", on:true },
+      { cond:"allyNoBuff", cond2:"none", skill:"arcaneDmg", target:"allyXiang", on:true },
+      { cond:"always", cond2:"none", skill:"volley", target:"lowestEnemy", on:true },
+      { cond:"always", cond2:"none", skill:"hackShort", target:"frontEnemy", on:true }], reactions:[] },
+    { active:[
+      { cond:"always", cond2:"none", skill:"missile", target:"lowestEnemy", on:true },
+      { cond:"always", cond2:"none", skill:"hackStaff", target:"frontEnemy", on:true }], reactions:[] },
+    { active:[
+      { cond:"allyLow50", cond2:"none", skill:"herb", target:"lowestAlly", on:true },
+      { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true }], reactions:[] }
+  ];
+  sample.formation = ["gus", "hai", null, "xiang", null, null];
+  sample.logEntries = []; sample.logCount = 0;
+  sample.settings = Object.assign({}, sample.settings, { debugScenario:"WCT-017", debugGod:false,
+    debugNext:null, debugNextSlots:null, debugLockOrder:false, debugSeed:{ locked:false, value:"", state:0, count:0 } });
+  sample.extra = Object.assign({}, sample.extra, { zone:0, unlocked:0, encountersInZone:0, curStage:0,
+    battleInProgress:false, battleExpInProgress:false, codex:{}, campfireTalk:null, relics:[] });
+  sample.run = { wave:0, bestWave:0, campSupplies:{ atk:0, hp:0, spd:0 }, runActive:false };
+  sample.waveStartSnapshot = null;
+  _dbgSel.ioText = JSON.stringify(sample, null, 2);
+  logEntries.length = 0; logCount = 0;
+  const le = $("log"); if (le) le.innerHTML = "";
+  applySave(JSON.parse(JSON.stringify(sample)));
+  G.party.forEach(u => { u.alive = true; refreshMax(u); u.hp = u.maxHp; }); /* 樣本狀態固定：三人滿血 */
+  dbgClearBattle(); dbgRerenderAll();
+  const hasReturn = (u) => (u.tactics || []).some(r => r.skill === "returnHome");
+  const haiSig = (G.party[2].tactics || []).map(r => r.skill + "|" + r.cond + "|" + r.target).join(",");
+  const haiUntouched = haiSig === "herb|allyLow50|lowestAlly,hackLongstaff|always|frontEnemy" && !hasReturn(G.party[2]);
+  const pass = hasReturn(G.party[0]) && hasReturn(G.party[1]) && haiUntouched;
+  dbgLog("舊存檔樣本已載入測試槽（古／香＝無回位舊預設、海＝改過的排法當對照組；三人 Lv.2、金幣 123）。樣本 JSON 已放進下方匯出入文字框，可存檔留證。", "sys");
+  dbgLog("補齊驗證：" + G.party[0].name + (hasReturn(G.party[0]) ? " 已補「回到原來位置」✓" : " 未補齊 ✗") +
+    "；" + G.party[1].name + (hasReturn(G.party[1]) ? " 已補「回到原來位置」✓" : " 未補齊 ✗") +
+    "；" + G.party[2].name + (haiUntouched ? " 改過的排法原樣未動 ✓" : " 改過的排法被動到了 ✗") +
+    "。結論：" + (pass ? "PASS（舊預設自動補齊、改過的不動）" : "FAIL") + "。", pass ? "good" : "bad");
+}
+function dbgStep(sec){
+  if (G.mode !== "walk" && G.mode !== "battle"){ dbgLog("單步只能在走路／戰鬥中用（目前模式：" + G.mode + "）。", "bad"); return; }
+  const wasPaused = G.paused;
+  G.paused = false;
+  const n = Math.max(1, Math.round(sec * 60));
+  for (let i = 0; i < n; i++){ update(1 / 60); if (G.mode === "wipe" || G.settleOpen) break; }
+  G.paused = true;
+  dbgLog("單步推進 " + sec + " 秒（原" + (wasPaused ? "暫停" : "未暫停") + "，步進後保持暫停）。目前模式 " + G.mode +
+    "，我方行動條 " + G.party.map(u => u.name + " " + Math.round(u.gauge) + "%").join("、") +
+    (aliveEnemies().length ? "；敵方 " + aliveEnemies().filter(e => !(e.isMount && e.riderRef && e.riderRef.alive))
+      .map(e => ename(e) + " " + Math.round(e.gauge) + "%").join("、") : "") + "。");
+  syncControls();
+}
+function dbgStepToAction(){
+  if (G.mode !== "walk" && G.mode !== "battle"){ dbgLog("單步到下一個行動只能在走路／戰鬥中用（目前模式：" + G.mode + "）。", "bad"); return; }
+  const seq0 = G._dbgActionSeq || 0, mode0 = G.mode;
+  G.paused = false;
+  let steps = 0;
+  while (steps < 900 && (G._dbgActionSeq || 0) === seq0 && G.mode === mode0 && !G.settleOpen){ update(1 / 60); steps++; }
+  G.paused = true;
+  dbgLog("單步到下一個行動：推進 " + (steps / 60).toFixed(2) + " 秒後" +
+    ((G._dbgActionSeq || 0) > seq0 ? "已有一名單位出手" : (G.mode !== mode0 ? "模式變為 " + G.mode : "15 秒內無人出手（可能全員待命／被絆住）")) +
+    "，保持暫停。看上方最新紀錄與浮字取證。");
+  syncControls();
+}
+function renderDebug(){
+  const el = $("debugPanel");
+  if (!el) return;
+  if (!_dbgSel._init){ _dbgSel._init = true; _dbgSel.zone = G.zone; _dbgSel.stage = Math.min(BOSS_EVERY, G.encountersInZone + 1); }
+  const on = !!window.__debugSession;
+  const tgl = (act, isOn, label) => '<button class="btn small tgl' + (isOn ? " on" : "") + '" type="button" data-dbg="' + act + '">' + label + (isOn ? "：開" : "：關") + '</button>';
+  if (!on){
+    el.innerHTML =
+      '<div class="toggle-row"><div class="info"><b>Debug 測試模式（#debug=1）</b><div class="ds">' +
+      "開發階段測試用。開啟後整頁切到<b>獨立測試存檔槽</b>，正常存檔完全不讀不寫；畫面常駐紅色徽章、每條紀錄標情境編號。" +
+      "也可以直接在網址後面加 <b>#debug=1</b>。拿掉參數就回正常進度。</div></div>" +
+      '<button class="btn small" type="button" data-dbg="enter">進入 Debug</button></div>';
+    syncDebugBadge(); return;
+  }
+  const queued = Array.isArray(G.settings.debugNextSlots) && G.settings.debugNextSlots.length
+    ? G.settings.debugNextSlots.map(x => "第" + x.slot + "格" + (ENEMY_DEF[x.key] ? ENEMY_DEF[x.key].name : x.key) + (x.elite ? "（菁英）" : "")).join("、")
+    : (Array.isArray(G.settings.debugNext) && G.settings.debugNext.length
+      ? G.settings.debugNext.map(k => ENEMY_DEF[k] ? ENEMY_DEF[k].name : k).join("、") : "無（下一場照正常生成）");
+  const countOpts = [1,2,3,4,5,6,7,8].map(n => '<option value="' + n + '"' + (n === _dbgSel.count ? " selected" : "") + '>' + n + ' 隻</option>').join("");
+  const zoneOpts = ZONES.map((z, i) => '<option value="' + i + '"' + (i === _dbgSel.zone ? " selected" : "") + '>' + z.name + '</option>').join("");
+  const stageOpts = [1,2,3,4,5,6,7,8].map(n => '<option value="' + n + '"' + (n === _dbgSel.stage ? " selected" : "") + '>第 ' + n + ' 場' + (n >= BOSS_EVERY ? "（首領）" : "") + '</option>').join("");
+  const slotRows = _dbgSel.slots.map((k, i) =>
+    '<div class="dbg-slot"><span class="slot-no">敵第' + (i + 1) + '格</span>' +
+    '<select id="dbgSlot' + i + '" aria-label="敵方第' + (i + 1) + '格敵人">' + dbgEnemyOptions(k, true) + '</select>' +
+    '<label><input type="checkbox" id="dbgSlotElite' + i + '"' + (_dbgSel.slotElites[i] ? " checked" : "") + '> 菁英</label></div>').join("");
+  const heroRows = G.party.map((u, i) =>
+    '<div class="dbg-row"><span class="dbg-hero-name">' + u.name + " Lv." + u.lv + "・HP " + Math.ceil(u.hp) + "/" + u.maxHp + (u.alive ? "" : "（倒下）") + '</span>' +
+    '<label>HP <input type="number" id="dbgHp' + i + '" min="1" max="999" value="' + Math.max(1, Math.ceil(u.hp)) + '"></label>' +
+    '<label>等級 <input type="number" id="dbgLv' + i + '" min="1" max="20" value="' + u.lv + '"></label>' +
+    '<button class="btn small" type="button" data-dbg="heroApply" data-i="' + i + '">套用</button>' +
+    '<button class="btn small" type="button" data-dbg="heroDown" data-i="' + i + '">強制倒下</button>' +
+    '<button class="btn small" type="button" data-dbg="heroRevive" data-i="' + i + '">拉起</button></div>').join("");
+  const teamLvOpts = [1,2,3,4,5,6,7,8,9,10].map(n => '<option value="' + n + '"' + (n === _dbgSel.teamLv ? " selected" : "") + '>全隊 Lv.' + n + '</option>').join("");
+  const teamHpOpts = [["100","HP 100%"],["70","HP 70%"],["50","HP 50%"],["30","HP 30%"],["10","HP 10%"],["1hp","全員剩 1 血"]]
+    .map(([v, t]) => '<option value="' + v + '"' + (v === _dbgSel.teamHpPct ? " selected" : "") + '>' + t + '</option>').join("");
+  const heroStateOpts = [["invisible","隱形"],["mageArmor","法師護甲"],["mirror","鏡影 ×3"],["netted","被破網絆住"],["fear","恐懼"],["dazed","暈眩 3 秒"],
+    ["atkDown","攻擊降低"],["spdDown","速度降低"],["atkUp","奧術增傷"],["rollUp","下次擲骰 +2"],["rollDown","下次擲骰 −2"],["clear","清除注入狀態"]]
+    .map(([v, t]) => '<option value="' + v + '"' + (v === _dbgSel.heroState ? " selected" : "") + '>' + t + '</option>').join("");
+  const enemyStateOpts = [["sleeping","沉睡"],["caged","力場監牢"],["slowed","萎足（變慢）"],["curseAtk","枯槁詛咒（傷害−1）"],["deaf","耳聾"],["clear","清除注入狀態"]]
+    .map(([v, t]) => '<option value="' + v + '"' + (v === _dbgSel.enemyState ? " selected" : "") + '>' + t + '</option>').join("");
+  const scenarioVal = _dbgSel.scenarioInput == null ? _dbgScenario : _dbgSel.scenarioInput;
+  const seedVal = _dbgSel.seedInput == null ? (_dbgSeedValue || "WCT-015") : _dbgSel.seedInput;
+  el.innerHTML =
+    '<div class="toggle-row"><div class="info"><b>🧪 DEBUG 測試槽開啟中</b><div class="ds">' +
+    "情境 <b>" + dbgEsc(_dbgScenario) + "</b>・每條紀錄都標 [DEBUG 情境:" + dbgEsc(_dbgScenario) + "]；正常存檔未讀未寫。離開後回正常進度。" +
+    '</div></div><button class="btn small" type="button" data-dbg="exit">離開 Debug</button></div>' +
+    '<div class="toggle-row"><div class="info"><b>無敵</b><div class="ds">三人不扣血（命中跳「🧪無敵」浮字，紀錄每場註明一次）</div></div>' +
+      tgl("god", !!G.settings.debugGod, "無敵") + '</div>' +
+
+    '<div class="dbg-group"><h3>情境編號／一鍵情境</h3>' +
+    '<div class="dbg-row"><label>情境編號 <input type="text" id="dbgScenario" value="' + dbgEsc(scenarioVal) + '" maxlength="40" aria-label="情境編號"></label>' +
+    '<button class="btn small" type="button" data-dbg="scenarioApply">套用編號</button></div>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="preset015">WCT-015 被逼入近戰</button>' +
+    '<button class="btn small" type="button" data-dbg="preset020">WCT-020 圖鑑 99→100</button>' +
+    '<button class="btn small" type="button" data-dbg="oldSample">WCT-017 舊存檔樣本</button></div>' +
+    '<p class="dbg-note">一鍵情境會同時設情境編號與場面，紀錄自動對上票號。015：弓手排前排＋鎖行動順序＋我方前排站位；020：哥布林弓手圖鑑設 99 並排三隻弓手；017：載入無回位舊預設樣本並自動驗補齊。</p></div>' +
+
+    '<div class="dbg-group"><h3>測試存檔槽：匯出／匯入／重置</h3>' +
+    '<textarea class="dbg-io" id="dbgIoText" aria-label="測試存檔 JSON" placeholder="匯出的測試存檔 JSON 會出現在這裡；匯入時把 JSON 貼進來再按「匯入文字框 JSON」">' + dbgEsc(_dbgSel.ioText) + '</textarea>' +
+    '<div class="dbg-row" style="margin-top:8px">' +
+    '<button class="btn small" type="button" data-dbg="exportSave">匯出測試存檔 JSON</button>' +
+    '<button class="btn small" type="button" data-dbg="importText">匯入文字框 JSON</button>' +
+    '<label class="btn small" for="dbgImportFile" style="cursor:pointer">匯入 JSON 檔案</label>' +
+    '<input type="file" id="dbgImportFile" accept=".json,application/json" style="display:none">' +
+    '<button class="btn small' + (_dbgSel.armReset ? " dbg-arm" : "") + '" type="button" data-dbg="resetSlot">' +
+      (_dbgSel.armReset ? "確定重置測試槽？再按一次" : "重置測試槽") + '</button></div>' +
+    '<p class="dbg-note">匯出同時下載 .json 檔並填入文字框；匯入只寫測試槽（格式錯誤不更動）；重置只清測試槽，正常存檔完全不動。</p></div>' +
+
+    '<div class="dbg-group"><h3>指定敵方組成與站位（敵方 8 格）</h3>' +
+    '<div class="dbg-slots">' + slotRows + '</div>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="queueSlots">排入下一場（照站位）</button>' +
+    '<button class="btn small" type="button" data-dbg="queueClear">清除指定</button>' +
+    tgl("lockOrder", _dbgLockOrder, "鎖敵方行動順序") + '</div>' +
+    '<div class="dbg-row"><span>快速填格：</span><select id="dbgEnemy" aria-label="快速填格敵人種類">' + dbgEnemyOptions(_dbgSel.enemy, false) + '</select>' +
+    '<select id="dbgCount" aria-label="快速填格數量">' + countOpts + '</select>' +
+    '<label><input type="checkbox" id="dbgElite"' + (_dbgSel.elite ? " checked" : "") + '> 第一隻菁英</label>' +
+    '<button class="btn small" type="button" data-dbg="fillSlots">填入前 N 格</button></div>' +
+    '<p class="dbg-note">目前指定：' + queued + '。空格保留不補位；首領場指定時最前一隻視為首領、結算照常。鎖行動順序：敵方依站位逐隻跑行動條（起跑 0、速度抖動固定、被埋伏不一次全上），我方不受影響。</p></div>' +
+
+    '<div class="dbg-group"><h3>指定關卡／隊伍狀態</h3>' +
+    '<div class="dbg-row"><select id="dbgZone" aria-label="跳場區域">' + zoneOpts + '</select>' +
+    '<select id="dbgStage" aria-label="跳場場次">' + stageOpts + '</select>' +
+    '<button class="btn small" type="button" data-dbg="jump">設為下一場</button>' +
+    '<button class="btn small" type="button" data-dbg="jumpGo">立刻前往</button></div>' +
+    '<div class="dbg-row"><select id="dbgTeamLv" aria-label="全隊等級">' + teamLvOpts + '</select>' +
+    '<select id="dbgTeamHp" aria-label="全隊 HP 比例">' + teamHpOpts + '</select>' +
+    '<button class="btn small" type="button" data-dbg="teamState">套用隊伍狀態</button>' +
+    '<button class="btn small" type="button" data-dbg="expMinus1">全員經驗差 1 升級</button></div>' +
+    '<div class="dbg-row"><span>我方站位：</span>' +
+    '<button class="btn small" type="button" data-dbg="formDefault">預設（古1海2香4）</button>' +
+    '<button class="btn small" type="button" data-dbg="formFront">全員前排（1/2/3）</button>' +
+    '<button class="btn small" type="button" data-dbg="formBack">全員後排（4/5/6）</button></div>' +
+    '<p class="dbg-note">「立刻前往」：在營地直接出發、走路中立刻遇敵；戰鬥中下一場生效。隊伍狀態套用時倒下者一併拉起。</p></div>' +
+
+    '<div class="dbg-group"><h3>暫停單步／鎖骰 seed</h3>' +
+    '<div class="dbg-row"><span>目前' + (G.paused ? "暫停中" : "未暫停") + '（模式 ' + G.mode + '）</span>' +
+    '<button class="btn small" type="button" data-dbg="pauseToggle">' + (G.paused ? "▶ 繼續" : "⏸ 暫停") + '</button>' +
+    '<button class="btn small" type="button" data-dbg="step01">單步 0.1 秒</button>' +
+    '<button class="btn small" type="button" data-dbg="step05">單步 0.5 秒</button>' +
+    '<button class="btn small" type="button" data-dbg="stepAction">單步到下一個行動</button></div>' +
+    '<div class="dbg-row"><label>seed <input type="text" id="dbgSeed" value="' + dbgEsc(seedVal) + '" maxlength="80" aria-label="鎖骰 seed"></label>' +
+    '<button class="btn small" type="button" data-dbg="seedLock">' + (_dbgSeedLocked ? "重置 seed 重播" : "鎖定 seed") + '</button>' +
+    '<button class="btn small" type="button" data-dbg="seedUnlock">解鎖 seed</button>' +
+    '<span>' + (_dbgSeedLocked ? "已鎖「" + dbgEsc(_dbgSeedValue) + "」・已擲 " + _dbgSeedCount + " 次" : "未鎖（正常隨機）") + '</span></div>' +
+    '<p class="dbg-note">鎖 seed 後骰子、敵人組成、掉落、目標抽選全照種子重現；要在排敵人／出發前先鎖，同一 seed＋同一場面可重播。快捷鍵（非輸入框時）：「.」單步 0.1 秒、「n」單步到下一個行動。</p></div>' +
+
+    '<div class="dbg-group"><h3>怪物圖鑑擊殺數</h3>' +
+    '<div class="dbg-row"><select id="dbgCodex" aria-label="圖鑑敵人種類">' + dbgEnemyOptions(_dbgSel.codex, false) + '</select>' +
+    '<button class="btn small" type="button" data-dbg="codex99">設 99</button>' +
+    '<button class="btn small" type="button" data-dbg="codex100">設 100</button>' +
+    '<button class="btn small" type="button" data-dbg="codex0">設 0</button>' +
+    '<button class="btn small" type="button" data-dbg="codexAll99">全部設 99</button>' +
+    '<button class="btn small" type="button" data-dbg="codexAll100">全部設 100</button>' +
+    '<button class="btn small" type="button" data-dbg="codexAll0">全部歸零</button></div>' +
+    '<p class="dbg-note">設 99 後再殺 1 隻驗 100 解鎖 log；設 100 直接驗熟悉度傷害 +1（WCT-020）。</p></div>' +
+
+    '<div class="dbg-group"><h3>強制倒下／拉起／全滅／狀態注入</h3>' + heroRows +
+    '<div class="dbg-row">' +
+    '<button class="btn small' + (_dbgSel.armWipe ? " dbg-arm" : "") + '" type="button" data-dbg="wipeAll">' +
+      (_dbgSel.armWipe ? "確定全滅注入？再按一次" : "💀 全滅注入（三人倒下）") + '</button>' +
+    '<button class="btn small" type="button" data-dbg="reviveAll">全員拉起回滿</button></div>' +
+    '<div class="dbg-row"><span>我方狀態：</span><select id="dbgHeroStateIdx" aria-label="狀態注入對象">' +
+      G.party.map((u, i) => '<option value="' + i + '"' + (i === _dbgSel.heroStateIdx ? " selected" : "") + '>' + u.name + '</option>').join("") + '</select>' +
+    '<select id="dbgHeroState" aria-label="我方注入狀態">' + heroStateOpts + '</select>' +
+    '<button class="btn small" type="button" data-dbg="injectHero">注入</button></div>' +
+    '<div class="dbg-row"><span>敵方狀態：</span><select id="dbgEnemyStateTarget" aria-label="敵方注入範圍">' +
+      '<option value="first"' + (_dbgSel.enemyStateTarget === "first" ? " selected" : "") + '>最前排一隻</option>' +
+      '<option value="all"' + (_dbgSel.enemyStateTarget === "all" ? " selected" : "") + '>全體敵人</option></select>' +
+    '<select id="dbgEnemyState" aria-label="敵方注入狀態">' + enemyStateOpts + '</select>' +
+    '<button class="btn small" type="button" data-dbg="injectEnemy">注入</button></div>' +
+    '<p class="dbg-note">強制倒下走正常倒下流程（塌格、回營提示、經驗不分）；全滅走正常全滅結算（只扣測試槽）。營地倒下出發時會自動拉起，驗倒下請在戰鬥中用。</p></div>' +
+
+    '<div class="dbg-group"><h3>戰鬥操作</h3>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="forcedMelee">🏹 強制被逼入近戰</button>' +
+    '<button class="btn small" type="button" data-dbg="winNow">⚡ 立刻獲勝（跳過本場）</button>' +
+    '<button class="btn small" type="button" data-dbg="skipWalk">⏩ 跳過走路立刻遇敵</button>' +
+    '<button class="btn small" type="button" data-dbg="enemies1hp">敵人全員剩 1 血</button></div>' +
+    '<p class="dbg-note">強制被逼入近戰（驗 WCT-015）：戰鬥中把弓手移到敵方第 1 格、最前排英雄移到我方第 1 格（距離 1），弓手下一次行動必跳「被逼入近戰！」浮字；場上沒弓手會生成一隻。不在戰鬥中按，會先排入下一場三隻弓手。</p></div>' +
+
+    '<div class="dbg-group"><h3>三人經驗／金幣／斗篷草／補給</h3>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="healAll">全員回滿（倒下也拉起）</button>' +
+    '<button class="btn small" type="button" data-dbg="hp1All">全員剩 1 血</button>' +
+    '<button class="btn small" type="button" data-dbg="levelUpAll">全員各升 1 級</button>' +
+    '<button class="btn small" type="button" data-dbg="expAll">全員經驗 +2000</button></div>' +
+    '<div class="dbg-row"><span>金幣 <b>' + G.gold + '</b></span>' +
+    '<button class="btn small" type="button" data-dbg="goldAdd">金幣 +1000</button>' +
+    '<input type="number" id="dbgGold" min="0" max="999999" value="' + G.gold + '" aria-label="金幣設為">' +
+    '<button class="btn small" type="button" data-dbg="goldSet">設為</button>' +
+    '<span>斗篷草 <b>' + G.stardust + '</b></span>' +
+    '<button class="btn small" type="button" data-dbg="starAdd">斗篷草 +100</button>' +
+    '<input type="number" id="dbgStar" min="0" max="999999" value="' + G.stardust + '" aria-label="斗篷草設為">' +
+    '<button class="btn small" type="button" data-dbg="starSet">設為</button></div>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="suppliesFull">消耗品補滿</button>' +
+    '<button class="btn small" type="button" data-dbg="runSuppliesMax">本趟強化全滿（各 3 級）</button></div>' +
+    '<p class="dbg-note">逐人套用等級時經驗設為該級門檻、暫存經驗清零；升上去的級數補給待選 move 與待分配屬性點。降級不收回已學 move。消耗品補滿：口糧 5/5、藥水每人至少 3 瓶、解毒劑每人至少 3 份、海茵潔藥草 2/2、箭矢補到 3 份。</p></div>';
+  syncDebugBadge();
+}
+function dbgNum(id, def){
+  const el = $(id);
+  const v = el ? parseInt(el.value, 10) : NaN;
+  return isFinite(v) ? v : def;
+}
+function dbgSetCodex(key, n){
+  const c = codexEntry(key);
+  c.seen = n > 0 ? true : c.seen;
+  c.kills = n;
+}
+function dbgJump(go){
+  const z = Math.max(0, Math.min(ZONES.length - 1, _dbgSel.zone));
+  const st = Math.max(1, Math.min(BOSS_EVERY, _dbgSel.stage));
+  G.zone = z;
+  G.unlocked = Math.max(G.unlocked, z);
+  G.encountersInZone = st - 1;
+  dbgLog("跳場：下一場設為「" + ZONES[z].name + "」第 " + st + " 場" + (st >= BOSS_EVERY ? "（首領）" : "") +
+    (G.mode === "battle" ? "（戰鬥中，下一場生效；若本場是首領，結算會重置場次）" : "") + "。");
+  if (go && G.mode === "camp"){
+    if (typeof __switchMainTab === "function") __switchMainTab("adventure");
+    $("btnGo").click();
+  } else if (go && G.mode === "walk"){
+    G.walkTimer = Math.min(G.walkTimer, 0.01);
+    if (typeof __switchMainTab === "function") __switchMainTab("adventure");
+  }
+  dbgAfter();
+}
+$("debugPanel").addEventListener("input", (ev) => {
+  const t = ev.target;
+  if (!t || !t.id) return;
+  if (t.id === "dbgIoText") _dbgSel.ioText = t.value;
+  else if (t.id === "dbgScenario") _dbgSel.scenarioInput = t.value;
+  else if (t.id === "dbgSeed") _dbgSel.seedInput = t.value;
+});
+$("debugPanel").addEventListener("change", (ev) => {
+  const t = ev.target;
+  if (!t || !t.id) return;
+  if (t.id === "dbgEnemy") _dbgSel.enemy = t.value;
+  else if (t.id === "dbgCount") _dbgSel.count = Math.max(1, Math.min(8, parseInt(t.value, 10) || 1));
+  else if (t.id === "dbgElite") _dbgSel.elite = !!t.checked;
+  else if (t.id === "dbgCodex") _dbgSel.codex = t.value;
+  else if (t.id === "dbgZone") _dbgSel.zone = parseInt(t.value, 10) || 0;
+  else if (t.id === "dbgStage") _dbgSel.stage = parseInt(t.value, 10) || 1;
+  else if (t.id === "dbgTeamLv") _dbgSel.teamLv = parseInt(t.value, 10) || 1;
+  else if (t.id === "dbgTeamHp") _dbgSel.teamHpPct = t.value;
+  else if (t.id === "dbgHeroStateIdx") _dbgSel.heroStateIdx = parseInt(t.value, 10) || 0;
+  else if (t.id === "dbgHeroState") _dbgSel.heroState = t.value;
+  else if (t.id === "dbgEnemyStateTarget") _dbgSel.enemyStateTarget = t.value;
+  else if (t.id === "dbgEnemyState") _dbgSel.enemyState = t.value;
+  else if (/^dbgSlot\d$/.test(t.id)) _dbgSel.slots[+t.id.slice(7)] = t.value;
+  else if (/^dbgSlotElite\d$/.test(t.id)) _dbgSel.slotElites[+t.id.slice(12)] = !!t.checked;
+  else if (t.id === "dbgImportFile"){
+    const f = t.files && t.files[0];
+    if (!f) return;
+    const done = (text) => {
+      _dbgSel.ioText = text;
+      try { dbgImportData(JSON.parse(text), "檔案 " + f.name); }
+      catch(e){ dbgLog("匯入失敗（檔案 " + f.name + "）：JSON 解析錯誤（" + ((e && e.message) || e) + "）。測試槽未更動。", "bad"); }
+      dbgAfter();
+    };
+    if (f.text) f.text().then(done).catch(() => dbgLog("讀取檔案失敗，請改用文字框貼上 JSON 匯入。", "bad"));
+    else { const r = new FileReader(); r.onload = () => done(String(r.result || "")); r.readAsText(f); }
+    t.value = "";
+  }
+});
+document.addEventListener("keydown", (ev) => {
+  if (!window.__debugSession || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const t = ev.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  if (window.__titleMenuOpen) return;
+  if (ev.key === "."){ ev.preventDefault(); dbgStep(0.1); renderDebug(); }
+  else if (ev.key === "n" || ev.key === "N"){ ev.preventDefault(); dbgStepToAction(); renderDebug(); }
+});
+$("debugPanel").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-dbg]");
+  if (!b) return;
+  const act = b.dataset.dbg;
+  if (act === "enter"){ dbgEnterDebug(); return; }
+  if (!window.__debugSession) return;
+  if (act === "exit"){ dbgExitDebug(); return; }
+  if (act !== "resetSlot") _dbgSel.armReset = false;
+  if (act !== "wipeAll") _dbgSel.armWipe = false;
+  if (act === "god"){
+    G.settings.debugGod = !G.settings.debugGod;
+    dbgLog("無敵" + (G.settings.debugGod ? "開啟：三人不扣血。" : "關閉：恢復正常受傷。"));
+  } else if (act === "scenarioApply"){
+    const input = $("dbgScenario");
+    if (dbgSetScenario(input ? input.value : _dbgSel.scenarioInput))
+      dbgLog("情境編號設為 " + _dbgScenario + "，之後每條紀錄都標 [DEBUG 情境:" + _dbgScenario + "]。");
+    else dbgLog("情境編號不能空白。", "bad");
+  } else if (act === "preset015"){
+    dbgSetScenario("WCT-015");
+    _dbgSel.slots = ["g135Bow", "g135Bow", "g135SlingSword", "", "", "", "", ""];
+    _dbgSel.slotElites = [false,false,false,false,false,false,false,false];
+    _dbgLockOrder = true;
+    G.formation = ["gus", "hai", "xiang", null, null, null];
+    syncPartyPositions();
+    dbgQueueSlots();
+    dbgLog("WCT-015 情境就緒：敵第1格哥布林弓手＋鎖行動順序＋古斯比琪站我方第1格（距離 1）。出發進戰鬥後弓手第一個行動必被逼入近戰、跳「被逼入近戰！」浮字；先按暫停再用單步慢慢看。");
+  } else if (act === "preset020"){
+    dbgSetScenario("WCT-020");
+    dbgSetCodex("g135Bow", 99);
+    _dbgSel.slots = ["g135Bow", "g135Bow", "g135Bow", "", "", "", "", ""];
+    _dbgSel.slotElites = [false,false,false,false,false,false,false,false];
+    dbgQueueSlots();
+    dbgLog("WCT-020 情境就緒：哥布林弓手圖鑑擊殺設 99，下一場三隻弓手，殺 1 隻驗 100 解鎖 log 與熟悉度傷害 +1。");
+  } else if (act === "oldSample"){
+    dbgOldSample();
+  } else if (act === "exportSave"){
+    _dbgSel.ioText = dbgExportText();
+    try {
+      const blob = new Blob([_dbgSel.ioText], { type:"application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+      a.href = url;
+      a.download = "WCT-debug-save-" + _dbgScenario.replace(/[^\w-]+/g, "_") + "-" +
+        d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch(e){}
+    dbgLog("已匯出測試存檔 JSON（情境 " + _dbgScenario + "，下載檔案＋填入文字框）。匯入只會寫測試槽。");
+  } else if (act === "importText"){
+    const ta = $("dbgIoText");
+    const text = ta ? ta.value : _dbgSel.ioText;
+    _dbgSel.ioText = text;
+    if (!text || !text.trim()) dbgLog("文字框是空的：先貼上測試存檔 JSON，或用「匯入 JSON 檔案」。", "bad");
+    else {
+      try { dbgImportData(JSON.parse(text), "文字框"); }
+      catch(e){ dbgLog("匯入失敗（文字框）：JSON 解析錯誤（" + ((e && e.message) || e) + "）。測試槽未更動。", "bad"); }
+    }
+  } else if (act === "resetSlot"){
+    if (!_dbgSel.armReset){ _dbgSel.armReset = true; dbgLog("重置測試槽已武裝：再按一次「確定重置測試槽」才執行（只清測試槽，正常存檔不動）。", "bad"); }
+    else {
+      _dbgSel.armReset = false;
+      try {
+        [SAVE_KEY, SAVE_BAK, SAVE_RESCUE, SAVE_RESTORE_DISMISSED].forEach(k => localStorage.removeItem(k));
+      } catch(e){}
+      _resetInPlace(false);
+      dbgLog("測試槽已重置為全新 Lv.1（情境編號回到 DBG-001）。正常存檔完全未動，拿掉 #debug=1 可驗證。", "good");
+    }
+  } else if (act === "fillSlots"){
+    const key = ENEMY_DEF[_dbgSel.enemy] ? _dbgSel.enemy : "g135Bow";
+    _dbgSel.slots = _dbgSel.slots.map((_, i) => i < _dbgSel.count ? key : "");
+    _dbgSel.slotElites = _dbgSel.slotElites.map((_, i) => i === 0 && !!_dbgSel.elite);
+    dbgLog("快速填格：" + ENEMY_DEF[key].name + " ×" + _dbgSel.count + " 填入敵第1–" + _dbgSel.count + "格" +
+      (_dbgSel.elite ? "（第1格菁英）" : "") + "。按「排入下一場（照站位）」生效。");
+  } else if (act === "queueSlots"){
+    dbgQueueSlots();
+  } else if (act === "queueClear"){
+    G.settings.debugNext = null; G.settings.debugNextElite = false; G.settings.debugNextSlots = null;
+    dbgLog("已清除下一場敵人指定，恢復正常生成。");
+  } else if (act === "lockOrder"){
+    _dbgLockOrder = !_dbgLockOrder;
+    if (_dbgLockOrder && G.mode === "battle"){
+      G.enemies.slice().sort((a, c) => a.slot - c.slot || (a.isMount ? 1 : 0) - (c.isMount ? 1 : 0))
+        .forEach((e, i) => { e._dbgSeq = i + 1; e._dbgActed = false; e.gauge = 0; e.speedJitter = 1; });
+      G._dbgSeqCounter = G.enemies.length;
+    }
+    dbgLog("鎖敵方行動順序" + (_dbgLockOrder
+      ? "開啟：敵方依站位逐隻出手（" + (G.mode === "battle" ? "本場行動條已歸零重排" : "下一場起跑固定") + "）。"
+      : "關閉：恢復正常行動條。"));
+  } else if (act === "jump"){ dbgJump(false); return;
+  } else if (act === "jumpGo"){ dbgJump(true); return;
+  } else if (act === "teamState"){
+    const lv = Math.max(1, Math.min(20, _dbgSel.teamLv));
+    G.party.forEach(u => {
+      if (lv > u.lv){ const gain = lv - u.lv; u.skillPoints += gain; u.attrPoints = (u.attrPoints || 0) + gain; }
+      u.lv = lv; u.exp = PF_XP[lv]; u.pendingExp = 0; u._battlePendingExp = 0;
+      refreshMax(u);
+      const hp = _dbgSel.teamHpPct === "1hp" ? 1 : Math.max(1, Math.ceil(u.maxHp * (+_dbgSel.teamHpPct || 100) / 100));
+      if (!u.alive) healUnit(null, u, hp); else u.hp = Math.min(u.maxHp, hp);
+    });
+    dbgLog("隊伍狀態套用：全隊 Lv." + lv + "、" + (_dbgSel.teamHpPct === "1hp" ? "全員剩 1 血" : "HP " + _dbgSel.teamHpPct + "%") +
+      "（" + G.party.map(u => u.name + " " + Math.ceil(u.hp) + "/" + u.maxHp).join("、") + "；經驗設為該級門檻）。");
+  } else if (act === "expMinus1"){
+    G.party.forEach(u => { if (u.lv < 20){ u.exp = PF_XP[u.lv + 1] - 1; u.pendingExp = 0; u._battlePendingExp = 0; } });
+    dbgLog("全員經驗設為差 1 升級（" + G.party.map(u => u.name + " Lv." + u.lv + " 經驗 " + u.exp).join("、") + "），再得任何經驗入池即升級。");
+  } else if (act === "formDefault" || act === "formFront" || act === "formBack"){
+    G.formation = act === "formFront" ? ["gus", "hai", "xiang", null, null, null]
+      : act === "formBack" ? [null, null, null, "gus", "hai", "xiang"]
+      : ["gus", "hai", null, "xiang", null, null];
+    syncPartyPositions();
+    dbgLog("我方站位設為" + (act === "formFront" ? "全員前排（古1・海2・香3）" : act === "formBack" ? "全員後排（古4・海5・香6）" : "預設（古1・海2・香4）") + "。");
+  } else if (act === "pauseToggle"){
+    G.paused = !G.paused;
+    dbgLog(G.paused ? "已暫停（戰鬥凍結），可用單步推進。" : "已繼續。");
+    syncControls();
+  } else if (act === "step01"){ dbgStep(0.1);
+  } else if (act === "step05"){ dbgStep(0.5);
+  } else if (act === "stepAction"){ dbgStepToAction();
+  } else if (act === "seedLock"){
+    const input = $("dbgSeed");
+    const v = (input ? input.value : _dbgSel.seedInput) || "WCT-015";
+    _dbgSel.seedInput = v;
+    dbgSeedReset(v); _dbgSeedLocked = true;
+    dbgLog("鎖骰 seed「" + dbgEsc(_dbgSeedValue) + "」：隨機序列已重置，之後骰子／敵人組成／掉落照種子重現。同一場面重播請在排敵人／出發前先重置 seed。");
+  } else if (act === "seedUnlock"){
+    _dbgSeedLocked = false;
+    dbgLog("seed 已解鎖（共擲 " + _dbgSeedCount + " 次），恢復正常隨機。");
+  } else if (act === "codex99" || act === "codex100" || act === "codex0"){
+    const n = act === "codex99" ? 99 : act === "codex100" ? 100 : 0;
+    dbgSetCodex(_dbgSel.codex, n);
+    if (n === 0) G.codex[_dbgSel.codex].seen = false;
+    dbgLog("圖鑑「" + ENEMY_DEF[_dbgSel.codex].name + "」擊殺數設為 " + n +
+      (n === 99 ? "，再殺 1 隻驗 100 解鎖。" : n === 100 ? "，熟悉度 100%，我方對該種傷害 +1。" : "（條目未開啟）。"));
+  } else if (act === "codexAll99" || act === "codexAll100" || act === "codexAll0"){
+    const n = act === "codexAll99" ? 99 : act === "codexAll100" ? 100 : 0;
+    Object.keys(ENEMY_DEF).forEach(k => { dbgSetCodex(k, n); if (n === 0) G.codex[k].seen = false; });
+    dbgLog("圖鑑全部 " + Object.keys(ENEMY_DEF).length + " 種擊殺數設為 " + n + (n === 0 ? "（條目一併未開啟，可重測開啟流程）" : "") + "。");
+  } else if (act === "heroDown"){
+    const u = G.party[parseInt(b.dataset.i, 10)];
+    if (!u) return;
+    if (!u.alive) dbgLog(u.name + " 已經倒下了。", "bad");
+    else {
+      dbgLog("強制倒下：" + u.name + "（走正常倒下流程：塌格、回營提示、之後經驗不分）" +
+        (G.mode === "camp" ? "。目前在營地，出發時會自動拉起回滿" : "") + "。", "bad");
+      u.hp = 0; killUnit(u, null);
+    }
+  } else if (act === "heroRevive"){
+    const i = parseInt(b.dataset.i, 10), u = G.party[i];
+    if (!u) return;
+    if (G.mode === "wipe") dbgLog("全滅結算中：請用「全員拉起回滿」或結算卡「在營地醒來」走正常流程。", "bad");
+    else if (u.alive){ u.hp = u.maxHp; dbgLog(u.name + " 本來就站著，HP 補滿 " + u.maxHp + "。"); }
+    else {
+      const hp = Math.max(1, Math.min(u.maxHp, dbgNum("dbgHp" + i, Math.ceil(u.maxHp / 2))));
+      healUnit(null, u, hp);
+      dbgLog("拉起 " + u.name + "：HP " + Math.ceil(u.hp) + "/" + u.maxHp + "，站回第" + u.slot + "格。", "good");
+    }
+  } else if (act === "wipeAll"){
+    if (!_dbgSel.armWipe){ _dbgSel.armWipe = true; dbgLog("全滅注入已武裝：再按一次「確定全滅注入」才執行（走正常全滅結算，只扣測試槽）。", "bad"); }
+    else {
+      _dbgSel.armWipe = false;
+      dbgLog("全滅注入：三人強制倒下，走正常全滅結算（暫存經驗減半、金幣損失、火堆檢討）。", "bad");
+      G.party.slice().forEach(u => { if (u.alive){ u.hp = 0; killUnit(u, null); } });
+      if (G.mode !== "wipe" && aliveParty().length === 0) startWipe();
+    }
+  } else if (act === "reviveAll"){
+    if (G.mode === "wipe"){ dbgLog("全滅結算：三人在營地醒來（正常結算）。", "good"); doRevive(); }
+    else {
+      G.party.forEach(u => { if (!u.alive) healUnit(null, u, u.maxHp); else u.hp = u.maxHp; });
+      dbgLog("全員拉起回滿。", "good");
+    }
+  } else if (act === "injectHero"){
+    const u = G.party[_dbgSel.heroStateIdx] || G.party[0];
+    const st = _dbgSel.heroState;
+    if (st === "invisible") u.invisible = true;
+    else if (st === "mageArmor") u.mageArmor = true;
+    else if (st === "mirror") u.mirror = 3;
+    else if (st === "netted"){ u.netted = { by: aliveEnemies()[0] || null }; u.pending = null; }
+    else if (st === "fear") u.fear = true;
+    else if (st === "dazed") u.dazed = 3;
+    else if (st === "atkDown") u.debuffs.atkDown = 1;
+    else if (st === "spdDown") u.debuffs.spdDown = 1;
+    else if (st === "atkUp") grantDmgBonus(u, 2, 1);
+    else if (st === "rollUp") u.nextRollMod = 2;
+    else if (st === "rollDown") u.nextRollMod = -2;
+    else if (st === "clear"){ clearBattleState(u); cleanseUnit(u); u.buffs.atkUp = 0; }
+    dbgLog("狀態注入：" + u.name + " ← " + b.closest(".dbg-row").querySelector("#dbgHeroState").selectedOptions[0].textContent + "。");
+  } else if (act === "injectEnemy"){
+    const foes = aliveEnemies().filter(e => !(e.isMount && e.riderRef && e.riderRef.alive))
+      .sort((a, c) => a.slot - c.slot);
+    const targets = _dbgSel.enemyStateTarget === "all" ? foes : foes.slice(0, 1);
+    if (!targets.length) dbgLog("場上沒有敵人可注入狀態。先出發進戰鬥。", "bad");
+    else {
+      const st = _dbgSel.enemyState;
+      targets.forEach(e => {
+        if (st === "sleeping"){ e.sleeping = true; e.pending = null; }
+        else if (st === "caged"){ e.caged = true; e.pending = null; }
+        else if (st === "slowed") e.slowed = true;
+        else if (st === "curseAtk") e.curseAtk = true;
+        else if (st === "deaf") e.deaf = true;
+        else if (st === "clear"){ e.sleeping = false; e.caged = false; e.slowed = false; e.curseAtk = false; e.deaf = false; e.fear = false; }
+      });
+      dbgLog("狀態注入：" + targets.map(e => ename(e)).join("、") + " ← " +
+        b.closest(".dbg-row").querySelector("#dbgEnemyState").selectedOptions[0].textContent +
+        (st === "caged" && targets.length === foes.length && foes.length > 1 ? "（全員被囚禁會自動解除防僵局）" : "") + "。");
+    }
+  } else if (act === "forcedMelee"){
+    if (G.mode !== "battle"){
+      _dbgSel.slots = ["g135Bow", "g135Bow", "g135Bow", "", "", "", "", ""];
+      _dbgSel.slotElites = [false,false,false,false,false,false,false,false];
+      dbgQueueSlots();
+      dbgLog("目前不在戰鬥中：已排入下一場哥布林弓手 ×3（敵第1–3格）。出發進戰鬥後再按一次「強制被逼入近戰」，弓手下一次行動必跳浮字。");
+    } else {
+      let archer = aliveEnemies().filter(e => e.behavior === "bow").sort((a, c) => a.slot - c.slot)[0];
+      let spawned = false;
+      if (!archer){ archer = addEnemy("g135Bow", { slot: 1 }); spawned = true; }
+      archer.slot = 0; collapseEnemies(); /* 弓手移到敵方第 1 格，其餘依序後移 */
+      archer.sleeping = false; archer.caged = false;
+      archer.pending = null; archer.gauge = 0; /* 下一幀重新選招：距離 1 必選被逼入近戰 */
+      if (_dbgLockOrder){ archer._dbgActed = false; archer._dbgSeq = Math.min.apply(null, aliveEnemies().map(e => e._dbgSeq || 99)) - 1; }
+      let hero = frontOf(visibleHeroes()) || frontOf(aliveParty());
+      let heroNote = "";
+      if (hero){
+        if (hero.invisible){ hero.invisible = false; heroNote = "（並解除她的隱形，弓手才看得到她）"; }
+        moveHeroToSlot(hero, 1);
+      }
+      dbgLog("強制被逼入近戰：" + (spawned ? "場上原本沒有弓手，已生成一隻" : "已把") +
+        ename(archer) + "（" + archer.name + "）移到敵方第 1 格" +
+        (hero ? "、" + hero.name + " 移到我方第 1 格" + heroNote + "（距離 1）" : "") +
+        "。弓手下一次行動必被逼入近戰、跳「被逼入近戰！」浮字" + (G.paused ? "（目前暫停中，單步或繼續才會跳）" : "") + "。");
+    }
+  } else if (act === "winNow"){
+    const foes = aliveEnemies().slice();
+    if (G.mode !== "battle" || !foes.length){
+      dbgLog("目前沒有進行中的戰鬥，無場可跳。先出發進戰鬥再按。");
+    } else {
+      dbgLog("立刻獲勝：直接擊倒場上 " + foes.length + " 隻敵人（金幣／經驗／圖鑑／掉落照正常結算" +
+        (foes.some(e => e.boss) ? "，含首領結算" : "") + "）" + (G.paused ? "。目前暫停中，按繼續才進勝利結算" : "") + "。", "bad");
+      foes.forEach(e => { if (e.alive){ e.hp = 0; killUnit(e, G.party[0]); } });
+    }
+  } else if (act === "skipWalk"){
+    if (G.mode === "walk"){ G.walkTimer = Math.min(G.walkTimer, 0.01); dbgLog("跳過走路，立刻遇敵。"); }
+    else dbgLog("目前不在走路階段（模式：" + G.mode + "），無走路可跳。");
+  } else if (act === "enemies1hp"){
+    const foes = aliveEnemies();
+    if (!foes.length) dbgLog("場上沒有敵人可設 1 血。");
+    else { foes.forEach(e => { e.hp = Math.min(e.hp, 1); }); dbgLog("場上 " + foes.length + " 隻敵人全員剩 1 血。"); }
+  } else if (act === "healAll"){
+    G.party.forEach(u => { if (!u.alive) healUnit(null, u, u.maxHp); else u.hp = u.maxHp; });
+    dbgLog("三人 HP 全滿（倒下者一併拉起）。");
+  } else if (act === "hp1All"){
+    G.party.forEach(u => { if (u.alive) u.hp = Math.min(u.hp, 1); });
+    dbgLog("三人（存活者）HP 設為 1。");
+  } else if (act === "levelUpAll"){
+    let any = false;
+    G.party.forEach(u => {
+      if (u.lv >= 20) return;
+      any = true;
+      u.pendingExp += Math.max(1, PF_XP[u.lv + 1] - u.exp - u.pendingExp);
+    });
+    dbgLog("全員各升 1 級" + (any ? "（經驗補到升級門檻後入池）" : "（已全員 Lv.20）") + "。");
+    if (any) bankExp("debug 作弊");
+  } else if (act === "expAll"){
+    G.party.forEach(u => { u.pendingExp += 2000; });
+    dbgLog("全員經驗 +2000（入池，達門檻自動升級）。");
+    bankExp("debug 作弊");
+  } else if (act === "heroApply"){
+    const i = parseInt(b.dataset.i, 10);
+    const u = G.party[i];
+    if (!u) return;
+    const targetLv = Math.max(1, Math.min(20, dbgNum("dbgLv" + i, u.lv)));
+    const hpVal = Math.max(1, Math.min(999, dbgNum("dbgHp" + i, Math.ceil(u.hp))));
+    if (targetLv > u.lv){ const gain = targetLv - u.lv; u.skillPoints += gain; u.attrPoints = (u.attrPoints || 0) + gain; }
+    u.lv = targetLv; u.exp = PF_XP[targetLv]; u.pendingExp = 0; u._battlePendingExp = 0;
+    refreshMax(u);
+    const hpSet = Math.min(u.maxHp, hpVal);
+    if (!u.alive) healUnit(null, u, hpSet); else u.hp = hpSet;
+    dbgLog(u.name + " 設為 Lv." + u.lv + "、HP " + Math.ceil(u.hp) + "/" + u.maxHp +
+      "（經驗設為該級門檻 " + u.exp + "、暫存經驗清零；待選 move " + u.skillPoints + " 次、待分配屬性 " + (u.attrPoints || 0) + " 點）。");
+  } else if (act === "goldAdd"){
+    G.gold += 1000; dbgLog("金幣 +1000（目前 " + G.gold + "）。");
+  } else if (act === "goldSet"){
+    G.gold = Math.max(0, Math.min(999999, dbgNum("dbgGold", G.gold)));
+    dbgLog("金幣設為 " + G.gold + "。");
+  } else if (act === "starAdd"){
+    G.stardust += 100; dbgLog("斗篷草 +100（目前 " + G.stardust + "）。");
+  } else if (act === "starSet"){
+    G.stardust = Math.max(0, Math.min(999999, dbgNum("dbgStar", G.stardust)));
+    dbgLog("斗篷草設為 " + G.stardust + "。");
+  } else if (act === "suppliesFull"){
+    G.party.forEach(u => {
+      u.rations = RATION_CAP;
+      u.potions = Math.max(u.potions || 0, 3);
+      u.antidotes = Math.max(u.antidotes || 0, 3);
+      if (u.bow || u.ammo > 0) u.ammo = Math.max(u.ammo || 0, AMMO_CAP);
+    });
+    const hai = G.party.find(u => u.defId === "hai");
+    if (hai) hai.herbs = Math.max(hai.herbs || 0, HERB_CAP);
+    dbgLog("消耗品補滿：口糧 " + RATION_CAP + "/" + RATION_CAP + "、藥水每人至少 3 瓶、解毒劑每人至少 3 份、藥草 " + HERB_CAP + "/" + HERB_CAP + "、箭矢 " + AMMO_CAP + " 份。");
+    if (typeof updateHerbBtn === "function") updateHerbBtn();
+  } else if (act === "runSuppliesMax"){
+    G.supplies.atk = 3; G.supplies.hp = 3; G.supplies.spd = 3;
+    G.party.forEach(u => refreshMax(u));
+    dbgLog("本趟強化全滿：攻擊調律／野戰料理／輕量裝備各 3 級（回營照常清除）。");
+  } else {
+    return;
+  }
+  dbgAfter();
+});
+
 let _loadArmed = false;
 $("btnManualSave").addEventListener("click", () => {
   if (_restorePending){ updateSaveNote("⚠ 備份還原提示處理中，暫時不能存檔。"); return; }
@@ -7955,7 +8889,7 @@ $("btnManualLoad").addEventListener("click", () => {
   catch(e){ updateSaveNote("⚠ 讀檔失敗（" + ((e && e.message) || e) + "），目前進度未更動。"); return; }
   ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
    "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
-   "syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
+   "renderDebug","syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
     if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} }
   });
   updateSaveNote();
@@ -8118,6 +9052,8 @@ _safeRender("補給", renderSupplies); _safeRender("祭壇", renderAltar); _safe
 _safeRender("控制列", syncControls); _safeRender("藥水鈕", updateHerbBtn); _safeRender("羈絆", renderBonds);
 _safeRender("補給選擇", renderSupplyDue); _safeRender("站位", syncPartyPositions); _safeRender("隊伍卡", renderPartyCards);
 if (_hadSave) log("▶ 存檔已接上：在營地按「出發冒險」即可續行。", "sys");
+if (window.__debugSession) log("🧪 [DEBUG] 測試模式開啟（#debug=1）：目前使用獨立測試存檔槽，正常存檔完全不讀不寫；情境編號 " + _dbgScenario + "，每條紀錄都會標示。工具在「設定 → Debug 測試模式」面板；拿掉網址 #debug=1 即回正常進度。", "bad");
+if (typeof syncDebugBadge === "function") syncDebugBadge();
 syncTestHerbBadge();
 if (_testHerbArmed) log("🧪 測試模式（" + _testHerbSource + "）已武裝：下一場戰鬥第一隻敵人必為菁英、其掉落必為治療藥草，觸發一次後失效。一般開啟（不帶參數）完全不受影響。", "sys");
 /* 初始化完成：通知啟動看門狗並收起載入畫面 */
@@ -8149,6 +9085,15 @@ const head = [
 "紀錄保留：僅保留最近 500 條，本次匯出 " + logEntries.length + " 條；更早的紀錄已截斷、不在匯出內。",
 "---- 紀錄（最近 " + logEntries.length + " 條，最新在最上面，與畫面一致；超過 500 條的更早紀錄已截斷）----"
 ];
+if (window.__debugSession) head.splice(2, 0, "🧪 DEBUG 測試模式：#debug=1・獨立測試存檔槽（正常存檔未讀未寫）・情境編號：" + _dbgScenario +
+  "（無敵：" + (G.settings.debugGod ? "開" : "關") +
+  "；鎖敵方行動順序：" + (_dbgLockOrder ? "開" : "關") +
+  "；鎖骰 seed：" + (_dbgSeedLocked ? "「" + _dbgSeedValue + "」已擲 " + _dbgSeedCount + " 次" : "未鎖") +
+  "；下一場指定：" + (Array.isArray(G.settings.debugNextSlots) && G.settings.debugNextSlots.length
+    ? G.settings.debugNextSlots.map(x => "第" + x.slot + "格" + (ENEMY_DEF[x.key] ? ENEMY_DEF[x.key].name : x.key)).join("、")
+    : (Array.isArray(G.settings.debugNext) && G.settings.debugNext.length
+      ? G.settings.debugNext.map(k => ENEMY_DEF[k] ? ENEMY_DEF[k].name : k).join("、") : "無")) +
+  "）——本紀錄每條都標 [DEBUG 情境:" + _dbgScenario + "]，勿與正式遊玩混淆。");
 return head.concat(logEntries.slice().reverse()).join("\n");
 }
 async function copyLogToClipboard(text){
