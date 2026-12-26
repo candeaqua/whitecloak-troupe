@@ -1427,6 +1427,12 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.13（2026-12-27）</h3>
+          <ul>
+            <li>八倍速（WCT-037）：速度按鈕循環 ×1 → ×2 → ×3 → ×4 → ×8 → ×1，方便快速跑多輪統計；×8 會存進存檔、重開照舊，舊存檔的速度照舊相容。</li>
+            <li>倍速不改結果：固定步進只改每幀跑幾步、不改判定順序，步數上限隨倍速放大（×8 上限 24 步），畫面掉幀也不漏算；同 seed 下 ×1 與 ×8 已驗證戰鬥紀錄與結果一致。</li>
+            <li>敵人數量、經驗、傷害與難度數字不動；存檔格式相容、零外部請求。</li>
+          </ul>
           <h3>v0.2.12（2026-12-27）</h3>
           <ul>
             <li>難度調難（WCT-036，只調敵人數量、不動經驗門檻）：1-6、1-7 各加一隻（五隻→六隻）；1-8 首領護衛由四隻加回五隻（補回 v0.2.3 拿掉的 200 型破網護衛），首領加護衛共六隻。依 Sakura 五輪正常口徑統計（平均 Lv.2 通關、首領可 Lv.1 進場打贏）小步上調，調後再跑五輪對照平均通關等級與回營次數。</li>
@@ -1644,7 +1650,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.12（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.13（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -7396,7 +7402,7 @@ $("btnPause").addEventListener("click", () => { G.paused = !G.paused; syncContro
 $("pauseOverlay").addEventListener("click", () => { if (G.paused){ G.paused = false; const tip = document.getElementById("plateTip"); if (tip) tip.classList.remove("show"); syncControls(); } });
 $("charPauseBanner").addEventListener("click", () => { if (G.paused){ G.paused = false; log("▶ 已從人物頁恢復戰鬥。", "sys"); syncControls(); } });
 $("btnSpeed").addEventListener("click", () => {
-  G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : G.speed === 3 ? 4 : 1; /* WCT-033：四倍速，循環 ×1→×2→×3→×4→×1 */
+  G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : G.speed === 3 ? 4 : G.speed === 4 ? 8 : 1; /* WCT-037：八倍速，循環 ×1→×2→×3→×4→×8→×1（WCT-033 四倍速再加一檔） */
   syncControls();
 });
 $("btnCamp").addEventListener("click", () => { goCamp(false); });
@@ -7410,12 +7416,13 @@ function frame(now){
     lastT = now;
     if (G.paused) _acc = 0; /* 暫停期間不累積步進，恢復時不會一次跳一大段 */
     if (!G.paused && G.mode !== "wipe" && !G.settleOpen){
-      /* 固定步進：倍速只改步數、不改判定順序，1x 與 4x 同節奏同結果、不漏算（rawDt 上限 0.05×4＝12 步，剛好在步數上限內） */
+      /* 固定步進：倍速只改步數、不改判定順序，1x 與 8x 同節奏同結果、不漏算（rawDt 上限 0.05，步數上限隨倍速放大，掉幀也不丟步） */
       _acc += rawDt * G.speed;
       const step = 1 / 60;
+      const maxSteps = Math.max(12, Math.ceil(0.05 * G.speed / step)); /* WCT-037：×8 需要 24 步上限（0.05×8÷(1/60)），維持 12 步會在掉幀時丟步、實際倍速打折；×4 以下維持原 12 步不變 */
       let n = 0;
-      while (_acc >= step && n < 12){ update(step); _acc -= step; n++; }
-      if (n >= 12) _acc = 0;
+      while (_acc >= step && n < maxSteps){ update(step); _acc -= step; n++; }
+      if (n >= maxSteps) _acc = 0;
     }
     /* WCT-025：站位同步滑動（純視覺，暫停／營地也滑，不推進戰鬥） */
     G.party.forEach(u => {
@@ -7647,7 +7654,7 @@ function applySave(d){
       }
     } else { _dbgLockOrder = false; _dbgSeedLocked = false; }
     const sp = num(d.settings.speed, 1);
-    if (sp === 1 || sp === 2 || sp === 3 || sp === 4) G.speed = sp; /* WCT-033：×4 進存檔，舊存檔 1–3 照舊 */
+    if (sp === 1 || sp === 2 || sp === 3 || sp === 4 || sp === 8) G.speed = sp; /* WCT-037：×8 進存檔，舊存檔 1–4 照舊 */
   }
   if (d.optimizer){
     if (d.optimizer.backup && typeof d.optimizer.backup === "object"){
