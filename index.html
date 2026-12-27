@@ -103,7 +103,7 @@
       }
 
 
-      /* ---------- v0.3.0 序章《崖上的白斗篷》：對話框／整備／HUD ---------- */
+      /* ---------- v0.3.2 序章《崖上的白斗篷》：全屏大立繪對話／分段背景／整備／教學 ---------- */
       #prologueHud{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 8px; padding:8px 12px;
         background:linear-gradient(180deg,#2c3a2e,#22301f); color:#f4ecd4; border:2px solid var(--frame); box-shadow:var(--shadow); }
       #prologueHud[hidden]{ display:none; }
@@ -112,51 +112,121 @@
       #prologueHud .ph-skip{ margin-left:auto; }
       .stage-frame.prologue-night canvas{ filter:brightness(.72) saturate(.85) hue-rotate(-8deg); }
       .stage-frame.prologue-dusk canvas{ filter:brightness(.88) sepia(.25); }
-      #prologueOverlay{ position:fixed; left:0; right:0; bottom:0; z-index:65; display:none;
-        padding:10px max(12px, env(safe-area-inset-left,0px)) max(12px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) max(12px, env(safe-area-inset-right,0px));
-        background:linear-gradient(180deg, rgba(10,14,10,0), rgba(10,14,10,.55) 34%); }
+      /* 全屏對話：冒險主畫面在底下暫停凍結，對話蓋滿整個畫面（Joyce 2026-12-27） */
+      #prologueOverlay{ position:fixed; inset:0; z-index:65; display:none; overflow:hidden;
+        background:#141a12; color:#f6f0e0; }
       #prologueOverlay.show{ display:block; }
       #prologueOverlay [hidden]{ display:none !important; }
-      .pro-wrap{ max-width:980px; margin:0 auto; }
-      .pro-cast{ display:flex; flex-wrap:wrap; gap:6px; margin:0 2px 6px; }
-      .pro-cast .pc{ width:52px; text-align:center; opacity:.38; filter:grayscale(.55) brightness(.75); transition:opacity .18s, filter .18s, transform .18s; }
-      .pro-cast .pc.on{ opacity:1; filter:none; transform:translateY(-4px); }
-      .pro-cast .pc img{ width:46px; height:46px; object-fit:cover; border:2px solid rgba(244,236,212,.75); border-radius:50%; background:#222; display:block; margin:0 auto; }
-      .pro-cast .pc .pc-medal{ width:46px; height:46px; line-height:42px; border:2px solid rgba(244,236,212,.75); border-radius:50%;
-        background:#4a4232; color:#f4ecd4; font-weight:800; font-size:19px; margin:0 auto; }
-      .pro-cast .pc span{ display:block; font-size:11px; color:#f4ecd4; text-shadow:0 1px 2px #000; margin-top:2px; white-space:nowrap; }
-      .pro-sys{ display:none; margin:0 0 6px; padding:7px 12px; font-size:13.5px; line-height:1.55;
-        background:var(--blue-soft); color:var(--ink); border:2px dashed var(--blue); }
+      .pro-bg{ position:absolute; inset:0; transition:opacity .4s ease; }
+      .pro-bg::after{ content:""; position:absolute; inset:0;
+        background:linear-gradient(180deg, rgba(8,10,8,.30), rgba(8,10,8,0) 30%, rgba(8,10,8,0) 55%, rgba(8,10,8,.55)); }
+      /* 分段場景背景（程序漸層＋簡單形狀，不用外部圖） */
+      .pro-bg.bg-tavern{ background:
+        radial-gradient(ellipse 46% 34% at 50% 30%, rgba(255,196,96,.50), rgba(255,196,96,0) 70%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 3px, transparent 3px 118px),
+        linear-gradient(180deg,#4a3421 0%,#5d4026 46%,#3a2817 72%,#2a1c10 100%); }
+      .pro-bg.bg-village{ background:
+        radial-gradient(circle 90px at 82% 16%, rgba(255,236,170,.85), rgba(255,236,170,0) 70%),
+        linear-gradient(180deg,#9fc6dd 0%,#cfe0d2 42%,#7d9c66 43%,#5d7d4a 72%,#47603a 100%); }
+      .pro-bg.bg-nightcamp{ background:
+        radial-gradient(ellipse 34% 26% at 50% 78%, rgba(255,150,60,.55), rgba(255,150,60,0) 70%),
+        radial-gradient(circle 46px at 84% 14%, rgba(240,244,230,.9), rgba(240,244,230,0) 72%),
+        linear-gradient(180deg,#101a2c 0%,#1a2a3a 44%,#1e3324 68%,#14231a 100%); }
+      .pro-bg.bg-home{ background:
+        radial-gradient(ellipse 40% 32% at 24% 34%, rgba(255,214,140,.42), rgba(255,214,140,0) 70%),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 64px),
+        linear-gradient(180deg,#5a4630 0%,#6e5638 48%,#4a3823 76%,#332612 100%); }
+      .pro-bg.bg-road{ background:
+        radial-gradient(circle 110px at 76% 30%, rgba(255,170,90,.75), rgba(255,170,90,0) 72%),
+        linear-gradient(180deg,#7a5a6e 0%,#b07a5e 40%,#6e6a4a 58%,#4a5238 78%,#39402c 100%); }
+      .pro-bg.bg-campdusk{ background:
+        radial-gradient(ellipse 30% 24% at 50% 80%, rgba(255,150,60,.45), rgba(255,150,60,0) 70%),
+        linear-gradient(180deg,#4a4a6e 0%,#8a6a5e 44%,#55603e 70%,#3c4630 100%); }
+      .pro-bg.bg-forest{ background:
+        radial-gradient(ellipse 60% 40% at 50% 22%, rgba(220,240,200,.35), rgba(220,240,200,0) 70%),
+        repeating-linear-gradient(90deg, rgba(10,24,14,.55) 0 26px, transparent 26px 150px),
+        linear-gradient(180deg,#5d7d5a 0%,#47684a 46%,#33503a 74%,#243a2a 100%); }
+      .pro-wrap{ position:relative; height:100%; max-width:1180px; margin:0 auto; display:flex; flex-direction:column;
+        padding:max(10px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-left,0px))
+          max(12px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) max(14px, env(safe-area-inset-right,0px)); }
+      .pro-scene-tag{ align-self:flex-start; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-size:15px; font-weight:700; letter-spacing:.22em; color:#f4ecd4;
+        background:rgba(12,16,10,.62); border:1.5px solid rgba(201,179,126,.8); padding:5px 14px; }
+      /* 大立繪列：說話者亮起放大、其他人壓暗（Joyce 2026-12-27 要大張立繪） */
+      .pro-cast{ flex:1 1 auto; min-height:0; display:flex; align-items:flex-end; justify-content:center; gap:clamp(2px,1.2vw,16px);
+        padding:8px 0 12px; }
+      .pro-cast .pc{ flex:1 1 0; min-width:0; max-width:300px; height:100%; display:flex; flex-direction:column;
+        text-align:center; opacity:.42; filter:brightness(.55) saturate(.7);
+        transform:scale(.97); transform-origin:bottom center;
+        transition:opacity .22s, filter .22s, transform .22s; }
+      .pro-cast .pc.on{ opacity:1; filter:none; transform:translateY(-4px) scale(1.02); z-index:2; }
+      .pro-cast .pc img{ display:block; margin:0 auto; flex:1 1 auto; min-height:0; width:100%;
+        object-fit:cover; object-position:top center;
+        border:2px solid rgba(201,179,126,.55); box-shadow:0 10px 28px rgba(0,0,0,.55); background:#222; }
+      .pro-cast .pc.on img{ border-color:#e8cf8e; box-shadow:0 12px 34px rgba(0,0,0,.65), 0 0 0 2px rgba(232,207,142,.35); }
+      .pro-cast .pc .pc-medal{ width:min(20vh,170px); height:min(20vh,170px); margin:auto; line-height:min(20vh,170px);
+        border:2px solid rgba(201,179,126,.75); border-radius:50%; background:rgba(44,38,26,.92);
+        color:#f4ecd4; font-weight:800; font-size:52px; box-shadow:0 10px 28px rgba(0,0,0,.55); }
+      .pro-cast .pc span{ display:block; margin-top:6px; font-size:14px; font-weight:700; letter-spacing:.12em;
+        color:#f4ecd4; text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.7); white-space:nowrap; }
+      .pro-cast.no-speaker .pc{ opacity:.78; filter:brightness(.82) saturate(.85); }
+      .pro-sys{ display:none; margin:0 0 8px; padding:10px 16px; font-size:16px; line-height:1.65;
+        background:rgba(24,38,52,.94); color:#eaf2fa; border:2px dashed #7aa8cf; }
       .pro-sys.show{ display:block; }
-      .pro-sys b{ color:var(--blue); letter-spacing:.08em; }
-      .pro-box{ background:rgba(18,22,16,.93); color:#f6f0e0; border:2px solid #c9b37e; box-shadow:0 6px 0 rgba(0,0,0,.35);
-        padding:12px 16px 10px; cursor:pointer; }
-      .pro-box .pro-scene{ font-size:12px; letter-spacing:.14em; color:#cdbd8d; margin-bottom:2px; }
-      .pro-box .pro-name{ font-weight:800; font-size:16px; color:#ffd76e; letter-spacing:.05em; }
-      .pro-box .pro-text{ font-size:16.5px; line-height:1.75; min-height:3.5em; margin:2px 0 6px; }
-      .pro-box .pro-next{ text-align:right; font-size:12px; color:#cdbd8d; }
-      .pro-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-      .pro-ctl .btn{ background:rgba(18,22,16,.9); color:#f4ecd4; border-color:#c9b37e; }
+      .pro-sys b{ color:#a8cdf0; letter-spacing:.1em; }
+      .pro-box{ position:relative; background:linear-gradient(180deg, rgba(24,28,20,.96), rgba(14,17,12,.97));
+        color:#f8f2e2; border:2px solid #c9b37e; box-shadow:0 8px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(201,179,126,.35);
+        padding:16px 22px 12px; cursor:pointer; }
+      .pro-box .pro-name{ display:inline-block; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-weight:800; font-size:21px; color:#ffd76e; letter-spacing:.1em; margin-bottom:4px; }
+      .pro-box .pro-name:empty{ display:none; }
+      .pro-box .pro-text{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-size:clamp(20px,2.7vw,26px); line-height:1.8; min-height:3.6em; margin:0 0 4px; }
+      .pro-box .pro-next{ text-align:right; font-size:13px; color:#cdbd8d; letter-spacing:.08em; }
+      .pro-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+      .pro-ctl .btn{ background:rgba(18,22,16,.92); color:#f4ecd4; border-color:#c9b37e; font-size:15px; padding:8px 16px; }
       .pro-ctl .btn.on{ background:#c9b37e; color:#241d10; }
+      .pro-ctl .btn.primary{ background:var(--accent); border-color:#6e4a08; color:#fff8e8; }
+      .pro-ctl .btn:disabled{ opacity:.45; }
       .pro-ctl .spacer{ flex:1; }
-      .pro-prep{ background:rgba(18,22,16,.95); color:#f6f0e0; border:2px solid #c9b37e; box-shadow:0 6px 0 rgba(0,0,0,.35); padding:14px 16px; }
-      .pro-prep h3{ margin:0 0 4px; font-size:19px; letter-spacing:.05em; }
-      .pro-prep .pp-obj{ font-size:14px; line-height:1.65; opacity:.94; margin:0 0 8px; }
-      .pro-prep .pp-sys{ font-size:13.5px; line-height:1.6; background:rgba(122,168,207,.16); border:1.5px dashed #7aa8cf; padding:7px 10px; margin:0 0 10px; }
+      .pro-prep{ margin:auto 0; background:rgba(16,20,14,.95); color:#f6f0e0; border:2px solid #c9b37e;
+        box-shadow:0 8px 0 rgba(0,0,0,.4); padding:20px 24px; max-height:100%; overflow-y:auto; }
+      .pro-prep h3{ margin:0 0 6px; font-size:26px; letter-spacing:.06em; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; }
+      .pro-prep .pp-obj{ font-size:17px; line-height:1.7; margin:0 0 10px; }
+      .pro-prep .pp-sys{ font-size:15.5px; line-height:1.7; background:rgba(122,168,207,.16); border:1.5px dashed #7aa8cf; padding:9px 13px; margin:0 0 12px; }
       .pro-prep .pp-sys b{ color:#a8cdf0; letter-spacing:.08em; }
-      .pp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-      .pp-card{ border:1.5px solid rgba(201,179,126,.55); padding:10px 12px; }
-      .pp-card h4{ margin:0 0 6px; font-size:15px; }
-      .pp-card .pp-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px; font-size:13.5px; }
-      .pp-card select{ font:inherit; font-size:14px; padding:5px 6px; max-width:100%; background:#f8f2df; color:#2e2a1e; border:1.5px solid #c9b37e; }
-      .pp-card .btn{ background:rgba(244,236,212,.12); color:#f4ecd4; border-color:#c9b37e; min-height:2rem; padding:2px 10px; }
-      .pp-guest{ font-size:13px; line-height:1.7; opacity:.92; margin-top:10px; }
+      .pro-prep .pp-guest{ font-size:15px; line-height:1.75; opacity:.94; margin:10px 0 0; }
+      .pro-prep .pp-teach{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      .pro-prep .pp-teach .btn{ font-size:16px; padding:10px 18px; background:rgba(244,236,212,.12); color:#f4ecd4; border-color:#c9b37e; }
+      .pro-prep .pp-teach .btn.primary{ background:var(--accent); border-color:#6e4a08; color:#fff8e8; }
+      .pro-prep .pp-note{ font-size:14px; color:#cdbd8d; margin-top:10px; line-height:1.65; }
+      /* 教學引導條（隊伍頁站位／戰術頁時固定在底部） */
+      #proGuideBar{ position:fixed; left:0; right:0; bottom:0; z-index:66; display:none;
+        padding:10px max(14px, env(safe-area-inset-left,0px))
+          max(12px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) max(14px, env(safe-area-inset-right,0px));
+        background:linear-gradient(180deg, rgba(20,26,18,.97), rgba(12,16,10,.98)); color:#f6f0e0;
+        border-top:2px solid #c9b37e; box-shadow:0 -6px 0 rgba(0,0,0,.3); }
+      #proGuideBar.show{ display:block; }
+      .pgb-in{ max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+      .pgb-step{ font-weight:800; color:#ffd76e; letter-spacing:.08em; white-space:nowrap; }
+      .pgb-text{ flex:1 1 320px; font-size:16px; line-height:1.65; }
+      #pgbBtns{ display:flex; flex-wrap:wrap; gap:8px; }
+      #proGuideBar .btn{ background:rgba(244,236,212,.12); color:#f4ecd4; border-color:#c9b37e; font-size:15px; padding:8px 16px; }
+      #proGuideBar .btn.primary{ background:var(--accent); border-color:#6e4a08; color:#fff8e8; }
+      body.pro-guide-on .wrap{ padding-bottom:150px; }
+      .fhero.locked{ cursor:not-allowed; opacity:.92; }
+      .fhero.locked .fgrip{ color:var(--accent-ink); font-weight:700; }
+      @media (max-width:640px){ .fhero.locked .fgrip{ display:block; font-size:10px; } }
       @media (max-width:640px){
-        .pp-grid{ grid-template-columns:1fr; }
-        .pro-box .pro-text{ font-size:15.5px; min-height:4.4em; }
-        .pro-cast .pc{ width:44px; } .pro-cast .pc img,.pro-cast .pc .pc-medal{ width:40px; height:40px; line-height:36px; }
+
+        .pro-cast .pc span{ font-size:12px; letter-spacing:.04em; }
+        .pro-cast .pc .pc-medal{ font-size:38px; }
+        .pro-box{ padding:13px 16px 10px; }
+        .pro-box .pro-text{ font-size:20px; min-height:4.6em; }
+        .pro-prep{ padding:16px; } .pro-prep h3{ font-size:22px; }
+        .pgb-text{ font-size:15px; }
       }
-      @media (prefers-reduced-motion: reduce){ .pro-cast .pc{ transition:none; } }
+      @media (prefers-reduced-motion: reduce){ .pro-cast .pc, .pro-bg{ transition:none; } }
 
       /* ---------- top bar ---------- */
       .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between; margin-bottom:12px; }
@@ -918,7 +988,6 @@
       #titleScreen{ cursor:default; }
       #titleScreen .ts-menu{ position:absolute; left:50%; bottom:max(7vh, calc(env(safe-area-inset-bottom, 0px) + 56px)); transform:translateX(-50%);
         display:flex; flex-direction:column; gap:8px; width:min(340px,84vw); }
-      #titleScreen #titlePrologue{ letter-spacing:.1em; text-indent:.1em; font-size:clamp(16px,1.9vw,22px); }
       #titleScreen .ts-btn{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-size:clamp(17px,2vw,24px); font-weight:700;
         letter-spacing:.3em; text-indent:.3em; color:#f6f0e0; background:rgba(10,16,12,.5);
         border:2px solid rgba(216,190,130,.8); padding:.42em 1em; cursor:pointer; text-shadow:0 1px 0 rgba(10,16,12,.9); white-space:nowrap; }
@@ -1029,10 +1098,8 @@
       <div class="ts-menu" role="group" aria-label="主選單">
         <button class="ts-btn ts-primary" id="titleContinue" type="button">繼續遊戲</button>
         <button class="ts-btn" id="titleNew" type="button">開始新遊戲</button>
-        <button class="ts-btn" id="titlePrologue" type="button">序章《崖上的白斗篷》</button>
         <button class="ts-btn ts-small" id="titleReset" type="button">重置進度</button>
       </div>
-      <button class="ts-notes" id="titleNotes" type="button">📜 更新說明</button>
       <div class="ts-version" id="titleVersion" aria-hidden="true"></div>
     </div>
     <script>
@@ -1045,7 +1112,6 @@
         var video = document.getElementById("titleVideo");
         var continueBtn = document.getElementById("titleContinue");
         var newBtn = document.getElementById("titleNew");
-        var prologueBtn = document.getElementById("titlePrologue");
         var resetBtn = document.getElementById("titleReset");
         /* v0.2.7：只有「有進度」的存檔才算有存檔。舊版在首頁停留時自動存檔會寫入
            一份全新 Lv.1 存檔，點「開始新遊戲」時重查就誤判有存檔、跳歸零確認，
@@ -1099,7 +1165,7 @@
           video.poster = portrait ? "assets/img-aef8876783.webp" : "assets/img-b0039a096e.webp";
           if (reduceMq.matches){ video.removeAttribute("src"); video.style.display = "none"; return; }
           video.style.display = "";
-          var src = portrait ? "assets/title-loop.mp4" : "assets/title-loop-0.mp4";
+          var src = portrait ? "assets/title-loop-0.mp4" : "assets/title-loop-1.mp4";
           if (video.getAttribute("src") !== src){ video.src = src; }
           var p = video.play();
           if (p && p.catch) p.catch(function(){ /* 自動播放被擋或載入失敗：poster 墊底即可 */ });
@@ -1158,7 +1224,6 @@
         continueBtn.addEventListener("click", function(){ dismiss(); });
         /* 無存檔（或只有全新未開打的存檔）開始新遊戲直接進序章、不確認；有進度才走二次確認 */
         newBtn.addEventListener("click", function(){ if (saveAtShow) openReset(true); else { dismiss(); startPrologueSoon(); } });
-        if (prologueBtn) prologueBtn.addEventListener("click", function(){ dismiss(); startPrologueSoon(); });
         resetBtn.addEventListener("click", function(){ if (saveAtShow) openReset(false); });
         /* v0.2.7：歸零完成（重新載入未生效、改就地歸零時由主程式呼叫）——
            開始新遊戲直接進新局；重置則停在首頁，繼續／重置改回灰色。 */
@@ -1221,8 +1286,6 @@
           <button class="btn" id="btnCamp" disabled>🏕 回營地</button>
           <button class="btn" id="btnSpeed">速度 ×1</button>
           <button class="btn" id="btnPause" disabled>⏸ 暫停</button>
-          <button class="btn" id="btnHerb" disabled>🧪 治療藥水 ×0</button>
-          <button class="btn" id="btnNotes" type="button">📜 更新說明</button>
         </div>
       </div>
       <div id="prologueHud" hidden>
@@ -1426,6 +1489,11 @@
             <div id="debugPanel"></div>
           </section>
           <section class="panel">
+            <h2 class="pxfont">更新說明</h2>
+            <p class="sub">每一版改了什麼，都記在這裡。</p>
+            <button class="btn" id="btnNotes" type="button">📜 查看更新說明</button>
+          </section>
+          <section class="panel">
             <h2 class="pxfont">序章《崖上的白斗篷》</h2>
             <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成或跳過後解鎖低語霧林；序章不給經驗與貨幣。</p>
             <button class="btn" id="btnPrologueReplay" type="button">📖 重玩序章</button>
@@ -1441,11 +1509,12 @@
     </div>
 
     <div id="prologueOverlay" role="dialog" aria-label="序章劇情對話">
+      <div class="pro-bg bg-tavern" id="proBg" aria-hidden="true"></div>
       <div class="pro-wrap">
+        <div class="pro-scene-tag" id="proScene"></div>
         <div class="pro-cast" id="proCast"></div>
         <div class="pro-sys" id="proSys"></div>
         <div class="pro-box" id="proBox" tabindex="0" aria-live="polite">
-          <div class="pro-scene" id="proScene"></div>
           <div class="pro-name" id="proName"></div>
           <p class="pro-text" id="proText"></p>
           <div class="pro-next">點一下・空白鍵：下一句 ▸</div>
@@ -1458,6 +1527,14 @@
           <span class="spacer"></span>
           <button class="btn small" id="proSkipAll" type="button">跳過序章</button>
         </div>
+      </div>
+    </div>
+
+    <div id="proGuideBar" role="region" aria-label="序章教學引導">
+      <div class="pgb-in">
+        <span class="pgb-step" id="pgbStep"></span>
+        <span class="pgb-text" id="pgbText"></span>
+        <span id="pgbBtns"></span>
       </div>
     </div>
 
@@ -1527,6 +1604,15 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.2（2026-12-27）</h3>
+          <ul>
+            <li>序章對話改版：全屏大立繪（說話者亮起、其他人壓暗）＋大字對話框＋每段自己的場景背景（公告欄／酒館、村口、夜營營火、特莎家、村外山路、營地黃昏、低語霧林入口）；對話與整備期間冒險主畫面暫停凍結，不再邊跑邊講。</li>
+            <li>拿掉多餘按鈕：標題畫面「序章」按鈕（開始新遊戲本來就自動進序章，重玩在設定）、冒險頁「序章進行中」與「治療藥水」按鈕（回營就補血，藥水只在戰鬥中由戰術使用）；序章期間換區域列也先收起。</li>
+            <li>更新說明移到設定分頁，冒險頁與標題畫面不再放。</li>
+            <li>序章教學引導：第一段劇情後不再直接跳整備——整備畫面一步步帶你去「隊伍」頁排站位（客座友軍 NPC 鎖定不能移動，只有古斯比琪與香卓莉爾可拖拉），再去「戰術」頁用正式戰術編輯器設置；簡單戰術拿掉，之後每場整備都能自由進出站位／戰術頁調整。</li>
+            <li>Pixel 統一尺寸：五人與滅影者改同一高度基準（只留小幅身高差），不再客座整個人大一號；站位頁全身圖同步。</li>
+            <li>新人頭像重裁：卡林、蘿絲瑪莉、赫曼（與滅影者兩人）從原立繪以小臉比例重裁，與定稿三人的頭像比例一致；定稿三人頭像不動。</li>
+          </ul>
           <h3>v0.3.1（2026-12-27）</h3>
           <ul>
             <li>拆檔：敵人戰場圖與行動條臉部頭像從 index 內嵌拆到 assets 資料夾（相對路徑、檔名全小寫），index 只留程式，Space 匯出時內嵌；圖檔位元組不變、存檔格式不變，舊存檔直接相容。</li>
@@ -1793,7 +1879,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.1（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.2（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -2207,7 +2293,7 @@ defaultTactics:[
    不升級、不穿裝備（起始配裝寫死）、不分經驗；makeUnit 共用，guest 旗標在
    序章模組建立時加上。站位由序章整備決定，客座三人不進 formation 存檔。 */
 const GUEST_DEF = [
-{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/img-ab86f12faf.webp", face:"assets/img-ab86f12faf.webp", sprite:"assets/img-6a82c2b594.webp", title:"菲莎牧師（客座友軍）", basicName:"菲莎的治療",
+{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/img-d7ebd51997.webp", face:"assets/img-d7ebd51997.webp", sprite:"assets/img-6a82c2b594.webp", title:"菲莎牧師（客座友軍）", basicName:"菲莎的治療",
 hp:15, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"牧羊長杖", range:"reach", dmgDie:6, twoHanded:true, price:10 },
 attrs:{ str:8, dex:10, con:12, int:12, wis:16, cha:14},
 skills:["divineHeal","hackLongstaff","defend"], allSkills:["divineHeal","hackLongstaff","defend"],
@@ -2217,7 +2303,7 @@ defaultTactics:[
 { cond:"allyLow65", cond2:"none", skill:"divineHeal", target:"lowestAlly", on:true},
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
-{ id:"carlin", name:"卡林", en:"Carlin", avatar:"assets/img-df04862079.webp", face:"assets/img-df04862079.webp", sprite:"assets/img-b0ed9b5baf.webp", title:"德魯伊（客座友軍）", basicName:"砍劈・長杖",
+{ id:"carlin", name:"卡林", en:"Carlin", avatar:"assets/img-e541cb5732.webp", face:"assets/img-e541cb5732.webp", sprite:"assets/img-b0ed9b5baf.webp", title:"德魯伊（客座友軍）", basicName:"砍劈・長杖",
 hp:20, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"橡木長杖", range:"reach", dmgDie:6, twoHanded:true, price:10 },
 attrs:{ str:14, dex:10, con:14, int:10, wis:15, cha:10},
 skills:["hackLongstaff","defend"], allSkills:["hackLongstaff","defend"],
@@ -2226,7 +2312,7 @@ look:{ skin:"#e8b88a", hair:"#5a3a22", hairLong:true, ear:"human", outfit:"#6e4a
 defaultTactics:[
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
-{ id:"hermann", name:"赫曼", en:"Hermann", avatar:"assets/img-8e792b0e4f.webp", face:"assets/img-8e792b0e4f.webp", sprite:"assets/img-53aaddc171.webp", title:"騎士（客座友軍）", basicName:"砍劈・長劍",
+{ id:"hermann", name:"赫曼", en:"Hermann", avatar:"assets/img-7c0d0cd063.webp", face:"assets/img-7c0d0cd063.webp", sprite:"assets/img-53aaddc171.webp", title:"騎士（客座友軍）", basicName:"砍劈・長劍",
 hp:22, dmgDie:8, weapon:{ kind:"weapon", slot:"melee", name:"長劍", range:"close", dmgDie:8, price:10 },
 attrs:{ str:15, dex:10, con:14, int:10, wis:12, cha:11},
 skills:["hackSword","defend"], allSkills:["hackSword","defend"],
@@ -2439,12 +2525,12 @@ wolfDark:{ name:"惡狼", tier:135, hp:8, armor:0, xp:0, gold:0, dex:12, prologu
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"near", defy:"str" }],
   behaviorText:"普通惡狼（深灰毛色，體型比座狼小）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章不給經驗與貨幣" },
 laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:0, gold:0, dex:12, prologue:true, named:true,
-  kind:"shadowbane", behavior:"laetitia", rank:1, sprite:"laetitia", face:"assets/img-e2a4bde8d8.webp", color:"#c8ccd4",
+  kind:"shadowbane", behavior:"laetitia", rank:1, sprite:"laetitia", face:"assets/img-651d1f73cb.webp", color:"#c8ccd4",
   weapons:[{ k:"knightSword", label:"長劍", die:8, range:"reach", defy:"str" }],
   behaviorText:"滅影者前排：高護甲板甲，衝向香卓莉爾與海茵潔；擊倒兩次才撤退（目標是擊暈，不是擊殺）",
   summon:"不呼喚", coord:"劉夫戴格在後排治療支援她", drops:"序章不給經驗與貨幣" },
 leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:0, gold:0, dex:10, prologue:true, named:true,
-  kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/img-b087c5a3e7.webp", color:"#2c3a5a",
+  kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/img-0b94cdf331.webp", color:"#2c3a5a",
   weapons:[{ k:"holyBolt", label:"聖光彈", die:6, range:"far", defy:"dex" }],
   behaviorText:"滅影者後排牧師：治療、加護莉蒂西雅，其餘時間聖光彈遠程攻擊",
   summon:"不呼喚", coord:"莉蒂西雅倒下時把她救起再戰", drops:"序章不給經驗與貨幣" }
@@ -5571,7 +5657,11 @@ function px(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.
 /* --- party battlefield sprites: Joyce 提供的去背透明 PNG（3/4 側面朝右，不翻轉） ---
    三張原圖以同一縮放係數繪製，彼此高度比例照原圖、寬高不拉伸變形；
    圖已裁到貼邊，繪製時四周保留邊距，腳底對齊站位基線。 */
-const HERO_SPRITE_SCALE = 0.30; /* sprite 已縮為原圖 0.45 倍（最高者 Goodspeech 297px → 約 89px），比例照原圖 */
+const HERO_SPRITE_SCALE = 0.30;
+/* v0.3.2 pixel 統一尺寸（Joyce 2026-12-27）：原本三人照原圖縮放（77–89px）、
+   客座三人寫死 92px，站一排整個尺寸不一樣。改為全員同一高度基準，
+   只留小幅身高差：赫曼／卡林 88、古斯比琪／蘿絲瑪莉 86、海茵潔 84、香卓莉爾 80。 */
+const HERO_SPRITE_H = { hermann:88, carlin:88, gus:86, rosemary:86, hai:84, xiang:80, carlinBear:82 };
 const HERO_SPRITES = {};
 function loadHeroSprites(){
   if (typeof PARTY_DEF === "undefined") return;
@@ -5706,8 +5796,8 @@ function drawHeroSprite(u, x, groundY){
   const bob = (G.mode === "walk" || G.mode === "camp") && u.alive && !REDUCED ? Math.abs(Math.sin(G.time*7 + x)) * P * 0.8 : 0;
   const lunge = u.lungeT > 0 ? Math.sin((u.lungeT/0.25) * Math.PI) * P * 3.2 : 0;
   const cx = x + lunge;
-  const h = u._spriteH || rec.img.naturalHeight * HERO_SPRITE_SCALE; /* 客座 pixel 圖以顯示高度為準 */
-  const w = u._spriteH ? h * (rec.img.naturalWidth / rec.img.naturalHeight) : rec.img.naturalWidth * HERO_SPRITE_SCALE;
+  const h = HERO_SPRITE_H[u._spriteKey || u.defId] || u._spriteH || rec.img.naturalHeight * HERO_SPRITE_SCALE;
+  const w = h * (rec.img.naturalWidth / rec.img.naturalHeight);
   const top = groundY - h - bob;
   const baseAlpha = u.alive ? 1 : 0.45;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -5868,7 +5958,7 @@ function drawEnemy(e, x, groundY, P){
   ctx.save();
   if (!e.alive) ctx.globalAlpha = 0.4;
   if (e.kind === "wolf" || e.kind === "shadowbane"){ /* v0.3.0 序章敵圖：惡狼比座狼小一號、滅影者與主角同高 */
-    const hh = e.kind === "wolf" ? 54 * (P / 3.3) : 92 * (P / 4.0);
+    const hh = e.kind === "wolf" ? 54 * (P / 3.3) : (e.defId === "leofdag" ? 90 : 88); /* v0.3.2 滅影者與五人同一高度基準 */
     if (drawEnemySprite(e.sprite, cx, groundY, hh, flash, bob)){ ctx.restore(); return; }
   }
   if (e.kind === "goblin"){ /* 騎兵（含下地）走下方 rider 分支，圖依騎乘狀態切換 */
@@ -6396,7 +6486,7 @@ function drawScene(){
   if (G._prologueActive && window.__prologueGuide){
     const rec = HERO_SPRITES.hai;
     if (rec && rec.ready){
-      const gh = 74, gw = gh * (rec.img.naturalWidth / rec.img.naturalHeight);
+      const gh = 80, gw = gh * (rec.img.naturalWidth / rec.img.naturalHeight);
       ctx.save(); ctx.globalAlpha = 0.96;
       ctx.drawImage(rec.img, 36 - gw/2, GROUND + 26 - gh, gw, gh);
       ctx.restore();
@@ -6495,7 +6585,8 @@ function __updateStatusBar(){
   __updateBadges();
 }
 function __switchMainTab(name){
-  if (G._prologueActive && name !== "adventure"){ log("📖 序章進行中：先完成或跳過序章，才能使用其他分頁（古斯比琪與香卓莉爾的站位／簡單戰術在每場戰鬥前的整備調整）。", "sys"); return; }
+  if (G._prologueActive && name !== "adventure" && !(name === "team" && window.__prologuePrepOpen)){
+    log("📖 序章進行中：先完成或跳過序章，才能使用其他分頁（整備時可到「隊伍」頁排站位、設置戰術）。", "sys"); return; }
   /* 進人物頁自動暫停（v1.8.0）：整理裝備／技能時戰鬥不推進；
      離開人物頁維持暫停，畫面顯示暫停標誌，玩家點畫面或按「繼續」才恢復。 */
   if (name === "character" && (G.mode === "battle" || G.mode === "walk") && !G.paused){
@@ -6514,6 +6605,7 @@ function __switchMainTab(name){
   try{ sessionStorage.setItem("fz_mainTab_session", name); }catch(e){}
   window.scrollTo({top:0, behavior:"instant"});
 }
+function __setTacChar(idx){ __tacChar = idx; if (typeof renderTactics === "function") renderTactics(); }
 function __switchTeamSub(name){
   __teamSub = name;
   document.querySelectorAll("[data-team-sub]").forEach(b=>{ const on=b.dataset.teamSub===name; b.classList.toggle("active",on); b.setAttribute("aria-selected", on?"true":"false"); });
@@ -7395,6 +7487,34 @@ function formationSummary(){
 function renderFormation(msg){
   const board = $("formationBoard");
   if (!board) return;
+  const jr = document.querySelector(".journey-roles");
+  if (jr) jr.style.display = G._prologueActive ? "none" : "";
+  if (G._prologueActive){
+    /* v0.3.2 序章教學站位：五人團六格，客座友軍（NPC）鎖定不能移動，
+       只有古斯比琪與香卓莉爾可拖拉（換位或移到空格），不寫 formation 存檔。 */
+    board.innerHTML = [6, 5, 4, 3, 2, 1].map(slot => {
+      const u = G.party.find(p => p.slot === slot);
+      const tag = slot === 1 ? "最前排" : slot === 6 ? "最後排" : "";
+      const head = '<span class="slot-no pxfont">' + slot + '</span>' + (tag ? '<span class="slot-tag">' + tag + '</span>' : '');
+      if (!u) return '<div class="fslot" data-slot="' + (slot - 1) + '">' + head + '<div class="fempty">空位<br>可拖到這裡</div></div>';
+      const fh = { hermann:118, carlin:118, gus:115, rosemary:115, xiang:107 }[u.defId] || 112;
+      const locked = !!u.guest;
+      return '<div class="fslot occupied" data-slot="' + (slot - 1) + '">' + head +
+        '<button type="button" class="fhero' + (locked ? " locked" : "") + '" data-hero="' + u.defId + '"' + (locked ? ' data-locked="1" aria-disabled="true"' : '') +
+        ' aria-label="' + u.name + '，第 ' + slot + ' 格' + (tag ? '（' + tag + '）' : '') + (locked ? '。客座友軍，站位鎖定不能移動' : '。拖拉調整站位，或用左右方向鍵移動，右鍵往前排') + '">' +
+        '<span class="ffull-wrap"><img class="ffull" style="--fh:' + fh + 'px" src="' + u.sprite + '" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false"></span>' +
+        '<span class="fname">' + u.name + (locked ? '（客座）' : '') + '</span>' +
+        '<span class="fen pxfont">' + u.en.toUpperCase() + '</span>' +
+        '<span class="flv">Lv.' + u.lv + '</span><span class="ftitle">' + u.title + '</span>' +
+        '<span class="fgrip">' + (locked ? '🔒 站位鎖定' : '⠿ 拖拉換位') + '</span>' +
+        '</button></div>';
+    }).join("");
+    const st = $("formationStatus");
+    if (st) st.textContent = msg || ("目前站位：" + G.party.slice().sort((a, b) => a.slot - b.slot)
+      .map(u => "第 " + u.slot + " 格 " + u.name + (u.guest ? "（客座・鎖定）" : "")).join("・") +
+      "。只有古斯比琪與香卓莉爾可以移動。");
+    return;
+  }
   G.formation = normalizeFormation(G.formation);
   /* 顯示方向：敵人從右邊來，前線在右邊——畫面由左到右是第 6→1 格（最右＝第 1 格最前排）。
      formation 陣列本身不變：index 0＝第 1 格最前排、index 5＝第 6 格最後排，存檔格式不動。 */
@@ -7405,7 +7525,7 @@ function renderFormation(msg){
     if (!id) return '<div class="fslot" data-slot="' + i + '">' + head + '<div class="fempty">空位</div></div>';
     const u = G.party.find(p => p.defId === id);
     if (!u) return '<div class="fslot" data-slot="' + i + '">' + head + '<div class="fempty">空位</div></div>';
-    const fh = { gus:118, xiang:103, hai:108 }[u.defId] || 110; /* 全身圖高度照冒險畫面同一縮放比例 */
+    const fh = { gus:115, xiang:107, hai:112 }[u.defId] || 112; /* v0.3.2 與戰場 pixel 同一高度基準 */
     return '<div class="fslot occupied" data-slot="' + i + '">' + head +
       '<button type="button" class="fhero" data-hero="' + u.defId + '" ' +
       'aria-label="' + u.name + '，第 ' + (i + 1) + ' 格' + (tag ? '（' + tag + '）' : '') + '。拖拉調整站位，或用左右方向鍵移動，右鍵往前排">' +
@@ -7486,6 +7606,20 @@ function syncFormationToField(moving, targetSlot){
 }
 function moveFormation(from, to){
   if (from === to || from < 0 || from > 5 || to < 0 || to > 5) return false;
+  if (G._prologueActive){
+    const moving = G.party.find(p => p.slot === from + 1);
+    if (!moving || moving.guest) return false; /* 客座友軍站位鎖定 */
+    const other = G.party.find(p => p !== moving && p.slot === to + 1);
+    if (other && other.guest){
+      renderFormation("🔒 " + other.name + " 是客座友軍，站位鎖定不能移動——古斯比琪與香卓莉爾只能彼此換位，或移到空格。");
+      return false;
+    }
+    if (other){ other.slot = from + 1; other._homeSlot = other.slot; other.x = heroSlotX(other.slot); }
+    moving.slot = to + 1; moving._homeSlot = moving.slot; moving.x = heroSlotX(moving.slot);
+    renderFormation(moving.name + " 移到第 " + (to + 1) + " 格" + (other ? "，與" + other.name + "交換位置" : "") + "。");
+    if (typeof renderPartyCards === "function") renderPartyCards();
+    return true;
+  }
   G.formation = normalizeFormation(G.formation);
   const movingId = G.formation[from];
   if (!movingId) return false;
@@ -7516,6 +7650,11 @@ function moveFormation(from, to){
   board.addEventListener("pointerdown", e => {
     const hero = e.target.closest(".fhero");
     if (!hero) return;
+    if (hero.dataset.locked){
+      const u = G.party.find(p => p.defId === hero.dataset.hero);
+      renderFormation("🔒 " + (u ? u.name : "客座友軍") + " 是客座友軍，站位鎖定不能移動——只有古斯比琪與香卓莉爾可以排站位。");
+      return;
+    }
     if (e.button !== undefined && e.button > 0) return;
     const slotEl = hero.closest(".fslot");
     if (!slotEl) return;
@@ -7634,8 +7773,20 @@ function tacticsWarningCount(u, rows){
 }
 function renderTactics(){
 __renderCharTabs();
+const tpl = $("tacTemplates");
+if (tpl) tpl.style.display = G._prologueActive ? "none" : ""; /* 序章教學：先學手動設置，範本之後再用 */
 $("tactics").innerHTML = G.party.map((u, ci) => { if(ci!==__tacChar) return "";
 ensureTacticsSplit(u);
+if (G._prologueActive && u.guest){
+  const rows = u.tactics.map((r, ri) => '<div class="desc" style="margin-top:6px"><b>A' + (ri + 1) + '：若「' + condLabel(r.cond) + '」→ 用「' +
+    moveName(u, r.skill) + '」對「' + (TARGET_LABEL[r.target] || r.target) + '」</b></div>').join("") +
+    (u.reactions || []).map((r, ri) => '<div class="desc" style="margin-top:6px"><b>R' + (ri + 1) + '（反應）：若「' + condLabel(r.cond) + '」→ 用「' +
+    moveName(u, r.skill) + '」對「' + (TARGET_LABEL[r.target] || r.target) + '」</b></div>').join("");
+  return '<div class="tac-char"><h3 class="pxfont"><img class="tavatar" src="' + u.avatar + '" alt="">' + u.name +
+    ' <span class="en">' + u.en.toUpperCase() + '</span> <small>' + u.title + '</small></h3>' +
+    '<div class="fallback-hint">🔒 ' + u.name + '是客座友軍：固定戰術、無操縱權，不能改。序章只能設置古斯比琪與香卓莉爾的戰術——點上方她們的名字切換。</div>' +
+    rows + '</div>';
+}
 const rowHTML = (list, isReact) => list.map((r, ri) => {
 if (!r.cond2) r.cond2 = "none";
 const sk = SKILLS[r.skill];
@@ -7682,7 +7833,7 @@ const fallbackHint = hasFallback? "": '<div class="fallback-hint">💡 建議最
 const reactEmpty = u.reactions.length? "": '<div class="react-empty">尚未排反應技。保衛是基本 move、有得選不預設：按右邊新增，設定只保衛誰、什麼情況才擋（前面的人擋後面的人）。面對危險是自動反應，不用排。香卓莉爾學會法術防禦後預設自動觸發，也可在此排規則改條件。</div>';
 const optDirty = !!G.optimizer.dirtyByHero[u.defId];
 const optPreviewWarn = (typeof optimizerGenerate === "function") ? tacticsWarningCount(u, optimizerGenerate(u)) : 0;
-const optBar = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;background:var(--panel3);border:1.5px dashed var(--line-dark);padding:7px 9px"><b style="font-size:13.5px">一鍵最佳化</b><span style="font-size:12px;color:var(--ink-soft)">依已學技能自動排一組 ' + optPreviewWarn + ' 警告的主動戰術（反應區不動；目前這組 ' + tacticsWarningCount(u, u.tactics) + ' 警告）</span>' +
+const optBar = G._prologueActive ? "" : '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;background:var(--panel3);border:1.5px dashed var(--line-dark);padding:7px 9px"><b style="font-size:13.5px">一鍵最佳化</b><span style="font-size:12px;color:var(--ink-soft)">依已學技能自動排一組 ' + optPreviewWarn + ' 警告的主動戰術（反應區不動；目前這組 ' + tacticsWarningCount(u, u.tactics) + ' 警告）</span>' +
 '<button class="btn small" data-opt="' + ci + '">✨ 最佳化' + (optDirty ? '<span class="optdot">新技能</span>' : '') + '</button>' +
 (G.optimizer.backup[u.defId] ? '<button class="btn small" data-optundo="' + ci + '">↩ 還原最佳化前</button>' : '') + '</div>';
 const book = u.allSkills.map(k => '<div>・<b>' + moveName(u, k) + '</b>' + (isSkillAvailable(u, k)? "": "（未學會）") + '：' + SKILLS[k].desc + '</div>').join("");
@@ -8128,8 +8279,11 @@ function syncControls(){
   if (typeof syncTestHerbBadge === "function") syncTestHerbBadge();
   if (typeof syncDebugBadge === "function") syncDebugBadge(); /* v0.2.11 WCT-035 debug 紅標常駐同步 */
   const inField = G.mode === "walk" || G.mode === "battle";
+  $("btnGo").style.display = G._prologueActive ? "none" : "";
+  $("btnCamp").style.display = G._prologueActive ? "none" : "";
+  const zb = $("zoneBar"); if (zb) zb.style.display = G._prologueActive ? "none" : "";
   $("btnGo").disabled = inField || G.mode === "wipe" || G._prologueActive;
-  $("btnGo").textContent = G._prologueActive ? "📖 序章進行中" : !G.prologueDone && G.mode === "camp" ? "📖 進入序章" : G.mode === "camp" ? "▶ 出發冒險" : "▶ 冒險中…";
+  $("btnGo").textContent = !G.prologueDone && G.mode === "camp" ? "📖 進入序章" : G.mode === "camp" ? "▶ 出發冒險" : "▶ 冒險中…";
   const proDlgOpen = G._prologueActive && document.getElementById("prologueOverlay") &&
     document.getElementById("prologueOverlay").classList.contains("show");
   $("btnPause").disabled = !inField || !!proDlgOpen;
@@ -8757,7 +8911,7 @@ function _resetInPlace(autoStart){
     _resetting = false;
     ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
      "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
-     "syncControls","updateHerbBtn","renderBonds","renderSupplyDue","renderCodex"].forEach(fn => {
+     "syncControls","renderBonds","renderSupplyDue","renderCodex"].forEach(fn => {
       if (typeof window[fn] === "function"){ try { window[fn](); } catch(e){} }
     });
     try { drawScene(); } catch(e){}
@@ -8823,7 +8977,6 @@ G.supplies.atk = 0; G.supplies.hp = 0; G.supplies.spd = 0;
 G.healCharges = 0; G.healPurchases = 0;
 G.party.forEach(u => refreshMax(u));
 renderSupplies();
-updateHerbBtn();
 }
 function renderSupplies(){
   const el = $("supplies");
@@ -8979,7 +9132,7 @@ function dbgClearBattle(){
 function dbgRerenderAll(){
   ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
    "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
-   "renderCodex","renderBonds","syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
+   "renderCodex","renderBonds","syncControls","__renderCharTabs"].forEach(fn => {
     if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} }
   });
   syncPartyPositions();
@@ -9763,7 +9916,6 @@ $("debugPanel").addEventListener("click", (ev) => {
     const hai = G.party.find(u => u.defId === "hai");
     if (hai) hai.herbs = Math.max(hai.herbs || 0, HERB_CAP);
     dbgLog("消耗品補滿：口糧 " + RATION_CAP + "/" + RATION_CAP + "、藥水每人至少 3 瓶、解毒劑每人至少 3 份、藥草 " + HERB_CAP + "/" + HERB_CAP + "、箭矢 " + AMMO_CAP + " 份。");
-    if (typeof updateHerbBtn === "function") updateHerbBtn();
   } else if (act === "runSuppliesMax"){
     G.supplies.atk = 3; G.supplies.hp = 3; G.supplies.spd = 3;
     G.party.forEach(u => refreshMax(u));
@@ -9796,7 +9948,7 @@ $("btnManualLoad").addEventListener("click", () => {
   catch(e){ updateSaveNote("⚠ 讀檔失敗（" + ((e && e.message) || e) + "），目前進度未更動。"); return; }
   ["renderTactics","renderUpgrades","renderRelics","renderZoneTabs","renderPartyCards","renderStats",
    "renderSkillTree","renderCharacter","renderFormation","renderSupplies","renderAltar","renderSettings",
-   "renderDebug","syncControls","updateHerbBtn","__renderCharTabs"].forEach(fn => {
+   "renderDebug","syncControls","__renderCharTabs"].forEach(fn => {
     if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} }
   });
   updateSaveNote();
@@ -9807,27 +9959,8 @@ $("btnGoTitle").addEventListener("click", () => {
   location.reload();
 });
 
-/* ---------------- 緊急草藥使用（遠征中） ---------------- */
-function updateHerbBtn(){
-const b = $("btnHerb");
-if (!b) return;
-const hurt = G.party.some(u => u.hp < u.maxHp);
-b.textContent = "🧪 治療藥水 ×" + totalPotions();
-b.disabled = G._prologueActive || !(totalPotions() > 0 && hurt && (G.mode === "walk" || G.mode === "battle"));
-}
-$("btnHerb").addEventListener("click", () => withLogOrder(() => {
-const holder = G.party.filter(u => (u.potions || 0) > 0).sort((a,b) => (b.potions||0) - (a.potions||0))[0];
-if (!holder) return;
-const targets = G.party.filter(u => u.hp < u.maxHp).sort((a,b) => a.hp/a.maxHp - b.hp/b.maxHp);
-if (!targets.length) return;
-holder.potions--;
-const t = targets[0];
-const real = healUnit(holder, t, rollDice(2, 4).total + 2, "藥水");
-sfx("heal");
-log("🧪 使用" + holder.name + "的治療藥水：<b>" + t.name + "</b> 回復 " + real + " HP（" + holder.name + "剩 " + holder.potions + " 瓶）。", "good");
-renderSupplies(); updateHerbBtn(); scheduleSave();
-}));
-
+/* v0.3.2：治療藥水手動按鈕拿掉（Joyce 2026-12-27）——回營就補血，
+   戰鬥外手動喝藥水沒有意義；藥水只在戰鬥中由戰術「喝藥水」使用。 */
 /* ---------------- 回營（自動回營開關共用） ---------------- */
 function goCamp(auto){ returnToCamp(auto); }
 
@@ -9956,7 +10089,7 @@ _safeRender("戰術", renderTactics); _safeRender("強化", renderUpgrades); _sa
 _safeRender("區域", renderZoneTabs); _safeRender("隊伍卡", renderPartyCards); _safeRender("統計", renderStats);
 _safeRender("技能樹", renderSkillTree); _safeRender("人物詳細", renderCharacter); _safeRender("隊伍編輯", renderFormation);
 _safeRender("補給", renderSupplies); _safeRender("祭壇", renderAltar); _safeRender("設定", renderSettings);
-_safeRender("控制列", syncControls); _safeRender("藥水鈕", updateHerbBtn); _safeRender("羈絆", renderBonds);
+_safeRender("控制列", syncControls); _safeRender("羈絆", renderBonds);
 _safeRender("補給選擇", renderSupplyDue); _safeRender("站位", syncPartyPositions); _safeRender("隊伍卡", renderPartyCards);
 if (_hadSave) log("▶ 存檔已接上：在營地按「出發冒險」即可續行。", "sys");
 if (window.__debugSession) log("🧪 [DEBUG] 測試模式開啟（#debug=1）：目前使用獨立測試存檔槽，正常存檔完全不讀不寫；情境編號 " + _dbgScenario + "，每條紀錄都會標示。工具在「設定 → Debug 測試模式」面板；拿掉網址 #debug=1 即回正常進度。", "bad");
@@ -9971,39 +10104,41 @@ if (window.__showTitleScreen) window.__showTitleScreen();
 setInterval(() => {
   const sig = G.gold + "|" + G.stardust + "|" + G.supplies.atk + "," + G.supplies.hp + "," + G.supplies.spd + "|" + G.healCharges + "|" + G.altar.hp + "," + G.altar.atk + "," + G.altar.xp + "," + G.altar.shards + "|" + G.mode;
   if (sig !== renderSupplies._sig){ renderSupplies._sig = sig; renderSupplies(); renderAltar(); }
-  updateHerbBtn();
-}, 700);
+  }, 700);
 </script>
 
 <script>
 "use strict";
 /* ================================================================
-   v0.3.0 序章《崖上的白斗篷》第一批工程
-   新遊戲先進序章（可跳過、可重玩），完成或跳過解鎖低語霧林；
-   不給經驗與貨幣。古斯比琪、香卓莉爾可操控（整備調站位＋簡單戰術），
-   蘿絲瑪莉、卡林、赫曼客座友軍固定戰術無操縱權，海茵潔嚮導支援不佔格。
+   序章《崖上的白斗篷》（v0.3.0 第一批；v0.3.2 對話與教學改版，Joyce 2026-12-27）
+   新遊戲先進序章（可跳過、設定可重玩），完成或跳過解鎖低語霧林；
+   不給經驗與貨幣。古斯比琪、香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼
+   客座友軍固定戰術無操縱權，海茵潔嚮導支援不佔格。
    九段對話（揭榜、勒當日、夜營告白、狼群溝通、特莎康復、滅影者、擋劍、自首、
-    尾聲拆夥；底部對話框、頭像亮暗、自動／快轉／跳過，系統提示分開）＋
-   三場戰鬥（惡狼 2/4/6、哥布林 3/5/7 盾矛指揮、滅影者擊倒莉蒂西雅兩次）。
-   序章期間不寫存檔；結束還原原進度（簡單戰術選擇保留）。
+    尾聲拆夥；全屏大立繪＋大字對話框＋分段場景背景，對話時冒險主畫面暫停凍結，
+    自動／快轉／跳過，系統提示分開）＋三場戰鬥（惡狼 2/4/6、哥布林 3/5/7
+    盾矛指揮、滅影者擊倒莉蒂西雅兩次）。第一場戰鬥前教學引導：到隊伍頁
+    排站位（客座 NPC 鎖定，只有古斯比琪／香卓莉爾可移動）→ 到戰術頁用
+    正式戰術編輯器設置（簡單戰術已拿掉）。
+   序章期間不寫存檔；結束還原原進度（古斯比琪／香卓莉爾戰術設置保留）。
    ================================================================ */
 (function(){
 const CAST = {
-  gus:{ name:"古斯比琪", face:"assets/img-34100091c1.webp" },
-  xiang:{ name:"香卓莉爾", face:"assets/img-573787cf1a.webp" },
-  hai:{ name:"海茵潔", face:"assets/img-cd266ca53f.webp" },
-  rosemary:{ name:"蘿絲瑪莉", face:"assets/img-ab86f12faf.webp" },
-  carlin:{ name:"卡林", face:"assets/img-df04862079.webp" },
-  hermann:{ name:"赫曼", face:"assets/img-8e792b0e4f.webp" },
-  laetitia:{ name:"莉蒂西雅", face:"assets/img-e2a4bde8d8.webp" },
-  leofdag:{ name:"劉夫戴格", face:"assets/img-b087c5a3e7.webp" },
+  gus:{ name:"古斯比琪", face:"assets/img-34100091c1.webp", portrait:"assets/img-1eafc94d91.webp", pos:"50%" },
+  xiang:{ name:"香卓莉爾", face:"assets/img-573787cf1a.webp", portrait:"assets/img-f465106a15.webp", pos:"55%" },
+  hai:{ name:"海茵潔", face:"assets/img-cd266ca53f.webp", portrait:"assets/img-8b6c4ed5a9.webp", pos:"62%" },
+  rosemary:{ name:"蘿絲瑪莉", face:"assets/img-d7ebd51997.webp", portrait:"assets/img-0ee1760b9e.webp", pos:"40%" },
+  carlin:{ name:"卡林", face:"assets/img-e541cb5732.webp", portrait:"assets/img-63a3012d1f.webp", pos:"50%" },
+  hermann:{ name:"赫曼", face:"assets/img-7c0d0cd063.webp", portrait:"assets/img-9ac2e1f80f.webp", pos:"60%" },
+  laetitia:{ name:"莉蒂西雅", face:"assets/img-651d1f73cb.webp", portrait:"assets/img-93ec3bf642.webp", pos:"50%" },
+  leofdag:{ name:"劉夫戴格", face:"assets/img-0b94cdf331.webp", portrait:"assets/img-fdd3058bde.webp", pos:"60%" },
   tessa:{ name:"特莎", medal:"莎" },
   ambulus:{ name:"安布盧斯", medal:"安" },
   narrator:{ name:"", medal:"📖" }
 };
 const FIVE = ["hermann","carlin","gus","rosemary","xiang"];
 const DIALOGUES = {
-  reveal:{ scene:"貝通內・公告欄前", cast:FIVE, tint:"", lines:[
+  reveal:{ scene:"貝通內・公告欄前", cast:FIVE, tint:"", bg:"tavern", lines:[
     ["narrator","商隊護送結束，五人站在公告欄前。古斯比琪手上，已經多了一張撕下來的榜單。"],
     ["hermann","商隊的錢剛到手，妳手上那張又是什麼？"],
     ["gus","好消息！口袋湖採一籃白斗篷草，三百盾尼！"],
@@ -10016,9 +10151,9 @@ const DIALOGUES = {
     ["rosemary","妳請的，是大家的錢。"],
     ["gus","所以才要大家一起吃啊！"],
     ["narrator","魯易在旁邊提了一句：塔萊那邊最近不太平，菲莉西雅這個名字，最好別隨便打聽。五人沒把這句話放在心上。"],
-    { sys:"點選「出發」開始遠征。隊伍會自動前進，遇敵時自動戰鬥；戰鬥前可在整備畫面調整古斯比琪與香卓莉爾的站位和簡單戰術。" }
+    { sys:"接下來會一步步教你：先到「隊伍」頁排站位，再到「戰術」頁設置古斯比琪與香卓莉爾的戰術，然後開戰。隊伍會自動前進、遇敵自動戰鬥，你的工作是事前把站位與戰術排好。" }
   ]},
-  ledang:{ scene:"勒當日・村口", cast:FIVE.concat(["hai"]), tint:"", lines:[
+  ledang:{ scene:"勒當日・村口", cast:FIVE.concat(["hai"]), tint:"", bg:"village", lines:[
     ["narrator","幾天後，五人抵達山腳下的村子勒當日。村裡的氣氛，比山路還要沉。"],
     ["rosemary","特莎閉門不出，草藥師赫伯外出求援……這村子發生了什麼事？"],
     ["hai","特莎的臉，一夜之間就變了。大家都說是詛咒。"],
@@ -10031,7 +10166,7 @@ const DIALOGUES = {
     ["gus","走吧走吧！救人要緊，錢的事路上再說！"],
     { sys:"海茵潔以嚮導身分同行：不佔站位格，戰鬥中自動以藥草支援隊伍。藥草與治療是隊伍續戰的關鍵。" }
   ]},
-  confession:{ scene:"山路夜營・營火邊", cast:FIVE.concat(["hai"]), tint:"night", lines:[
+  confession:{ scene:"山路夜營・營火邊", cast:FIVE.concat(["hai"]), tint:"night", bg:"nightcamp", lines:[
     ["narrator","採到白斗篷草的夜裡，海茵潔坐在營火邊，很久沒有說話。"],
     ["hai","特莎的醜貌……是我下的詛咒。用黑魔法。"],
     ["xiang","妳學過黑魔法？"],
@@ -10044,7 +10179,7 @@ const DIALOGUES = {
     ["hai","……謝謝你們。"],
     { sys:"營地休息可恢復狀態。人物之間的關係會在旅途中慢慢改變——先記住他們彼此是怎麼說話的。" }
   ]},
-  tessa:{ scene:"勒當日・特莎家", cast:FIVE.concat(["hai","tessa","ambulus"]), tint:"", lines:[
+  tessa:{ scene:"勒當日・特莎家", cast:FIVE.concat(["hai","tessa","ambulus"]), tint:"", bg:"home", lines:[
     ["narrator","返村後，海茵潔以白斗篷草藥茶掩護，悄悄解除了詛咒。"],
     ["tessa","我的臉……恢復了？真的恢復了！"],
     ["ambulus","特莎！太好了……海茵潔，謝謝妳，謝謝你們大家！"],
@@ -10053,7 +10188,7 @@ const DIALOGUES = {
     ["rosemary","古斯比琪，先把榜單的報酬結清再說。"],
     ["narrator","就在眾人鬆一口氣時，村外傳來馬蹄聲。兩個披著斗篷的人，停在了路口。"]
   ]},
-  shadowbane:{ scene:"勒當日・村外山路", cast:FIVE.concat(["hai","laetitia","leofdag"]), tint:"dusk", lines:[
+  shadowbane:{ scene:"勒當日・村外山路", cast:FIVE.concat(["hai","laetitia","leofdag"]), tint:"dusk", bg:"road", lines:[
     ["laetitia","黑魔法的痕跡還沒散。施術者，就是妳吧。"],
     ["leofdag","滅影者辦事。海茵潔，跟我們走一趟。"],
     ["hai","我……"],
@@ -10064,7 +10199,7 @@ const DIALOGUES = {
     ["carlin","我的獸群，退後。前面交給我。"],
     { sys:"特殊勝利條件：保護海茵潔，擊倒莉蒂西雅兩次讓她撤退——目標是擊暈，不是擊殺。她的板甲護甲很高，古斯比琪的增傷合音能讓香卓莉爾的魔法飛彈打得更痛；劉夫戴格會在後排治療她。" }
   ]},
-  surrender:{ scene:"勒當日・營地", cast:FIVE.concat(["hai"]), tint:"dusk", lines:[
+  surrender:{ scene:"勒當日・營地", cast:FIVE.concat(["hai"]), tint:"dusk", bg:"campdusk", lines:[
     ["narrator","滅影者撤退後，海茵潔把一切都說了出來。"],
     ["hai","教我黑魔法的老師，是個受傷的女子，自稱菲莉西雅。她試圖喚醒我的仇恨，讓我恨特莎、恨這個村子。"],
     ["xiang","菲莉西雅……魯易提過這個名字。"],
@@ -10073,7 +10208,7 @@ const DIALOGUES = {
     ["rosemary","把告別信也帶上。該說的話，一句都不要少。"],
     ["hai","嗯。這次，我不逃了。"]
   ]},
-  finale:{ scene:"尾聲・拆夥與成團", cast:["rosemary","carlin","hermann","gus","xiang","hai"], tint:"", lines:[
+  finale:{ scene:"尾聲・拆夥與成團", cast:["rosemary","carlin","hermann","gus","xiang","hai"], tint:"", bg:"forest", lines:[
     ["narrator","之後的日子像蒙太奇一樣掠過：海茵潔自首、獲釋；菲莉西雅被捕；五人領了三百盾尼的報酬。"],
     ["rosemary","我要離開了。你們兩個，別再亂揭榜了。"],
     ["carlin","我和赫曼去塔萊。那邊的獸群在等我。"],
@@ -10082,23 +10217,23 @@ const DIALOGUES = {
     ["hai","我……可以嗎？"],
     ["xiang","當然。還有，我教你和古斯比琪法術——從最基礎的開始。"],
     ["narrator","三人站在低語霧林的入口。白斗篷旅團的故事，從這裡正式開始。"],
-    { sys:"序章完成：低語霧林已解鎖。海茵潔正式入隊，之後可在「隊伍」調整三人站位與戰術；序章可從設定或標題畫面重玩，不給經驗與貨幣。" }
+    { sys:"序章完成：低語霧林已解鎖。海茵潔正式入隊，之後可在「隊伍」調整三人站位與戰術；序章可從設定重玩，不給經驗與貨幣。" }
   ]}
 };
 const BATTLES = {
-  wolves:{ title:"夜營狼群", tint:"night", guide:false,
+  wolves:{ title:"夜營狼群", tint:"night", guide:false, bg:"nightcamp",
     objective:"擊退飢餓狼群（三波：2／4／6 隻）",
     sys:"自動戰鬥會照戰術執行：頭上的字是下一個行動，行動條跑滿就出手。可用暫停與倍速觀察。古斯比琪守護後排、香卓莉爾的魔法飛彈必中。",
     waves:[["wolfLight","wolfBrown"],
            ["wolfLight","wolfBrown","wolfDark","wolfLight"],
            ["wolfBrown","wolfDark","wolfLight","wolfBrown","wolfDark","wolfLight"]] },
-  goblins:{ title:"山路哥布林", tint:"", guide:true,
+  goblins:{ title:"山路哥布林", tint:"", guide:true, bg:"forest",
     objective:"繞路被哥布林斥候發現（三波：3／5／7 隻）",
-    sys:"哥布林會投石、撒網，弓手射後排。第一次設定目標優先序：香卓莉爾可改成優先打弓手。第三波盾矛衛兵是指揮者——有他指揮，哥布林會集火被網住的人。波間蘿絲瑪莉與海茵潔只做少量治療。",
+    sys:"哥布林會投石、撒網，弓手射後排。開戰前可到「隊伍 → 戰術」把香卓莉爾的魔法飛彈目標改成優先打弓手。第三波盾矛衛兵是指揮者——有他指揮，哥布林會集火被網住的人。波間蘿絲瑪莉與海茵潔只做少量治療。",
     waves:[["g135SlingSpear","g135SlingSpear","g135SlingSword"],
            ["g135SlingSpear","g135SlingSpear","g135Bow","g135NetBlade","g135NetSpear"],
            ["g135SlingSpear","g135SlingSpear","g135Bow","g135Bow","g135NetBlade","g200SlingBlade","g600ShieldSpear"]] },
-  shadow:{ title:"滅影者追趕", tint:"dusk", guide:true,
+  shadow:{ title:"滅影者追趕", tint:"dusk", guide:true, bg:"road",
     objective:"保護海茵潔，擊倒莉蒂西雅兩次（第二次她將撤退）",
     sys:"莉蒂西雅高護甲前排、劉夫戴格後排治療。古斯比琪增傷合音＋香卓莉爾魔法飛彈是主要擊倒手段；劉夫戴格有神眼加護，先專心擊倒莉蒂西雅。",
     waves:[["laetitia","leofdag"]] }
@@ -10142,7 +10277,8 @@ const XIANG_PRESETS = {
 const P = { active:false, step:0, seg:null, line:0, auto:false, fast:false, timer:null,
   battle:null, wave:0, snapshot:null, guide:false, transition:false,
   laetitiaDowns:0, reviveT:0, wolfTalk:false, blockDone:false,
-  guideT:0, skipArmed:false, mini:null, gusPreset:"support", xiangPreset:"lowest" };
+  guideT:0, skipArmed:false, mini:null, gusPreset:"support", xiangPreset:"lowest",
+  tutorialDone:false, prepOpen:false, teachStep:0 };
 window.__prologue = P;
 const $id = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -10228,7 +10364,7 @@ function restore(){
   trio.forEach(u => {
     const saved = sn.heroes[u.defId]; if (!saved) return;
     Object.keys(saved).forEach(k => {
-      if ((u.defId === "gus" || u.defId === "xiang") && (k === "tactics" || k === "reactions")) return; /* 簡單戰術選擇保留 */
+      if ((u.defId === "gus" || u.defId === "xiang") && (k === "tactics" || k === "reactions")) return; /* 序章設置的戰術保留 */
       u[k] = clone(saved[k]);
     });
     u.alive = true; u.gauge = 0; u.pending = null; u._homeSlot = null; u._spriteKey = null; u._spriteH = null;
@@ -10243,7 +10379,6 @@ function restore(){
 function renderAll(){
   ["renderPartyCards","renderZoneTabs","syncControls","renderStats","renderTactics","renderCharacter","renderFormation","renderSkillTree"]
     .forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} } });
-  if (typeof updateHerbBtn === "function") updateHerbBtn();
   const st = $id("prologueState");
   if (st) st.textContent = G.prologueDone
     ? "序章已完成（或跳過）：低語霧林已解鎖。重玩序章不給經驗與貨幣，結束後原進度原樣接回。"
@@ -10256,6 +10391,8 @@ function startPrologue(){
   P._haiRef = hero("hai");
   P.active = true; G._prologueActive = true;
   P.step = 0; P.auto = false; P.fast = false; setSkipArmed(false); P.guide = false;
+  P.tutorialDone = false; P.prepOpen = false; P.teachStep = 0; window.__prologuePrepOpen = false;
+  hideGuideBar();
   window.__prologueGuide = false;
   setupParty();
   G.mode = "camp"; G.paused = false; G.enemies = []; G.summons = []; G.projectiles = [];
@@ -10273,13 +10410,14 @@ function finishPrologue(skipped){
   setSkipArmed(false); /* 三處跳過按鈕標籤還原 */
   P.seg = null; P.mini = null;
   P.active = false; G._prologueActive = false; P.guide = false; window.__prologueGuide = false;
+  P.prepOpen = false; window.__prologuePrepOpen = false; hideGuideBar();
   $id("prologueOverlay").classList.remove("show");
   setTint("");
   restore();
   G.prologueDone = true;
   hud(null);
   log(skipped
-    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。序章可從設定或標題畫面重玩。"
+    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。序章可從設定重玩。"
     : "📖 序章《崖上的白斗篷》完成：三人成團，低語霧林解鎖！在營地按「出發冒險」正式出發。", "good");
   renderAll();
   if (typeof saveGame === "function") saveGame();
@@ -10305,25 +10443,36 @@ function runStep(){
   }
   renderAll();
 }
-/* ---------- 對話 ---------- */
+/* ---------- 對話（v0.3.2：全屏大立繪＋大字＋分段背景；對話時主畫面暫停） ---------- */
+function setSceneBg(bg){
+  const el = $id("proBg");
+  if (el) el.className = "pro-bg bg-" + (bg || "forest");
+}
 function castHTML(cast, speaker){
   return cast.map(id => {
     const c = CAST[id]; if (!c) return "";
-    const face = c.face ? '<img src="' + c.face + '" alt="">' : '<div class="pc-medal">' + c.medal + '</div>';
-    return '<div class="pc' + (id === speaker ? " on" : "") + '">' + face + '<span>' + (c.name || "旁白") + '</span></div>';
+    const pic = c.portrait ? '<img src="' + c.portrait + '" alt="' + c.name + '立繪" style="object-position:' + (c.pos || "50%") + ' top">'
+      : '<div class="pc-medal">' + c.medal + '</div>';
+    return '<div class="pc' + (id === speaker ? " on" : "") + '">' + pic + '<span>' + (c.name || "旁白") + '</span></div>';
   }).join("");
 }
 function showDialogue(seg, onDone){
   P.seg = seg; P.line = 0; P.mini = onDone;
+  G.paused = true; /* 對話時冒險主畫面暫停凍結（Joyce 2026-12-27） */
+  setSceneBg(seg.bg);
+  $id("proScene").hidden = false;
   $id("proPrep").hidden = true; $id("proBox").hidden = false; $id("proCast").hidden = false; $id("proCtl").hidden = false;
+  $id("proCast").classList.toggle("many", (seg.cast || []).length > 6);
   $id("prologueOverlay").classList.add("show");
   drawLine();
+  if (typeof syncControls === "function") syncControls();
 }
 function drawLine(){
   const seg = P.seg; if (!seg) return;
   const line = seg.lines[P.line];
   if (!line){ endDialogue(); return; }
   $id("proScene").textContent = seg.scene || "";
+  $id("proCast").classList.toggle("no-speaker", !!line.sys || line[0] === "narrator");
   if (line.sys){
     $id("proCast").innerHTML = castHTML(seg.cast, null);
     const sys = $id("proSys"); sys.innerHTML = "<b>系統提示</b>　" + line.sys; sys.classList.add("show");
@@ -10342,7 +10491,7 @@ function scheduleAdvance(){
   clearTimer();
   if (!P.seg) return;
   if (P.fast) P.timer = setTimeout(advance, 150);
-  else if (P.auto) P.timer = setTimeout(advance, 2800);
+  else if (P.auto) P.timer = setTimeout(advance, 3200);
 }
 function advance(){
   if (!P.seg) return;
@@ -10356,60 +10505,97 @@ function endDialogue(){
   const done = P.mini; P.seg = null; P.mini = null;
   $id("prologueOverlay").classList.remove("show");
   $id("proSys").classList.remove("show");
-  if (done) done();
+  if (done) done(); /* 戰鬥中插話的回呼會解除暫停；段落對話接整備／下一段，維持暫停 */
 }
-/* ---------- 整備 ---------- */
-function slotButtons(who){
-  const u = hero(who);
-  return [3,5,6].map(sl => '<button type="button" class="btn small' + (u.slot === sl ? " on" : "") +
-    '" data-pro-slot="' + who + ":" + sl + '">第 ' + sl + ' 格</button>').join("");
-}
-function presetOptions(presets, cur){
-  return Object.keys(presets).map(k => '<option value="' + k + '"' + (k === cur ? " selected" : "") + '>' + presets[k].label + '</option>').join("");
-}
+/* ---------- 整備＋教學引導（v0.3.2，Joyce 2026-12-27） ----------
+   不再用簡單戰術混過去：整備畫面引導玩家去「隊伍」頁排站位（客座 NPC
+   鎖定，只有古斯比琪／香卓莉爾可移動），再去「戰術」頁用正式戰術編輯器
+   設置。第一場戰鬥前教學必走（可跳過教學），之後整備可自由進出兩頁。 */
 function showPrep(b, retry){
   resetPartyForBattle(false); /* 站位回到整備預設格，上一場塌格不帶進整備顯示 */
+  P.prepOpen = true; window.__prologuePrepOpen = true;
+  G.paused = true; /* 整備期間主畫面暫停 */
+  hideGuideBar();
+  setSceneBg(b.bg);
+  $id("proScene").hidden = true;
   $id("proBox").hidden = true; $id("proCast").hidden = true; $id("proCtl").hidden = true;
   $id("proSys").classList.remove("show");
+  const needTeach = P.battle === "wolves" && !P.tutorialDone && !retry;
   const prep = $id("proPrep"); prep.hidden = false;
   prep.innerHTML =
-    '<h3 class="pxfont">' + (retry ? "重新整隊・" : "整備・") + b.title + '</h3>' +
+    '<h3>' + (retry ? "重新整隊・" : "整備・") + b.title + '</h3>' +
     '<p class="pp-obj">目標：' + b.objective + '。' + (retry ? "主角倒下不扣資源，整隊後重試這一場。" : "") + '</p>' +
     '<p class="pp-sys"><b>系統提示</b>　' + b.sys + '</p>' +
-    '<div class="pp-grid">' +
-      '<div class="pp-card"><h4>古斯比琪（可操控）</h4>' +
-        '<div class="pp-row">站位 ' + slotButtons("gus") + '</div>' +
-        '<div class="pp-row">簡單戰術 <select id="proGusPreset" aria-label="古斯比琪簡單戰術">' + presetOptions(GUS_PRESETS, P.gusPreset) + '</select></div></div>' +
-      '<div class="pp-card"><h4>香卓莉爾（可操控）</h4>' +
-        '<div class="pp-row">站位 ' + slotButtons("xiang") + '</div>' +
-        '<div class="pp-row">簡單戰術 <select id="proXiangPreset" aria-label="香卓莉爾簡單戰術">' + presetOptions(XIANG_PRESETS, P.xiangPreset) + '</select></div></div>' +
+    '<p class="pp-guest">目前站位：' + G.party.slice().sort((a, c) => a.slot - c.slot)
+      .map(u => "第 " + u.slot + " 格 " + u.name + (u.guest ? "（客座・鎖定）" : "")).join("、") +
+      '。客座友軍固定站位與戰術、無操縱權' + (P.guide ? "；海茵潔嚮導支援，不佔格" : "") +
+      '。古斯比琪與香卓莉爾的站位與戰術由你設置。</p>' +
+    '<div class="pp-teach">' +
+      '<button class="btn' + (needTeach ? " primary" : "") + '" id="proTeachFormation" type="button">👥 ' +
+        (needTeach ? "開始教學：去隊伍頁排站位" : "去隊伍頁排站位") + '</button>' +
+      '<button class="btn" id="proTeachTactics" type="button">📜 去戰術頁設置戰術</button>' +
     '</div>' +
-    '<p class="pp-guest">客座友軍（固定戰術、無操縱權）：赫曼守第 1 格保衛隊友、卡林第 2 格前排作戰' +
-      (P.battle === "wolves" ? "（第三波變棕熊）" : "（棕熊形態）") +
-      '、蘿絲瑪莉第 4 格治療優先。' + (P.guide ? "海茵潔嚮導支援，不佔格。" : "") +
-      '站位第 1 格最靠敵人；古斯比琪與香卓莉爾可在第 3／5／6 格之間換位。</p>' +
-    '<div class="pro-ctl"><button class="btn primary" id="proStartBattle" type="button">⚔ 開戰</button>' +
+    (needTeach ? '<p class="pp-note">第一次整備先走教學：排站位 → 設置戰術 → 開戰。走完或跳過教學後就能開戰。</p>' : '') +
+    '<div class="pro-ctl"><button class="btn primary" id="proStartBattle" type="button"' +
+      (needTeach ? ' disabled title="先完成教學，或跳過教學"' : '') + '>⚔ 開戰</button>' +
+    (needTeach ? '<button class="btn small" id="proSkipTeach" type="button">跳過教學</button>' : '') +
     '<span class="spacer"></span><button class="btn small" id="proPrepSkip" type="button">跳過序章</button></div>';
   $id("prologueOverlay").classList.add("show");
-  prep.querySelectorAll("[data-pro-slot]").forEach(btn => btn.addEventListener("click", () => {
-    const parts = btn.dataset.proSlot.split(":");
-    setHeroSlot(parts[0], +parts[1]);
-    showPrep(b, retry);
-  }));
-  $id("proGusPreset").addEventListener("change", (e) => { P.gusPreset = e.target.value; applyPreset("gus", P.gusPreset); log("📖 古斯比琪簡單戰術：" + GUS_PRESETS[P.gusPreset].label + "。", "sys"); });
-  $id("proXiangPreset").addEventListener("change", (e) => { P.xiangPreset = e.target.value; applyPreset("xiang", P.xiangPreset); log("📖 香卓莉爾簡單戰術：" + XIANG_PRESETS[P.xiangPreset].label + "。", "sys"); });
+  $id("proTeachFormation").addEventListener("click", () => startTeach(1));
+  $id("proTeachTactics").addEventListener("click", () => startTeach(2));
   $id("proStartBattle").addEventListener("click", () => startBattle(b));
+  const skipTeach = $id("proSkipTeach");
+  if (skipTeach) skipTeach.addEventListener("click", () => { P.tutorialDone = true; showPrep(b, retry); });
   $id("proPrepSkip").addEventListener("click", (e) => { e.stopPropagation(); skipAll(); });
   if (P.skipArmed) setSkipArmed(true); /* 整備畫面重繪後同步確認標籤 */
+  if (typeof syncControls === "function") syncControls();
 }
-function setHeroSlot(who, slot){
-  const u = hero(who); if (!u || u.slot === slot) return;
-  const other = G.party.find(x => x !== u && x.slot === slot);
-  if (other && (other.defId === "gus" || other.defId === "xiang")){
-    other.slot = u.slot; other._homeSlot = other.slot; other.x = heroSlotX(other.slot);
-  } else if (other) return; /* 客座友軍站位固定，不被換位擠走 */
-  u.slot = slot; u._homeSlot = slot; u.x = heroSlotX(slot);
-  renderAll();
+function hideGuideBar(){
+  const bar = $id("proGuideBar");
+  if (bar) bar.classList.remove("show");
+  document.body.classList.remove("pro-guide-on");
+}
+function showGuideBar(step, text, btns){
+  $id("pgbStep").textContent = step;
+  $id("pgbText").textContent = text;
+  const wrap = $id("pgbBtns");
+  wrap.innerHTML = "";
+  btns.forEach(cfg => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn" + (cfg.primary ? " primary" : "");
+    btn.textContent = cfg.label;
+    btn.addEventListener("click", cfg.onClick);
+    wrap.appendChild(btn);
+  });
+  $id("proGuideBar").classList.add("show");
+  document.body.classList.add("pro-guide-on");
+}
+function startTeach(step){
+  P.teachStep = step;
+  $id("prologueOverlay").classList.remove("show");
+  if (typeof __switchMainTab === "function") __switchMainTab("team");
+  if (step === 1){
+    if (typeof __switchTeamSub === "function") __switchTeamSub("formation");
+    showGuideBar("教學 1／2・排站位",
+      "這是「隊伍 → 站位」頁：第 1 格最靠敵人（最前排）、第 6 格最後排。拖拉古斯比琪或香卓莉爾換位或移到空格；蘿絲瑪莉、卡林、赫曼是客座友軍，站位鎖定不能移動。前面的人可以保衛後面的人。",
+      [{ label:"下一步：設置戰術 ▸", primary:true, onClick:() => startTeach(2) },
+       { label:"回整備", onClick:() => backToPrep() }]);
+  } else {
+    if (typeof __switchTeamSub === "function") __switchTeamSub("tactics");
+    const gusIdx = G.party.findIndex(u => u.defId === "gus");
+    if (gusIdx >= 0 && typeof window.__setTacChar === "function") window.__setTacChar(gusIdx);
+    showGuideBar("教學 2／2・設置戰術",
+      "這是正式的「隊伍 → 戰術」編輯器：由上往下檢查，第一條成立的就執行。點上方名字切換古斯比琪／香卓莉爾，改條件、技能與目標；客座友軍固定戰術不能改。看不懂的欄位把滑鼠停在 ⓘ 上。",
+      [{ label:"完成，回整備開戰", primary:true, onClick:() => { P.tutorialDone = true; backToPrep(); } },
+       { label:"回上一步：排站位", onClick:() => startTeach(1) }]);
+  }
+  window.scrollTo({ top:0, behavior:"instant" });
+}
+function backToPrep(){
+  hideGuideBar();
+  if (typeof __switchMainTab === "function") __switchMainTab("adventure");
+  showPrep(BATTLES[P.battle], false);
 }
 /* ---------- 戰鬥 ---------- */
 function resetPartyForBattle(full){
@@ -10429,6 +10615,7 @@ function resetPartyForBattle(full){
   }
 }
 function startBattle(b){
+  P.prepOpen = false; window.__prologuePrepOpen = false; hideGuideBar();
   $id("prologueOverlay").classList.remove("show");
   P.wave = 1; P.laetitiaDowns = 0; P.reviveT = 0; P.wolfTalk = false; P.blockDone = false; P.guideT = 6;
   resetPartyForBattle(true);
@@ -10574,7 +10761,7 @@ function tick(dt){
           P.blockDone = true;
           const rosemary = hero("rosemary"), carlin = hero("carlin");
           G.paused = true;
-          showDialogue({ scene:"滅影者・擋劍", cast:FIVE.concat(["hai","laetitia","leofdag"]), lines:[
+          showDialogue({ scene:"滅影者・擋劍", cast:FIVE.concat(["hai","laetitia","leofdag"]), bg:"road", lines:[
             ["laetitia","還沒完！先解決這頭熊！"],
             ["rosemary","卡林，小心——！"],
             ["narrator","蘿絲瑪莉撲到卡林身前，替他擋下這一劍，自己重傷倒退。"],
@@ -10598,7 +10785,7 @@ function tick(dt){
     P.wolfTalk = true;
     const wolf = aliveEnemies()[0];
     G.paused = true;
-    showDialogue({ scene:"夜營狼群・溝通", cast:FIVE, lines:[
+    showDialogue({ scene:"夜營狼群・溝通", cast:FIVE, bg:"nightcamp", lines:[
       ["carlin","等一下。牠不是來拚命的，是餓壞了。"],
       ["narrator","卡林蹲下身，與最後一隻狼對視。狼群退走的原因，慢慢清楚了：哥布林與半獸人交戰，獵物全逃散了。"],
       ["gus","來，這塊麵包給你。山裡沒吃的，就別再襲擊營地了。"],
@@ -10834,7 +11021,7 @@ document.getElementById("logExportStatus").textContent = msg;
 </script>
 <script>
 "use strict";
-/* v0.2.1 更新說明頁：標題畫面與冒險頁上方入口共用同一面板 */
+/* 更新說明頁：v0.3.2 起入口只在設定分頁（Joyce 2026-12-27：不要放在冒險頁／標題畫面） */
 (function(){
   var overlay = document.getElementById("notesOverlay");
   var lastFocus = null;
@@ -10848,7 +11035,7 @@ document.getElementById("logExportStatus").textContent = msg;
     overlay.classList.remove("show");
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll:true }); } catch(e){} }
   }
-  ["titleNotes", "btnNotes"].forEach(function(id){
+  ["btnNotes"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.addEventListener("click", function(e){ e.stopPropagation(); openNotes(); });
   });
