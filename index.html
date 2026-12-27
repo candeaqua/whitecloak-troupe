@@ -821,15 +821,15 @@
       .attr-cell .attr-plus:hover:not(:disabled){ background:var(--red); color:#fff; }
       .attr-cell .attr-plus:disabled{ opacity:.45; cursor:not-allowed; }
       /* 站位頁全身像素小人（同冒險畫面） */
-      .fslot{ min-height:216px; }
-      .ffull-wrap{ height:126px; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; }
+      .fslot{ min-height:232px; }
+      .ffull-wrap{ height:140px; display:flex; align-items:flex-end; justify-content:center; pointer-events:none; }
       .fhero img.ffull{ width:auto; max-width:100%; height:var(--fh,112px); aspect-ratio:auto; object-fit:contain;
         border:none; box-shadow:none; background:transparent; image-rendering:pixelated; }
       .fhero .fname{ font-size:17px; font-weight:800; margin-top:4px; }
       .fghost img.ffull{ width:auto; height:76px; object-fit:contain; border:none; image-rendering:pixelated; }
       @media (max-width:640px){
-        .fslot{ min-height:176px; }
-        .ffull-wrap{ height:92px; }
+        .fslot{ min-height:192px; }
+        .ffull-wrap{ height:102px; }
         .fhero img.ffull{ height:calc(var(--fh,112px) * .72); }
         .fhero .fname{ font-size:11px; letter-spacing:-.02em; }
         .fhero .fen{ display:block; font-size:7.5px; letter-spacing:0; overflow-wrap:anywhere; }
@@ -1610,8 +1610,8 @@
             <li>拿掉多餘按鈕：標題畫面「序章」按鈕（開始新遊戲本來就自動進序章，重玩在設定）、冒險頁「序章進行中」與「治療藥水」按鈕（回營就補血，藥水只在戰鬥中由戰術使用）；序章期間換區域列也先收起。</li>
             <li>更新說明移到設定分頁，冒險頁與標題畫面不再放。</li>
             <li>序章教學引導：第一段劇情後不再直接跳整備——整備畫面一步步帶你去「隊伍」頁排站位（客座友軍 NPC 鎖定不能移動，只有古斯比琪與香卓莉爾可拖拉），再去「戰術」頁用正式戰術編輯器設置；簡單戰術拿掉，之後每場整備都能自由進出站位／戰術頁調整。</li>
-            <li>Pixel 統一尺寸：五人與滅影者改同一高度基準（只留小幅身高差），不再客座整個人大一號；站位頁全身圖同步。</li>
-            <li>新人頭像重裁：卡林、蘿絲瑪莉、赫曼（與滅影者兩人）從原立繪以小臉比例重裁，與定稿三人的頭像比例一致；定稿三人頭像不動。</li>
+            <li>Pixel 重修：新人五人與卡林棕熊從 Gemini 原圖重新去背——淺色衣襬（白袍、銀甲、白斗篷）不再被吃成半透明，腳底地面影與腿間灰底清乾淨，劉夫戴格手邊光暈只留手、不再是一塊光碟。高度不看圖尺寸，改以「腳底到眼睛」為統一基準（頭上裝飾不算身高），身高順序赫曼＞卡林＞海茵潔＞蘿絲瑪莉＞古斯比琪＞香卓莉爾，差距小；戰場與站位頁全身圖同一基準。</li>
+            <li>新人 avatar 補齊：卡林、赫曼、蘿絲瑪莉人物卡頭像換上 Joyce 親自截的 avatar 圖（原圖不裁不改），不再借用對話 face 圖；定稿三人（古斯比琪、香卓莉爾、海茵潔）不動。</li>
           </ul>
           <h3>v0.3.1（2026-12-27）</h3>
           <ul>
@@ -2293,7 +2293,7 @@ defaultTactics:[
    不升級、不穿裝備（起始配裝寫死）、不分經驗；makeUnit 共用，guest 旗標在
    序章模組建立時加上。站位由序章整備決定，客座三人不進 formation 存檔。 */
 const GUEST_DEF = [
-{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/img-d7ebd51997.webp", face:"assets/img-d7ebd51997.webp", sprite:"assets/img-6a82c2b594.webp", title:"菲莎牧師（客座友軍）", basicName:"菲莎的治療",
+{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/img-b13065008c.webp", face:"assets/img-d7ebd51997.webp", sprite:"assets/img-73be42faec.webp", title:"菲莎牧師（客座友軍）", basicName:"菲莎的治療",
 hp:15, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"牧羊長杖", range:"reach", dmgDie:6, twoHanded:true, price:10 },
 attrs:{ str:8, dex:10, con:12, int:12, wis:16, cha:14},
 skills:["divineHeal","hackLongstaff","defend"], allSkills:["divineHeal","hackLongstaff","defend"],
@@ -2303,7 +2303,7 @@ defaultTactics:[
 { cond:"allyLow65", cond2:"none", skill:"divineHeal", target:"lowestAlly", on:true},
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
-{ id:"carlin", name:"卡林", en:"Carlin", avatar:"assets/img-e541cb5732.webp", face:"assets/img-e541cb5732.webp", sprite:"assets/img-b0ed9b5baf.webp", title:"德魯伊（客座友軍）", basicName:"砍劈・長杖",
+{ id:"carlin", name:"卡林", en:"Carlin", avatar:"assets/img-d834fa7c5c.webp", face:"assets/img-e541cb5732.webp", sprite:"assets/img-696a2640c1.webp", title:"德魯伊（客座友軍）", basicName:"砍劈・長杖",
 hp:20, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"橡木長杖", range:"reach", dmgDie:6, twoHanded:true, price:10 },
 attrs:{ str:14, dex:10, con:14, int:10, wis:15, cha:10},
 skills:["hackLongstaff","defend"], allSkills:["hackLongstaff","defend"],
@@ -2312,7 +2312,7 @@ look:{ skin:"#e8b88a", hair:"#5a3a22", hairLong:true, ear:"human", outfit:"#6e4a
 defaultTactics:[
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
-{ id:"hermann", name:"赫曼", en:"Hermann", avatar:"assets/img-7c0d0cd063.webp", face:"assets/img-7c0d0cd063.webp", sprite:"assets/img-53aaddc171.webp", title:"騎士（客座友軍）", basicName:"砍劈・長劍",
+{ id:"hermann", name:"赫曼", en:"Hermann", avatar:"assets/img-ad0797c109.webp", face:"assets/img-7c0d0cd063.webp", sprite:"assets/img-9f9c401fee.webp", title:"騎士（客座友軍）", basicName:"砍劈・長劍",
 hp:22, dmgDie:8, weapon:{ kind:"weapon", slot:"melee", name:"長劍", range:"close", dmgDie:8, price:10 },
 attrs:{ str:15, dex:10, con:14, int:10, wis:12, cha:11},
 skills:["hackSword","defend"], allSkills:["hackSword","defend"],
@@ -5658,15 +5658,19 @@ function px(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.
    三張原圖以同一縮放係數繪製，彼此高度比例照原圖、寬高不拉伸變形；
    圖已裁到貼邊，繪製時四周保留邊距，腳底對齊站位基線。 */
 const HERO_SPRITE_SCALE = 0.30;
-/* v0.3.2 pixel 統一尺寸（Joyce 2026-12-27）：原本三人照原圖縮放（77–89px）、
-   客座三人寫死 92px，站一排整個尺寸不一樣。改為全員同一高度基準，
-   只留小幅身高差：赫曼／卡林 88、古斯比琪／蘿絲瑪莉 86、海茵潔 84、香卓莉爾 80。 */
-const HERO_SPRITE_H = { hermann:88, carlin:88, gus:86, rosemary:86, hai:84, xiang:80, carlinBear:82 };
+/* v0.3.2 pixel 統一高度基準（Joyce 2026-12-27 定案重修）：高度不看圖尺寸，
+   以「腳底到眼睛」量（頭上羽毛／蝴蝶結／兜帽等裝飾不算身高）。
+   身高順序：赫曼＞卡林＞海茵潔＞蘿絲瑪莉＞古斯比琪＞香卓莉爾
+   （蘿絲瑪莉僅略高古斯比琪）；腳底到眼睛（戰場 px）：赫曼 62、卡林 61、
+   海茵潔 60、蘿絲瑪莉 59、古斯比琪 58、香卓莉爾 56。
+   下表是換算後的畫布顯示高（各圖腳底到眼睛佔畫布比例不同）。
+   站位頁 fh 同比例放大。滅影者：劉夫戴格腳底到眼睛 61、莉蒂西雅 58。 */
+const HERO_SPRITE_H = { hermann:88, carlin:85, gus:94, rosemary:85, hai:92, xiang:83, carlinBear:82 };
 const HERO_SPRITES = {};
 function loadHeroSprites(){
   if (typeof PARTY_DEF === "undefined") return;
   const defs = PARTY_DEF.concat(typeof GUEST_DEF !== "undefined" ? GUEST_DEF : [],
-    [{ id:"carlinBear", sprite:"assets/img-5a820c53a8.webp" }]); /* v0.3.0 客座友軍＋卡林棕熊 */
+    [{ id:"carlinBear", sprite:"assets/img-7e05916eac.webp" }]); /* v0.3.0 客座友軍＋卡林棕熊 */
   defs.forEach(d => {
     if (!d.sprite) return;
     const img = new Image();
@@ -5770,7 +5774,7 @@ Object.keys(ENEMY_SPRITE_DATA).forEach(name => {
     } catch(e){ rec.white = null; }
   };
   rec.img.src = { "wolf-light":"assets/img-23ff36ff3f.webp", "wolf-brown":"assets/img-728a152185.webp",
-    "laetitia":"assets/img-bc41133fb6.webp", "leofdag":"assets/img-689151d99f.webp" }[name];
+    "laetitia":"assets/img-eb106a8cdf.webp", "leofdag":"assets/img-f9307f8a38.webp" }[name];
   GOB_SPRITES[name] = rec;
 });
 function drawEnemySprite(name, cx, groundY, h, flash, bob){
@@ -5958,7 +5962,7 @@ function drawEnemy(e, x, groundY, P){
   ctx.save();
   if (!e.alive) ctx.globalAlpha = 0.4;
   if (e.kind === "wolf" || e.kind === "shadowbane"){ /* v0.3.0 序章敵圖：惡狼比座狼小一號、滅影者與主角同高 */
-    const hh = e.kind === "wolf" ? 54 * (P / 3.3) : (e.defId === "leofdag" ? 90 : 88); /* v0.3.2 滅影者與五人同一高度基準 */
+    const hh = e.kind === "wolf" ? 54 * (P / 3.3) : (e.defId === "leofdag" ? 89 : 82); /* v0.3.2 滅影者同腳底到眼睛基準：劉夫戴格 61、莉蒂西雅 58，畫布高換算 */
     if (drawEnemySprite(e.sprite, cx, groundY, hh, flash, bob)){ ctx.restore(); return; }
   }
   if (e.kind === "goblin"){ /* 騎兵（含下地）走下方 rider 分支，圖依騎乘狀態切換 */
@@ -7497,7 +7501,7 @@ function renderFormation(msg){
       const tag = slot === 1 ? "最前排" : slot === 6 ? "最後排" : "";
       const head = '<span class="slot-no pxfont">' + slot + '</span>' + (tag ? '<span class="slot-tag">' + tag + '</span>' : '');
       if (!u) return '<div class="fslot" data-slot="' + (slot - 1) + '">' + head + '<div class="fempty">空位<br>可拖到這裡</div></div>';
-      const fh = { hermann:118, carlin:118, gus:115, rosemary:115, xiang:107 }[u.defId] || 112;
+      const fh = { hermann:118, carlin:114, gus:126, rosemary:114, xiang:111 }[u.defId] || 114; /* 與戰場同一腳底到眼睛基準，畫布高×1.34 */
       const locked = !!u.guest;
       return '<div class="fslot occupied" data-slot="' + (slot - 1) + '">' + head +
         '<button type="button" class="fhero' + (locked ? " locked" : "") + '" data-hero="' + u.defId + '"' + (locked ? ' data-locked="1" aria-disabled="true"' : '') +
@@ -7525,7 +7529,7 @@ function renderFormation(msg){
     if (!id) return '<div class="fslot" data-slot="' + i + '">' + head + '<div class="fempty">空位</div></div>';
     const u = G.party.find(p => p.defId === id);
     if (!u) return '<div class="fslot" data-slot="' + i + '">' + head + '<div class="fempty">空位</div></div>';
-    const fh = { gus:115, xiang:107, hai:112 }[u.defId] || 112; /* v0.3.2 與戰場 pixel 同一高度基準 */
+    const fh = { gus:126, xiang:111, hai:123 }[u.defId] || 114; /* v0.3.2 與戰場同一腳底到眼睛基準，畫布高×1.34 */
     return '<div class="fslot occupied" data-slot="' + i + '">' + head +
       '<button type="button" class="fhero" data-hero="' + u.defId + '" ' +
       'aria-label="' + u.name + '，第 ' + (i + 1) + ' 格' + (tag ? '（' + tag + '）' : '') + '。拖拉調整站位，或用左右方向鍵移動，右鍵往前排">' +
@@ -10329,7 +10333,7 @@ function setupParty(){
   applyPreset("gus", P.gusPreset); applyPreset("xiang", P.xiangPreset);
   const guests = GUEST_DEF.map(d => {
     const u = makeUnit(d);
-    u.guest = true; u._spriteH = 92; u.alive = true;
+    u.guest = true; u._spriteH = null; /* 高度只看 HERO_SPRITE_H 腳底到眼睛基準表 */ u.alive = true;
     u.ammo = 0; u.herbs = 0; u.potions = 0; u.antidotes = 0; u.rations = 5;
     refreshMax(u); u.hp = u.maxHp; ensureTacticsSplit(u);
     return u;
@@ -10607,7 +10611,7 @@ function resetPartyForBattle(full){
   });
   const carlin = hero("carlin");
   if (carlin && P.battle === "wolves" && carlin._spriteKey === "carlinBear"){
-    carlin._spriteKey = null; carlin._spriteH = 92;
+    carlin._spriteKey = null; carlin._spriteH = null;
     carlin.weapon = { kind:"weapon", slot:"melee", name:"橡木長杖", range:"reach", dmgDie:6, twoHanded:true, price:10 };
     carlin.tactics = [{ cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true }];
     carlin.maxHp = 20; carlin.hp = Math.min(carlin.hp, carlin.maxHp);
@@ -10651,7 +10655,7 @@ function spawnWave(b){
 function transformBear(){
   const carlin = hero("carlin");
   if (!carlin || !carlin.alive || carlin._spriteKey === "carlinBear") return;
-  carlin._spriteKey = "carlinBear"; carlin._spriteH = 80;
+  carlin._spriteKey = "carlinBear"; carlin._spriteH = null; /* 熊高看 HERO_SPRITE_H.carlinBear */
   carlin.weapon = { kind:"weapon", slot:"melee", name:"熊爪", range:"close", dmgDie:10, price:10 };
   carlin.tactics = [{ cond:"always", cond2:"none", skill:"hackClaw", target:"frontEnemy", on:true }];
   carlin.maxHp += 10; carlin.hp = Math.min(carlin.maxHp, carlin.hp + 10);
