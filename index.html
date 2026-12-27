@@ -146,29 +146,36 @@
         radial-gradient(ellipse 60% 40% at 50% 22%, rgba(220,240,200,.35), rgba(220,240,200,0) 70%),
         repeating-linear-gradient(90deg, rgba(10,24,14,.55) 0 26px, transparent 26px 150px),
         linear-gradient(180deg,#5d7d5a 0%,#47684a 46%,#33503a 74%,#243a2a 100%); }
-      .pro-wrap{ position:relative; height:100%; max-width:1180px; margin:0 auto; display:flex; flex-direction:column;
+      .pro-wrap{ position:relative; height:100%; max-width:1280px; margin:0 auto; display:flex; flex-direction:column;
         padding:max(10px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-left,0px))
           max(12px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) max(14px, env(safe-area-inset-right,0px)); }
       .pro-scene-tag{ align-self:flex-start; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
         font-size:15px; font-weight:700; letter-spacing:.22em; color:#f4ecd4;
         background:rgba(12,16,10,.62); border:1.5px solid rgba(201,179,126,.8); padding:5px 14px; }
       /* 大立繪列：說話者亮起放大、其他人壓暗（Joyce 2026-12-27 要大張立繪） */
-      .pro-cast{ flex:1 1 auto; min-height:0; display:flex; align-items:flex-end; justify-content:center; gap:clamp(2px,1.2vw,16px);
-        padding:8px 0 12px; }
-      .pro-cast .pc{ flex:1 1 0; min-width:0; max-width:300px; height:100%; display:flex; flex-direction:column;
-        text-align:center; opacity:.42; filter:brightness(.55) saturate(.7);
-        transform:scale(.97); transform-origin:bottom center;
-        transition:opacity .22s, filter .22s, transform .22s; }
-      .pro-cast .pc.on{ opacity:1; filter:none; transform:translateY(-4px) scale(1.02); z-index:2; }
+      /* 說話者大圖置中突出、其他人縮小陪襯（Joyce 2026-12-27：立繪太窄擠左邊） */
+      .pro-cast{ flex:1 1 auto; min-height:0; display:flex; align-items:flex-end; justify-content:center; gap:clamp(4px,1vw,12px);
+        padding:4px 0 10px; }
+      .pro-cast .pc{ flex:1 1 0; min-width:0; max-width:190px; height:86%; display:flex; flex-direction:column; justify-content:flex-end;
+        text-align:center; opacity:.45; filter:brightness(.58) saturate(.72);
+        transform:scale(.98); transform-origin:bottom center;
+        transition:opacity .22s, filter .22s, transform .22s, flex-grow .22s; }
+      .pro-cast .pc.on{ flex:2.35 1 0; max-width:370px; height:100%; opacity:1; filter:none; transform:translateY(-4px); z-index:2; }
+      .pro-cast.many .pc:not(.on){ max-width:150px; }
+      .pro-cast.no-speaker .pc{ height:92%; max-width:210px; }
       .pro-cast .pc img{ display:block; margin:0 auto; flex:1 1 auto; min-height:0; width:100%;
         object-fit:cover; object-position:top center;
         border:2px solid rgba(201,179,126,.55); box-shadow:0 10px 28px rgba(0,0,0,.55); background:#222; }
       .pro-cast .pc.on img{ border-color:#e8cf8e; box-shadow:0 12px 34px rgba(0,0,0,.65), 0 0 0 2px rgba(232,207,142,.35); }
-      .pro-cast .pc .pc-medal{ width:min(20vh,170px); height:min(20vh,170px); margin:auto; line-height:min(20vh,170px);
-        border:2px solid rgba(201,179,126,.75); border-radius:50%; background:rgba(44,38,26,.92);
-        color:#f4ecd4; font-weight:800; font-size:52px; box-shadow:0 10px 28px rgba(0,0,0,.55); }
+      .pro-cast .pc .pc-medal{ width:min(15vh,128px); height:min(15vh,128px); margin:auto; line-height:min(15vh,128px);
+        border:2px dashed rgba(201,179,126,.75); border-radius:50%; background:rgba(44,38,26,.92);
+        color:#f4ecd4; font-weight:800; font-size:44px; box-shadow:0 10px 28px rgba(0,0,0,.55); }
+      .pro-cast .pc .pc-missing-tag{ display:block; margin-top:2px; font-size:11.5px; font-weight:700; letter-spacing:.14em;
+        color:#e8cf8e; text-shadow:0 1px 3px #000; white-space:nowrap; }
       .pro-cast .pc span{ display:block; margin-top:6px; font-size:14px; font-weight:700; letter-spacing:.12em;
-        color:#f4ecd4; text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.7); white-space:nowrap; }
+        color:#f4ecd4; text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .pro-cast.many .pc span{ font-size:12.5px; letter-spacing:.04em; }
+      .pro-cast .pc.on span{ font-size:16px; }
       .pro-cast.no-speaker .pc{ opacity:.78; filter:brightness(.82) saturate(.85); }
       .pro-sys{ display:none; margin:0 0 8px; padding:10px 16px; font-size:16px; line-height:1.65;
         background:rgba(24,38,52,.94); color:#eaf2fa; border:2px dashed #7aa8cf; }
@@ -181,7 +188,7 @@
         font-weight:800; font-size:21px; color:#ffd76e; letter-spacing:.1em; margin-bottom:4px; }
       .pro-box .pro-name:empty{ display:none; }
       .pro-box .pro-text{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
-        font-size:clamp(20px,2.7vw,26px); line-height:1.8; min-height:3.6em; margin:0 0 4px; }
+        font-size:clamp(20px,2.7vw,26px); line-height:1.8; min-height:2.75em; margin:0 0 4px; }
       .pro-box .pro-next{ text-align:right; font-size:13px; color:#cdbd8d; letter-spacing:.08em; }
       .pro-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
       .pro-ctl .btn{ background:rgba(18,22,16,.92); color:#f4ecd4; border-color:#c9b37e; font-size:15px; padding:8px 16px; }
@@ -219,10 +226,12 @@
       @media (max-width:640px){ .fhero.locked .fgrip{ display:block; font-size:10px; } }
       @media (max-width:640px){
 
+        .pro-cast .pc{ height:80%; } .pro-cast .pc.on{ flex:3 1 0; height:100%; }
+        .pro-cast .pc:not(.on) span, .pro-cast .pc:not(.on) .pc-missing-tag{ display:none; }
         .pro-cast .pc span{ font-size:12px; letter-spacing:.04em; }
-        .pro-cast .pc .pc-medal{ font-size:38px; }
+        .pro-cast .pc .pc-medal{ width:84px; height:84px; line-height:84px; font-size:34px; }
         .pro-box{ padding:13px 16px 10px; }
-        .pro-box .pro-text{ font-size:20px; min-height:4.6em; }
+        .pro-box .pro-text{ font-size:20px; min-height:3.4em; }
         .pro-prep{ padding:16px; } .pro-prep h3{ font-size:22px; }
         .pgb-text{ font-size:15px; }
       }
@@ -1499,7 +1508,7 @@
           </section>
           <section class="panel">
             <h2 class="pxfont">序章《崖上的白斗篷》</h2>
-            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成或跳過後解鎖低語霧林；序章不給經驗與貨幣。</p>
+            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯立繪待補，對話中以字牌標示。</p>
             <button class="btn" id="btnPrologueReplay" type="button">📖 重玩序章</button>
           </section>
           <section class="panel">
@@ -1610,6 +1619,10 @@
         <div class="notes-body">
           <h3>v0.3.2（2026-12-27）</h3>
           <ul>
+            <li>圖層與黃框修正：敵我都改依實際位置排序繪製，後排先畫、前排最後畫，前排在上層，狼群與哥布林不再被後排蓋住；菁英的常駐黃框拿掉，改腳下金圈標記，沒 hover 不會再有黃框。行動條頭像觸控點按放開就清掉 hover 黃圈與名字，點戰場外也收起資訊卡。</li>
+            <li>對話立繪放大排好：說話者大圖突出、其他人縮小陪襯，不再八個人擠成窄條。特莎、安布盧斯目前沒有立繪圖檔——先講清：對話中以虛線字牌標示「立繪待補」，不借用別人的圖，等立繪完成再換上。</li>
+            <li>莉蒂西雅不是首領：拿掉她的首領名牌與 👑 標籤（她是滅影者追兵，擊倒兩次撤退的目標不變）。</li>
+            <li>序章給經驗值：三場戰鬥合計 600（狼群 150、哥布林 250、滅影者 200），完成序章後古斯比琪、香卓莉爾、海茵潔各得 600 並入池，只發一次；跳過不發，之後重玩完成可領，已領過重玩不重複給。舊存檔未領過者重玩完成也可領。不給貨幣。</li>
             <li>序章對話改版：全屏大立繪（說話者亮起、其他人壓暗）＋大字對話框＋每段自己的場景背景（公告欄／酒館、村口、夜營營火、特莎家、村外山路、營地黃昏、低語霧林入口）；對話與整備期間冒險主畫面暫停凍結，不再邊跑邊講。</li>
             <li>拿掉多餘按鈕：標題畫面「序章」按鈕（開始新遊戲本來就自動進序章，重玩在設定）、冒險頁「序章進行中」與「治療藥水」按鈕（回營就補血，藥水只在戰鬥中由戰術使用）；序章期間換區域列也先收起。</li>
             <li>冒險頁的更新說明移到設定分頁；首頁左下「📜 更新說明」保留，照舊可從首頁開啟。</li>
@@ -2341,7 +2354,7 @@ defaultTactics:[
    sprite 圖｜color 備援色｜archer/caster/shield/rider/barghest 兵種旗標
    共用規則（v0.2.14 Joyce 戰術裁示）：菁英加成 HP+4／護甲+1／第一把傷害
    武器骰升一階／經驗升一階（ELITE_XP_STEP）／金幣×3，首領金幣再×3，體型
-   1.25 倍＋金框；菁英呼喚第 3 次行動呼喚低一級 1d3 隻、每場 1 次（野豬／
+   1.25 倍＋腳下金圈；菁英呼喚第 3 次行動呼喚低一級 1d3 隻、每場 1 次（野豬／
    犬魔除外，1-8 長老 noSummon 不呼喚）。哥布林不集火：任意攻擊、優先打
    被網住的人；菁英在場指揮時其他哥布林跟著菁英打同一人（goblinPick）。
    衝鋒＝後排插隊到第 1 格，第 1 格直接攻擊叫砍劈。攻擊距離輸對方且受傷
@@ -2515,29 +2528,29 @@ barghest:{ name:"犬魔", tier:1200, hp:20, armor:2, xp:1200, gold:90, dex:12,
   coord:"不參與哥布林指揮；優先吞食瀕死哥布林，其次恐懼嚎叫，再打最前排",
   drops:"經驗 1200・金幣約 90・首領斗篷草（本趟首殺 20、重複 8）；菁英／首領額外掉消耗品／本趟加成／永久裝備" }
 ,
-/* --- 序章敵人（v0.3.0）：經驗／金幣一律 0、不進圖鑑、不掉落；數值只為序章教學 --- */
+/* --- 序章敵人（v0.3.0）：單隻經驗／金幣 0、不進圖鑑、不掉落；經驗改三場完成獎勵合計 600／人、只發一次（v0.3.2 Joyce 裁示） --- */
 wolfLight:{ name:"惡狼", tier:135, hp:7, armor:0, xp:0, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"wolf-light", face:"assets/wolf-light.png", color:"#9aa2a8",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"near", defy:"str" }],
-  behaviorText:"普通惡狼（不是座狼）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章不給經驗與貨幣" },
+  behaviorText:"普通惡狼（不是座狼）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章完成給經驗（只發一次）、不給貨幣" },
 wolfBrown:{ name:"惡狼", tier:135, hp:7, armor:0, xp:0, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"wolf-brown", face:"assets/wolf-brown.png", color:"#7a5230",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"near", defy:"str" }],
-  behaviorText:"普通惡狼（不是座狼）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章不給經驗與貨幣" },
+  behaviorText:"普通惡狼（不是座狼）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章完成給經驗（只發一次）、不給貨幣" },
 wolfDark:{ name:"惡狼", tier:135, hp:8, armor:0, xp:0, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"warg", color:"#4a4a52",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"near", defy:"str" }],
-  behaviorText:"普通惡狼（深灰毛色，體型比座狼小）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章不給經驗與貨幣" },
+  behaviorText:"普通惡狼（深灰毛色，體型比座狼小）：撲咬前排，數量多時繞向後排", summon:"不呼喚", coord:"狼群各自撲咬，不集火指揮", drops:"序章完成給經驗（只發一次）、不給貨幣" },
 laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:0, gold:0, dex:12, prologue:true, named:true,
   kind:"shadowbane", behavior:"laetitia", rank:1, sprite:"laetitia", face:"assets/laetitia-face.jpg", color:"#c8ccd4",
   weapons:[{ k:"knightSword", label:"長劍", die:8, range:"reach", defy:"str" }],
   behaviorText:"滅影者前排：高護甲板甲，衝向香卓莉爾與海茵潔；擊倒兩次才撤退（目標是擊暈，不是擊殺）",
-  summon:"不呼喚", coord:"劉夫戴格在後排治療支援她", drops:"序章不給經驗與貨幣" },
+  summon:"不呼喚", coord:"劉夫戴格在後排治療支援她", drops:"序章完成給經驗（只發一次）、不給貨幣" },
 leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:0, gold:0, dex:10, prologue:true, named:true,
   kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/leofdag-face.jpg", color:"#2c3a5a",
   weapons:[{ k:"holyBolt", label:"聖光彈", die:6, range:"far", defy:"dex" }],
   behaviorText:"滅影者後排牧師：治療、加護莉蒂西雅，其餘時間聖光彈遠程攻擊",
-  summon:"不呼喚", coord:"莉蒂西雅倒下時把她救起再戰", drops:"序章不給經驗與貨幣" }
+  summon:"不呼喚", coord:"莉蒂西雅倒下時把她救起再戰", drops:"序章完成給經驗（只發一次）、不給貨幣" }
 };
 /* ---------------- 敵人全詳細資料集中表結束 ---------------- */
 const ZONES = [
@@ -2681,7 +2694,7 @@ const G = {
   run: { wave:0, bestWave:0 }, runActive: false, bestWaveAll: 0,
   barghestKills: 0, barghestKilledThisRun: false,
   codex: {}, /* 怪物圖鑑（v0.2.8）：defId → { seen, kills }，永久保留、進存檔 */
-  prologueDone: false, _prologueActive: false, /* v0.3.0 序章：完成／跳過解鎖低語霧林（進存檔）；_prologueActive 暫態，序章期間不寫存檔 */
+  prologueDone: false, prologueXpGranted: false, _prologueActive: false, /* v0.3.0 序章：完成／跳過解鎖低語霧林（進存檔）；_prologueActive 暫態，序章期間不寫存檔 */
   settings: { muted:false, volume:1, autoRetry:true, autoCampOnDeath:false, debugOn:!!window.__debugSession, debugGod:false, debugNext:null, debugNextElite:false, debugNextSlots:null }, /* v0.2.11 WCT-035：debugOn 只由 #debug=1 決定（切測試槽），不從正常存檔讀 */
   optimizer: { backup:{}, dirtyByHero:{} },
   fx: { songT:0, rhapT:0 },
@@ -3482,7 +3495,7 @@ if (typeof renderRelics === "function") renderRelics();
 function killUnit(u, source){
 if (!u.alive) return;
 u.alive = false; u.deadT = 0; u.gauge = 0; u.pending = null;
-if (G._prologueActive && typeof window.__prologueOnDown === "function" && window.__prologueOnDown(u, source)) return; /* v0.3.0 序章擊倒由序章模組接手：不給經驗貨幣、不掉落、不全滅結算 */
+if (G._prologueActive && typeof window.__prologueOnDown === "function" && window.__prologueOnDown(u, source)) return; /* v0.3.0 序章擊倒由序章模組接手：單隻不給經驗貨幣、不掉落、不全滅結算（經驗為完成獎勵） */
 if (u.isEnemy){
 if (u.caged){ u.caged = false; G.party.forEach(h => { if (h.cageTarget === u) h.cageTarget = null; }); }
 G.kills++;
@@ -5242,7 +5255,7 @@ while (burlyIdx.size < Math.min(burlyWant, burlyPool.length))
   burlyIdx.add(burlyPool[Math.floor(rng() * burlyPool.length)]);
 keys.forEach((key, i) => addEnemy(key, { slot:i + 1, elite: elite && i === 0, burly: burlyIdx.has(i) }));
 if (testHerb && G.enemies[0]) G.enemies[0]._testHerbDrop = true;
-if (elite) log("⭐ <b>" + ename(G.enemies[0]) + "</b> 是菁英（HP+4・護甲+1・第一骰升階・體型放大金框；第 3 次行動呼喚一次，並指揮其他哥布林跟著打同一人）——擊敗掉消耗品／本趟加成／永久裝備！", "sys");
+if (elite) log("⭐ <b>" + ename(G.enemies[0]) + "</b> 是菁英（HP+4・護甲+1・第一骰升階・體型放大、腳下金圈；第 3 次行動呼喚一次，並指揮其他哥布林跟著打同一人）——擊敗掉消耗品／本趟加成／永久裝備！", "sys");
 if (burlyIdx.size) log("💪 本場有壯碩哥布林（CR1：HP+3、經驗 400、體型較大）：" + G.enemies.filter(e => e.burly).map(e => ename(e) + "（" + e.name + "）").join("、") + "。", "sys");
 if (G.enemies.some(e => e.kind === "boar")) log("🐗 <b>" + ename(G.enemies.find(e => e.kind === "boar")) + "</b> 擋在最前面當坦克，哥布林躲在後面遠程攻擊——野豬倒下牠們才會上前！", "bad");
 }
@@ -6362,8 +6375,9 @@ function drawScene(){
   /* 名牌／狀態／招式標籤延後到浮字之後繪製（WCT-009）：浮字不壓名牌，HP 永遠可讀 */
   const labelJobs = [];
   const plateHits = [];
-  /* enemies (back row first) */
-  const sorted = [...G.enemies].sort((a, b) => b.slot - a.slot);
+  /* enemies：後排先畫、前排最後畫＝前排在上層（Joyce 2026-12-27 狼／哥布林圖層）。
+     依實際 x 排序（敵方右邊是後排、左邊是前排），滑動／衝鋒途中也不會被後排蓋住。 */
+  const sorted = [...G.enemies].sort((a, b) => (b.x - a.x) || (b.slot - a.slot));
   sorted.forEach(e => {
     if (e.isMount && e.riderRef && e.riderRef.alive) return; /* 座狼與騎兵同格同繪，血條在騎兵名牌下 */
     const baseP = e.barghest ? 5.0 : e.boss ? 4.6 : e.tier >= 600 ? 4.0 : 3.3;
@@ -6372,11 +6386,12 @@ function drawScene(){
     const hoverUnit = (window.__atbHoverUnit === e || (e.mount && window.__atbHoverUnit === e.mount)) ? window.__atbHoverUnit : null;
     if (hoverUnit && e.alive) drawHoverGlow(e.x, gy, e.barghest || e.boss ? 54 : 44);
     drawEnemy(e, e.x, gy, P);
-    if (e.elite && e.alive){ /* 菁英金框（v0.2.14） */
-      const fw = (e.rider && !e.dismounted ? 104 : (e.kind === "boar" || e.kind === "warg") ? 92 : 66) * (P / 3.6);
-      const fh = (e.rider && !e.dismounted ? 94 : (e.kind === "boar" || e.kind === "warg") ? 62 : 74) * (P / 3.6);
-      ctx.strokeStyle = "rgba(232,185,60,.95)"; ctx.lineWidth = 2.5;
-      ctx.strokeRect(e.x - fw/2, gy - fh, fw, fh);
+    if (e.elite && e.alive){ /* 菁英標記改腳下金圈，不再用常駐黃框（Joyce 2026-12-27：沒 hover 也有黃框） */
+      const rw = (e.rider && !e.dismounted ? 52 : (e.kind === "boar" || e.kind === "warg") ? 46 : 34) * (P / 3.6);
+      ctx.save();
+      ctx.strokeStyle = "rgba(232,185,60,.85)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(e.x, gy - 3, rw, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
     if (e.caged){ ctx.strokeStyle = "rgba(122,168,207,.9)"; ctx.lineWidth = 2.5;
       ctx.strokeRect(e.x - 30, gy - 92, 60, 92); }
@@ -6458,8 +6473,8 @@ function drawScene(){
       });
     }
   });
-  /* party（後排先畫） */
-  const order = [...G.party].sort((a,b) => b.slot - a.slot);
+  /* party：後排（左）先畫、前排（右）最後畫＝前排在上層，依實際 x 排序 */
+  const order = [...G.party].sort((a,b) => (a.x - b.x) || (b.slot - a.slot));
   order.forEach(u => {
     const gy = u.y || GROUND + 26;
     if (window.__atbHoverUnit === u && u.alive) drawHoverGlow(u.x, gy, 42);
@@ -7395,6 +7410,7 @@ function transferBagItem(from, idx, to){
   cvEl.addEventListener("pointerleave", () => tip.classList.remove("show"));
   /* WCT-026：暫停遮罩蓋住 canvas，hover 事件轉給資訊卡——暫停可看單位資訊，不慢動作 */
   const po = document.getElementById("pauseOverlay");
+  document.addEventListener("pointerdown", (e) => { if (e.target !== cvEl && e.target !== po) tip.classList.remove("show"); });
   if (po){
     po.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") showAt(e.clientX, e.clientY); });
     po.addEventListener("pointerleave", () => tip.classList.remove("show"));
@@ -7427,10 +7443,14 @@ function atbTokenFor(u){
   el.setAttribute("role", "img");
   el.addEventListener("pointerenter", () => { window.__atbHoverUnit = u; el.classList.add("atb-hover"); });
   el.addEventListener("pointerdown", () => { window.__atbHoverUnit = u; el.classList.add("atb-hover"); });
-  el.addEventListener("pointerleave", () => {
+  const clearHover = () => {
     if (window.__atbHoverUnit === u) window.__atbHoverUnit = null;
     el.classList.remove("atb-hover");
-  });
+  };
+  el.addEventListener("pointerleave", clearHover);
+  el.addEventListener("pointercancel", clearHover);
+  /* 觸控點按沒有 pointerleave：放開手指就清掉，不留黃圈／名字（Joyce 2026-12-27） */
+  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") clearHover(); });
   _atbTokens.set(u, el);
   $("atbTrack").appendChild(el);
   return el;
@@ -8172,8 +8192,8 @@ function renderCodex(){
       : "HP " + hpShown + "・護甲 " + def.armor +
           (burly ? "（壯碩 CR1：HP+3、護甲照原版、經驗 400、體型 1.15 倍）" : "（經驗 " + def.xp + "）");
     const eliteText = (def.kind === "boar" || def.kind === "barghest")
-      ? "HP+4・護甲+1・第一把武器骰升一階・經驗升一階・體型 1.25 倍金框（不呼喚、不指揮）"
-      : "HP+4・護甲+1・第一把武器骰升一階・經驗升一階・體型 1.25 倍金框・指揮其他哥布林跟著打同一人・第 3 次行動呼喚一次";
+      ? "HP+4・護甲+1・第一把武器骰升一階・經驗升一階・體型 1.25 倍、腳下金圈（不呼喚、不指揮）"
+      : "HP+4・護甲+1・第一把武器骰升一階・經驗升一階・體型 1.25 倍、腳下金圈・指揮其他哥布林跟著打同一人・第 3 次行動呼喚一次";
     const dropText = burly ? codexDropText(defKey, def).replace(/經驗 \d+/, "經驗 400") : codexDropText(defKey, def);
     const row = (label, val, locked) =>
       '<div><span class="k">' + label + '</span><span' + (locked ? ' class="locked"' : "") + ">" + val + "</span></div>";
@@ -8503,7 +8523,7 @@ waveStartSnapshot: G.snapshot,
 settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath, debugOn:!!window.__debugSession, debugGod:!!G.settings.debugGod, debugNext:(Array.isArray(G.settings.debugNext) ? G.settings.debugNext.slice(0, 8) : null), debugNextElite:!!G.settings.debugNextElite, debugNextSlots:(Array.isArray(G.settings.debugNextSlots) ? G.settings.debugNextSlots.slice(0, 8) : null), debugScenario:_dbgScenario, debugLockOrder:!!_dbgLockOrder, debugSeed:{ locked:!!_dbgSeedLocked, value:_dbgSeedValue, state:_dbgSeedState >>> 0, count:_dbgSeedCount } },
 optimizer: { backup:G.optimizer.backup, dirtyByHero:G.optimizer.dirtyByHero },
 logEntries: logEntries.slice(-500), logCount: logCount, /* 紀錄歷史進存檔（S2-002）：最近 500 條，重新整理後還原 */
-extra: { prologueDone: !!G.prologueDone, zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun, codex: JSON.parse(JSON.stringify(G.codex || {})), campfireTalk: G._campfireTalk ? JSON.parse(JSON.stringify(G._campfireTalk)) : null } /* WCT-034：未點掉的火堆檢討進存檔 */
+extra: { prologueDone: !!G.prologueDone, prologueXpGranted: !!G.prologueXpGranted, zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun, codex: JSON.parse(JSON.stringify(G.codex || {})), campfireTalk: G._campfireTalk ? JSON.parse(JSON.stringify(G._campfireTalk)) : null } /* WCT-034：未點掉的火堆檢討進存檔 */
 };
 }
 function saveGame(){
@@ -8610,6 +8630,7 @@ function applySave(d){
   const ex = d.extra || {};
   /* v0.3.0 序章旗標：新存檔照欄位；舊存檔無欄位時，有進度者視同已解鎖低語霧林（序章可重玩），
      全新未開打者未完成（新遊戲先進序章）。 */
+  G.prologueXpGranted = !!ex.prologueXpGranted; /* 舊存檔無此欄位＝未領過，重玩完成序章可領一次 */
   if (typeof ex.prologueDone === "boolean") G.prologueDone = ex.prologueDone;
   else {
     const hasProgress = num(ex.kills, 0) > 0 || num(ex.battles, 0) > 0 || num(d.stardust, 0) > 0 ||
@@ -8896,7 +8917,7 @@ function _resetInPlace(autoStart){
     G.wipeInfo = null; G.altar = { hp:0, atk:0, xp:0, shards:0 }; G.supplies = { atk:0, hp:0, spd:0 };
     G.healCharges = 0; G.healPurchases = 0; G.run = { wave:0, bestWave:0 }; G.runActive = false;
     G.bestWaveAll = 0; G.barghestKills = 0; G.barghestKilledThisRun = false;
-    G.codex = {}; G._tagSeq = {}; G.prologueDone = false; G._prologueActive = false;
+    G.codex = {}; G._tagSeq = {}; G.prologueDone = false; G.prologueXpGranted = false; G._prologueActive = false;
     G.settings.debugOn = !!window.__debugSession; G.settings.debugGod = false; G.settings.debugNext = null; G.settings.debugNextElite = false; G.settings.debugNextSlots = null;
     _dbgScenario = "DBG-001"; _dbgLockOrder = false; _dbgSeedLocked = false; _dbgSeedValue = ""; _dbgSeedCount = 0; /* v0.2.11：重置只清目前槽（debug 時只清測試槽） */
     G.optimizer = { backup:{}, dirtyByHero:{} }; G.snapshot = null; G.settleOpen = false; G._autoCamped = false;
@@ -10092,7 +10113,7 @@ try { _hadSave = loadGame(); }
 catch(e){ try { log("⚠ 存檔載入發生未預期錯誤（" + ((e && e.message) || e) + "），以目前狀態繼續。", "bad"); } catch(_){} }
 checkRestoreBackup();
 if (!_hadSave) log("🆕 新存檔：先到「隊伍」排站位（預設古 1・海 2・香 4）與旅途職責（預設香領路人・古斥候・海軍需官）、「戰術」小分頁確認每人的 move 順序，想保衛隊友記得在反應區排保衛；屬性與個人統計在「人物」頁，掉落裝備進背包、到「人物 → 裝備」穿上。每人口糧 5/5。然後出發。", "sys");
-log("🟠 敵方 8 格：哥布林階級＝CR——135（CR 1/3）／200 披甲（CR 1/2）／400 壯碩（CR 1，HP+3、體型放大）／600 特殊兵種（CR 2）；菁英再放大加金框。哥布林不擅長合作：原則任意攻擊、優先打被網住的人，有菁英指揮才跟著菁英集火；盾衛只保自己小命、不掩護同伴。投石型優先投石讓人在前面擋、弓手拉開距離、撒網優先撒網、術士強酸無視護甲但施放後冷卻全防禦（會拉同伴替死）。後排近戰衝鋒會插隊到第 1 格；攻擊距離輸給對方且受傷時傷害 +1（敵我通用）。菁英呼喚第 3 次行動發動、每場最多 1 次（不看人數），一般盾牌兵呼喚須人數劣勢、間隔至少 3 次行動、每場最多 2 次；騎兵砍劈只能打座狼、射擊騎乘者 −1。敵人前排倒下後排自動補位。", "sys");
+log("🟠 敵方 8 格：哥布林階級＝CR——135（CR 1/3）／200 披甲（CR 1/2）／400 壯碩（CR 1，HP+3、體型放大）／600 特殊兵種（CR 2）；菁英再放大、腳下金圈標記。哥布林不擅長合作：原則任意攻擊、優先打被網住的人，有菁英指揮才跟著菁英集火；盾衛只保自己小命、不掩護同伴。投石型優先投石讓人在前面擋、弓手拉開距離、撒網優先撒網、術士強酸無視護甲但施放後冷卻全防禦（會拉同伴替死）。後排近戰衝鋒會插隊到第 1 格；攻擊距離輸給對方且受傷時傷害 +1（敵我通用）。菁英呼喚第 3 次行動發動、每場最多 1 次（不看人數），一般盾牌兵呼喚須人數劣勢、間隔至少 3 次行動、每場最多 2 次；騎兵砍劈只能打座狼、射擊騎乘者 −1。敵人前排倒下後排自動補位。", "sys");
 _safeRender("戰術", renderTactics); _safeRender("強化", renderUpgrades); _safeRender("遺物", renderRelics);
 _safeRender("區域", renderZoneTabs); _safeRender("隊伍卡", renderPartyCards); _safeRender("統計", renderStats);
 _safeRender("技能樹", renderSkillTree); _safeRender("人物詳細", renderCharacter); _safeRender("隊伍編輯", renderFormation);
@@ -10120,7 +10141,8 @@ setInterval(() => {
 /* ================================================================
    序章《崖上的白斗篷》（v0.3.0 第一批；v0.3.2 對話與教學改版，Joyce 2026-12-27）
    新遊戲先進序章（可跳過、設定可重玩），完成或跳過解鎖低語霧林；
-   不給經驗與貨幣。古斯比琪、香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼
+   完成給經驗 600／人（只發一次，跳過不發、重玩完成可領）、不給貨幣。
+   古斯比琪、香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼
    客座友軍固定戰術無操縱權，海茵潔嚮導支援不佔格。
    九段對話（揭榜、勒當日、夜營告白、狼群溝通、特莎康復、滅影者、擋劍、自首、
     尾聲拆夥；全屏大立繪＋大字對話框＋分段場景背景，對話時冒險主畫面暫停凍結，
@@ -10140,8 +10162,9 @@ const CAST = {
   hermann:{ name:"赫曼", face:"assets/hermann-face.jpg", portrait:"assets/hermann-portrait.jpg", pos:"60%" },
   laetitia:{ name:"莉蒂西雅", face:"assets/laetitia-face.jpg", portrait:"assets/laetitia-portrait.jpg", pos:"50%" },
   leofdag:{ name:"劉夫戴格", face:"assets/leofdag-face.jpg", portrait:"assets/leofdag-portrait.jpg", pos:"60%" },
-  tessa:{ name:"特莎", medal:"莎" },
-  ambulus:{ name:"安布盧斯", medal:"安" },
+  /* 特莎、安布盧斯目前沒有立繪圖檔（2026-12-27 確認圖檔庫無此二圖）：字牌佔位並明標待補，不借用他人圖 */
+  tessa:{ name:"特莎", medal:"莎", missing:true },
+  ambulus:{ name:"安布盧斯", medal:"安", missing:true },
   narrator:{ name:"", medal:"📖" }
 };
 const FIVE = ["hermann","carlin","gus","rosemary","xiang"];
@@ -10225,7 +10248,7 @@ const DIALOGUES = {
     ["hai","我……可以嗎？"],
     ["xiang","當然。還有，我教你和古斯比琪法術——從最基礎的開始。"],
     ["narrator","三人站在低語霧林的入口。白斗篷旅團的故事，從這裡正式開始。"],
-    { sys:"序章完成：低語霧林已解鎖。海茵潔正式入隊，之後可在「隊伍」調整三人站位與戰術；序章可從設定重玩，不給經驗與貨幣。" }
+    { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。完成獎勵三人各得經驗 600（只發一次，結束後入池）；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
   ]}
 };
 const BATTLES = {
@@ -10282,7 +10305,8 @@ const XIANG_PRESETS = {
     { cond:"always", cond2:"none", skill:"hackStaff", target:"frontEnemy", on:true } ] }
 };
 
-const P = { active:false, step:0, seg:null, line:0, auto:false, fast:false, timer:null,
+const PROLOGUE_XP = { wolves:150, goblins:250, shadow:200 }; /* 三場合計 600／人，只發一次（Joyce 2026-12-27：序章要給經驗） */
+const P = { active:false, step:0, seg:null, line:0, auto:false, fast:false, timer:null, xpEarned:0,
   battle:null, wave:0, snapshot:null, guide:false, transition:false,
   laetitiaDowns:0, reviveT:0, wolfTalk:false, blockDone:false,
   guideT:0, skipArmed:false, mini:null, gusPreset:"support", xiangPreset:"lowest",
@@ -10388,9 +10412,11 @@ function renderAll(){
   ["renderPartyCards","renderZoneTabs","syncControls","renderStats","renderTactics","renderCharacter","renderFormation","renderSkillTree"]
     .forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} } });
   const st = $id("prologueState");
-  if (st) st.textContent = G.prologueDone
-    ? "序章已完成（或跳過）：低語霧林已解鎖。重玩序章不給經驗與貨幣，結束後原進度原樣接回。"
-    : "新遊戲先進序章：五人團的過去、三場教學戰鬥。完成或跳過後解鎖低語霧林；序章不給經驗與貨幣。";
+  if (st) st.textContent = G.prologueXpGranted
+    ? "序章經驗獎勵已領（完成序章三人各得 600，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯立繪待補，對話中以字牌標示。"
+    : G.prologueDone
+    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章，三人各得經驗 600（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯立繪待補，對話中以字牌標示。"
+    : "新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯立繪待補，對話中以字牌標示。";
 }
 function startPrologue(){
   if (P.active) return;
@@ -10399,7 +10425,7 @@ function startPrologue(){
   P._haiRef = hero("hai");
   P.active = true; G._prologueActive = true;
   P.step = 0; P.auto = false; P.fast = false; setSkipArmed(false); P.guide = false;
-  P.tutorialDone = false; P.prepOpen = false; P.teachStep = 0; window.__prologuePrepOpen = false;
+  P.tutorialDone = false; P.prepOpen = false; P.teachStep = 0; P.xpEarned = 0; window.__prologuePrepOpen = false;
   hideGuideBar();
   window.__prologueGuide = false;
   setupParty();
@@ -10408,7 +10434,8 @@ function startPrologue(){
   hideFallPrompt();
   if (typeof __switchMainTab === "function") __switchMainTab("adventure");
   hud("五人團的過去——完成或跳過後解鎖低語霧林");
-  log("📖 序章《崖上的白斗篷》開始：五人團參戰，古斯比琪與香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼客座友軍固定戰術。序章不給經驗與貨幣。", "sys");
+  log("📖 序章《崖上的白斗篷》開始：五人團參戰，古斯比琪與香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼客座友軍固定戰術。" +
+    (G.prologueXpGranted ? "序章經驗獎勵已領過，重玩不重複發；不給貨幣。" : "打完三場、完成序章後，古斯比琪、香卓莉爾、海茵潔各得經驗 600（只發一次；跳過不發，之後重玩完成可領）；不給貨幣。"), "sys");
   renderAll();
   runStep();
 }
@@ -10422,10 +10449,19 @@ function finishPrologue(skipped){
   $id("prologueOverlay").classList.remove("show");
   setTint("");
   restore();
+  if (!skipped && !G.prologueXpGranted && P.xpEarned > 0){
+    /* 只入池序章獎勵本身，原有暫時經驗不被順便結算 */
+    G.party.forEach(u => { u._savedPendingExp = u.pendingExp; u.pendingExp = P.xpEarned; });
+    G.prologueXpGranted = true;
+    log("📥 序章完成獎勵：古斯比琪、香卓莉爾、海茵潔各得經驗 " + P.xpEarned + "（只發一次）。", "good");
+    if (typeof bankExp === "function") bankExp("序章完成獎勵");
+    G.party.forEach(u => { u.pendingExp = u._savedPendingExp || 0; delete u._savedPendingExp; });
+  }
+  P.xpEarned = 0;
   G.prologueDone = true;
   hud(null);
   log(skipped
-    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。序章可從設定重玩。"
+    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。" + (G.prologueXpGranted ? "序章可從設定重玩。" : "這次跳過不發經驗獎勵；之後從設定重玩並完成，三人各得經驗 600（只發一次）。")
     : "📖 序章《崖上的白斗篷》完成：三人成團，低語霧林解鎖！在營地按「出發冒險」正式出發。", "good");
   renderAll();
   if (typeof saveGame === "function") saveGame();
@@ -10460,11 +10496,14 @@ function castHTML(cast, speaker){
   return cast.map(id => {
     const c = CAST[id]; if (!c) return "";
     const pic = c.portrait ? '<img src="' + c.portrait + '" alt="' + c.name + '立繪" style="object-position:' + (c.pos || "50%") + ' top">'
-      : '<div class="pc-medal">' + c.medal + '</div>';
-    return '<div class="pc' + (id === speaker ? " on" : "") + '">' + pic + '<span>' + (c.name || "旁白") + '</span></div>';
+      : '<div class="pc-medal" aria-label="' + c.name + '立繪待補">' + c.medal + '</div>';
+    return '<div class="pc' + (id === speaker ? " on" : "") + (c.missing ? " missing" : "") + '">' + pic +
+      '<span>' + (c.name || "旁白") + '</span>' + (c.missing ? '<small class="pc-missing-tag">立繪待補</small>' : '') + '</div>';
   }).join("");
 }
 function showDialogue(seg, onDone){
+  window.__atbHoverUnit = null; /* 對話蓋住戰場時清掉 hover，不留黃圈／名字 */
+  document.querySelectorAll(".atb-hover").forEach(el => el.classList.remove("atb-hover"));
   P.seg = seg; P.line = 0; P.mini = onDone;
   G.paused = true; /* 對話時冒險主畫面暫停凍結（Joyce 2026-12-27） */
   setSceneBg(seg.bg);
@@ -10644,7 +10683,6 @@ function spawnWave(b){
   sorted.forEach((key, i) => {
     const opts = { slot: key === "leofdag" ? 3 : i + 1 };
     if (key === "g600ShieldSpear"){ opts.elite = true; opts.noSummon = true; opts.nameOverride = "哥布林盾矛衛兵（指揮）"; }
-    if (key === "laetitia") opts.boss = true;
     const e = addEnemy(key, opts);
     e.gauge = 0; e.x = enemySlotX(e.slot) + 160; e.tx = enemySlotX(e.slot);
   });
@@ -10684,7 +10722,11 @@ function onCleared(){
     spawnWave(b);
     return;
   }
-  log("✅ 序章戰鬥「" + b.title + "」結束。序章不給經驗與貨幣。", "good");
+  const xpGain = G.prologueXpGranted ? 0 : (PROLOGUE_XP[P.battle] || 0);
+  P.xpEarned += xpGain;
+  log("✅ 序章戰鬥「" + b.title + "」結束。" + (xpGain
+    ? "本場經驗 +" + xpGain + "（累計 " + P.xpEarned + "／600，完成序章後三人各得）；不給貨幣。"
+    : "序章經驗獎勵已領過，本場不重複給；不給貨幣。"), "good");
   G.mode = "camp"; G.enemies = []; G.summons = [];
   G.party.forEach(u => { u.gauge = 0; u.pending = null; clearBattleState(u); u.alive = true; u.hp = u.maxHp; });
   P.battle = null;
