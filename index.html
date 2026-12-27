@@ -1432,6 +1432,13 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.2.15（2026-12-27）</h3>
+          <ul>
+            <li>Debug 補驗三件一鍵情境（設定 → Debug 測試模式 → 情境編號／一鍵情境）：「無集火驗證」弓手 ×3＋鎖行動順序＋鎖 seed＋無敵，看射擊目標分布；「壯碩 CR1 驗證」普通弓手與壯碩弓手並排，對照 HP／經驗／體型；「雙刀雙持驗證」披甲雙刀手 ×3，看兩段傷害紀錄。三者都固定林緣第 1 場、我方滿血預設站位，出發進下一場即可核對，情境編號與預期數值自動寫進紀錄。</li>
+            <li>紀錄加選目標理由：哥布林（含座狼騎兵）攻擊與撒網紀錄寫明（選目標：任意／網住優先／菁英指揮），強酸術士寫最前排、前排被逼近戰寫最近，菁英出手另註明指揮跟打對象。理由在選目標當下記錄，不用再從結果猜有沒有集火。</li>
+            <li>護甲自動測試場景標籤修正：按「WCT-039 護甲自動測試」會把情境編號設為 WCT-039（原先沿用先前情境編號，可能標成 WCT-038），測試紀錄標籤與票號一致。</li>
+            <li>難度不調：敵人數量、經驗、傷害與行為規則不動；本版只有 debug 情境與紀錄文字。存檔相容、零外部請求。</li>
+          </ul>
           <h3>v0.2.14（2026-12-27）</h3>
           <ul>
             <li>新圖五張（Joyce 提供、去背嵌入）：哥布林披甲雙刀手、哥布林盾刀衛兵、哥布林盾矛衛兵、鋒刃野豬、座狼單體，戰場、行動條頭像與圖鑑同步換上專屬圖，不再借圖／程序繪製。</li>
@@ -1676,7 +1683,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.2.14（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.2.15（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -4244,13 +4251,26 @@ if (!e || e.elite || !G._eliteFocus || !G._eliteFocus.hero) return null;
 const h = G._eliteFocus.hero;
 return (h.alive && !h.invisible && eliteCommander()) ? h : null;
 }
+/* 選目標理由（v0.2.15）：在選目標當下判定並寫進紀錄，複測者不用從結果猜
+   有沒有集火。優先序與 goblinPick 一致：網住優先＞菁英指揮＞任意。 */
+function pickReasonFor(e, list, t){
+if (t && t.netted && !t.isSummon) return "網住優先";
+const focus = eliteFocusHero(e);
+if (focus && focus === t) return "菁英指揮";
+return "任意";
+}
 function goblinPick(e, list){
 if (!list || !list.length) return null;
 const netted = list.filter(u => u.netted && !u.isSummon).sort((a,b) => a.slot - b.slot);
-if (netted.length) return netted[0]; /* 優先打被網住的人 */
+let t;
+if (netted.length) t = netted[0]; /* 優先打被網住的人 */
+else {
 const focus = eliteFocusHero(e);
-if (focus && list.includes(focus)) return focus; /* 菁英指揮：跟著打同一人 */
-return list[Math.floor(rng() * list.length)]; /* 不集火：任意攻擊 */
+t = (focus && list.includes(focus)) ? focus /* 菁英指揮：跟著打同一人 */
+  : list[Math.floor(rng() * list.length)]; /* 不集火：任意攻擊 */
+}
+e._lastPickReason = pickReasonFor(e, list, t);
+return t;
 }
 function goblinOrder(e, list){
 const netted = list.filter(u => u.netted && !u.isSummon).sort((a,b) => a.slot - b.slot);
@@ -4267,6 +4287,7 @@ const chargeMove = !!opts.chargeMove;
 const verb = opts.verb || ((e.kind === "goblin" || e.kind === "rider") ? (chargeMove ? "衝鋒" : "砍劈") : atk.wpns[0].label);
 const p = atkPending(e, cand, atk.wpns, verb, verb);
 p.defy = atk.defy; p.chargeMove = chargeMove; p.fromSlot = e.slot;
+if (opts.pickReason) p.pickReason = opts.pickReason;
 if (opts.riderRetreat) p.riderRetreat = true;
 if (opts.riderPhase) p.riderPhase = opts.riderPhase;
 return p;
@@ -4292,13 +4313,13 @@ const tryCharge = () => {
   const atk = t ? enemyMeleeAttack(e, t) : null;
   e.slot = from;
   if (!t || !atk) return null;
-  return meleePendingFor(e, t, atk, { chargeMove: from > 1, verb: from > 1 ? "衝鋒" : "砍劈", riderRetreat: true, riderPhase: "decide" });
+  return meleePendingFor(e, t, atk, { chargeMove: from > 1, verb: from > 1 ? "衝鋒" : "砍劈", riderRetreat: true, riderPhase: "decide", pickReason: e._lastPickReason });
 };
 const tryInPlace = () => {
   const cands = vis.filter(u => enemyMeleeAttack(e, u));
   const t = goblinPick(e, cands);
   if (!t) return null;
-  return meleePendingFor(e, t, enemyMeleeAttack(e, t), { verb: "砍劈", riderPhase: "decide" });
+  return meleePendingFor(e, t, enemyMeleeAttack(e, t), { verb: "砍劈", riderPhase: "decide", pickReason: e._lastPickReason });
 };
 if ((e._riderPhase || "charge") === "decide"){
   if (rng() < 0.5){
@@ -4322,7 +4343,7 @@ const ranged = e.weapons.find(w => w.die && ["near","far"].includes(w.range) && 
 let p = null;
 if (melee) p = atkPending(e, hero, melee.wpns, "全力攻擊", "全力攻擊");
 else if (ranged) p = atkPending(e, hero, [ranged], "全力攻擊", "全力攻擊");
-if (p){ p.defy = melee? melee.defy: ranged.defy; p.time *= 0.5; p.clearEnrage = true; return p; }
+if (p){ p.defy = melee? melee.defy: ranged.defy; p.time *= 0.5; p.clearEnrage = true; p.pickReason = "全力攻擊指定"; return p; }
 }
 e.enrageHero = null; /* 搆不到或目標不在：怒氣消退，照常行動 */
 }
@@ -4356,7 +4377,7 @@ if (!e.deaf && !e.noSummon && b === "summon" && e.summonsUsed < (e.elite ? 1 : 2
 /* 撒網型優先撒網（任意選目標；菁英指揮時優先網菁英的目標） */
 if (b === "net" && e.netCooldown <= 0){
 const t = goblinPick(e, heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
-if (t) return { kind:"net", target: t, label:"投擲破網", time: enemyMoveTime(e, "reach") };
+if (t) return { kind:"net", target: t, label:"投擲破網", time: enemyMoveTime(e, "reach"), pickReason: e._lastPickReason };
 }
 /* 強酸術士：原則先打最前排；施放後冷卻 2 次行動（長老 1 次），
    冷卻時全防禦（被瞄準拉替死，見 acidSubstitute）。 */
@@ -4364,7 +4385,7 @@ if (b === "acid"){
 if ((e.acidCd || 0) > 0)
   return { kind:"defend", label:"全防禦", time: enemyMoveTime(e, "close") };
 const t = frontOf(vis);
-if (t){ const p = atkPending(e, t, [wpnOf(e, "acid")], "強酸法球"); p.acidCast = true; return p; }
+if (t){ const p = atkPending(e, t, [wpnOf(e, "acid")], "強酸法球"); p.acidCast = true; p.pickReason = "最前排"; return p; }
 return null;
 }
 /* 弓手：盡可能往後拉開距離、優先射被網住的人；被逼近退到同伴身後，
@@ -4375,9 +4396,9 @@ const close = frontOf(vis.filter(u => distBetween(u, e) <= 1));
 const melee = e.weapons.find(w => w.range === "hand");
 if (nearDist <= 2){ const cover = coverAllyBehind(e);
   if (cover) return { kind:"retreat", target: cover, label:"後撤", time: enemyMoveTime(e, "close") }; }
-if (close && melee){ const p = atkPending(e, close, [melee], "砍劈", "砍劈"); p.forcedMelee = true; return p; }
+if (close && melee){ const p = atkPending(e, close, [melee], "砍劈", "砍劈"); p.forcedMelee = true; p.pickReason = close.netted && !close.isSummon ? "網住優先" : "最近（被逼近戰）"; return p; }
 const t = goblinPick(e, vis);
-if (t) return atkPending(e, t, [wpnOf(e, "bow")], "射擊", "射擊");
+if (t){ const p = atkPending(e, t, [wpnOf(e, "bow")], "射擊", "射擊"); p.pickReason = e._lastPickReason; return p; }
 return null;
 }
 /* 投石型優先投石、讓同伴站前面擋；站最前排（第 1 格）直接砍劈最近的敵人。 */
@@ -4387,15 +4408,15 @@ if (e.slot === 1 && melee){
   const cands = heroesInRange(e, melee.range);
   const netted = cands.filter(u => u.netted && !u.isSummon).sort((a,c) => a.slot - c.slot)[0];
   const mt = netted || frontOf(cands); /* 前排直接攻擊最近的敵人（被網住優先） */
-  if (mt) return meleePendingFor(e, mt, { wpns:[melee], defy: melee.defy }, { verb:"砍劈" });
+  if (mt) return meleePendingFor(e, mt, { wpns:[melee], defy: melee.defy }, { verb:"砍劈", pickReason: netted ? "網住優先" : "最近（前排）" });
 }
 const t = goblinPick(e, heroesInRange(e, "near"));
-if (t) return atkPending(e, t, [sling], "投石");
+if (t){ const p = atkPending(e, t, [sling], "投石"); p.pickReason = e._lastPickReason; return p; }
 return null; /* 投石搆不到：交給衝鋒插隊 fallback */
 }
 if (b === "riderThrow"){
 const t = goblinPick(e, heroesInRange(e, "near")); /* 不近戰，只以短程投擲短矛 */
-if (t) return atkPending(e, t, [wpnOf(e, "throwSpear")], "投矛", "投矛");
+if (t){ const p = atkPending(e, t, [wpnOf(e, "throwSpear")], "投矛", "投矛"); p.pickReason = e._lastPickReason; return p; }
 return null;
 }
 /* 座狼騎兵（未下地）來回衝；下地後照一般哥布林近戰。 */
@@ -4406,7 +4427,7 @@ if (b === "rider" && !e.dismounted && e.mount && e.mount.alive) return riderChoo
 if (e.kind === "goblin" || e.kind === "rider"){
 const cands = vis.filter(u => enemyMeleeAttack(e, u));
 const t = goblinPick(e, cands);
-if (t) return meleePendingFor(e, t, enemyMeleeAttack(e, t), { chargeMove: e.slot > 1 });
+if (t) return meleePendingFor(e, t, enemyMeleeAttack(e, t), { chargeMove: e.slot > 1, pickReason: e._lastPickReason });
 return null; /* 搆不到：交給衝鋒插隊 fallback */
 }
 const front = frontOf(vis);
@@ -4549,7 +4570,7 @@ const melee = enemyMeleeAttack(e, t);
 if (melee){
 e.lungeT = 0.25;
 recordEliteFocus(e, t);
-enemyAttackResolve(e, t, { wpns: melee.wpns, defy: melee.defy, pierce: melee.pierce || 0, ignoreArmor: !!melee.ignoreArmor, verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格插隊" + (commandNote(e, t) ? "・" + commandNote(e, t) : "") });
+enemyAttackResolve(e, t, { wpns: melee.wpns, defy: melee.defy, pierce: melee.pierce || 0, ignoreArmor: !!melee.ignoreArmor, verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格插隊・選目標：" + pickReasonFor(e, candidates, t) + (e.elite && (e.kind === "goblin" || e.kind === "rider") ? "・菁英指揮：跟著打" + t.name : "") });
 if (e.behavior === "rider" && !e.dismounted && e.mount && e.mount.alive){ e._riderPhase = "decide"; riderRetreatStep(e); }
 return;
 }
@@ -4560,7 +4581,7 @@ const ranged = e.weapons.find(w => w.die && inRange(w.range, dist));
 if (ranged){
 e.lungeT = 0.25;
 recordEliteFocus(e, t);
-enemyAttackResolve(e, t, { wpns:[ranged], defy: ranged.defy, ignoreArmor: !!ranged.ignoreArmor, isSpell: ranged.k === "acid", verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格插隊" + (commandNote(e, t) ? "・" + commandNote(e, t) : "") });
+enemyAttackResolve(e, t, { wpns:[ranged], defy: ranged.defy, ignoreArmor: !!ranged.ignoreArmor, isSpell: ranged.k === "acid", verb:"衝鋒", verbNote:"第" + fromSlot + "格→第1格插隊・選目標：" + pickReasonFor(e, candidates, t) + (e.elite && (e.kind === "goblin" || e.kind === "rider") ? "・菁英指揮：跟著打" + t.name : "") });
 return;
 }
 }
@@ -4569,15 +4590,17 @@ log("💨 <b>" + ename(e) + "</b> 衝鋒到第1格（原第" + fromSlot + "格�
 return;
 }
 if (pending.kind === "net"){
-let t = pending.target;
-if (!t.alive || t.invisible || t.netted || !inRange("reach", distBetween(t, e)))
+let t = pending.target, netReason = pending.pickReason;
+if (!t.alive || t.invisible || t.netted || !inRange("reach", distBetween(t, e))){
   t = goblinPick(e, heroesInRange(e, "reach").filter(u => !u.netted && !u.isSummon));
+  netReason = e._lastPickReason;
+}
 if (!t) return;
 e.netCooldown = 3;
 t.netted = { by: e };
 t.pending = null; /* 被絆住：完全不能行動，輪到她時擲力量掙脫 */
 floatText(t.x, t.y - 140, "被破網絆住！", "#ffd76e", true);
-log("🕸 <b>" + ename(e) + "</b> 投擲破網 " + t.name + "｜絆住，完全不能行動，輪到她時擲力量掙脫（失敗／部分成功被追打）", "bad");
+log("🕸 <b>" + ename(e) + "</b> 投擲破網 " + t.name + (netReason ? "（選目標：" + netReason + "）" : "") + "｜絆住，完全不能行動，輪到她時擲力量掙脫（失敗／部分成功被追打）", "bad");
 return;
 }
 let t = pending.target;
@@ -4586,14 +4609,16 @@ const re = chooseEnemyAction(e);
 if (!re || re.kind !== "attack") return;
 t = re.target; pending = re;
 }
-let verbNote = "";
+const verbParts = [];
 if (pending.chargeMove && e.slot > 1){
   const fromSlot = e.slot;
   e.slot = 0; collapseEnemies(); /* 衝鋒插隊到第 1 格，原第 1 格依序往後 */
-  verbNote = "第" + fromSlot + "格→第1格插隊";
+  verbParts.push("第" + fromSlot + "格→第1格插隊");
 }
-const note = commandNote(e, t);
-if (note) verbNote = verbNote ? verbNote + "・" + note : note;
+if (pending.pickReason) verbParts.push("選目標：" + pending.pickReason);
+if (e.elite && (e.kind === "goblin" || e.kind === "rider")) verbParts.push("菁英指揮：跟著打" + t.name);
+else if (!pending.pickReason && commandNote(e, t)) verbParts.push(commandNote(e, t));
+const verbNote = verbParts.join("・");
 recordEliteFocus(e, t);
 e.lungeT = 0.25;
 enemyAttackResolve(e, t, { wpns: pending.wpns, defy: pending.defy, pierce: pending.pierce,
@@ -4851,7 +4876,9 @@ G.settings.debugNextSlots = null;
 dbgSlots.forEach((x, i) => addEnemy(x.key, { slot:x.slot, elite: !!x.elite || (isBoss && i === 0), boss: isBoss && i === 0, burly: !!x.burly }));
 if (testHerb && G.enemies[0]) G.enemies[0]._testHerbDrop = true;
 log("🧪 [DEBUG] 本場敵人由作弊面板指定組成與站位：" + G.enemies.filter(e => !e.isMount).map(e =>
-  "第" + e.slot + "格" + ename(e) + "（" + e.name + (e.elite && !e.boss ? "・菁英" : "") + "）").join("、") +
+  "第" + e.slot + "格" + ename(e) + "（" + e.name + (e.elite && !e.boss ? "・菁英" : "") +
+  (e.burly ? "・壯碩CR1 HP" + e.maxHp + "・護甲" + armorOf(e) + "・經驗" + e.xp + "・體型1.15倍" : "") +
+  (e.behavior === "dual" ? "・雙刀" + enemyDiceText(e) + "兩段・HP" + e.maxHp + "・護甲" + armorOf(e) + "・經驗" + e.xp : "") + "）").join("、") +
   (isBoss ? "（首領場：最前指定者視為首領，擊敗結算照常）" : "") + "。", "sys");
 } else if (dbgKeys && dbgKeys.length){
 const dbgElite = !!G.settings.debugNextElite;
@@ -8702,6 +8729,41 @@ function dbgQueueSlots(){
     "。出發／下一場生成時照站位出現（空格保留），用完自動清除" + (_dbgLockOrder ? "；行動順序已鎖定，依站位逐隻出手" : "") + "。");
   return true;
 }
+/* v0.2.15 補驗三件一鍵情境：固定林緣第 1 場（避開首領場菁英指揮污染）、
+   鎖行動順序＋鎖 seed＋無敵＋我方滿血預設站位（古1・海2・香4），
+   預期數值寫進紀錄，Sakura 出發進下一場直接對照，不用自己擺場面。 */
+function dbgPresetVerify(kind){
+  const conf = {
+    nofocus: { scenario:"無集火驗證", seed:"WCT-NOFOCUS-1",
+      slots:["", "", "g135Bow", "g135Bow", "g135Bow", "", "", ""],
+      burlys:[false,false,false,false,false,false,false,false],
+      ready:"無集火情境就緒：哥布林弓手 ×3（敵第3–5格）、無菁英、無人被網，鎖行動順序＋seed「WCT-NOFOCUS-1」＋無敵，我方古1・海2・香4滿血，林緣第 1 場。出發進下一場，核對每條射擊紀錄寫（選目標：任意）、目標分散不固定集火同一人，且不應出現網住優先／菁英指揮；第一輪三隻射擊就是主要證據，同一 seed 重按情境可重播。" },
+    burly: { scenario:"壯碩CR1驗證", seed:"WCT-BURLY-1",
+      slots:["", "g135Bow", "g135Bow", "", "", "", "", ""],
+      burlys:[false,false,true,false,false,false,false,false],
+      ready:"壯碩 CR1 情境就緒：普通哥布林弓手（敵第2格）與哥布林壯碩弓手（敵第3格）並排，鎖行動順序＋seed「WCT-BURLY-1」＋無敵，林緣第 1 場。預期對照：普通 HP3・護甲0・經驗135；壯碩 HP6（3+3）・護甲0（照原版）・經驗400（CR1）・體型 1.15 倍。出發進下一場，核對開場紀錄與 hover 的 HP／名稱、兩隻體型大小，擊倒壯碩時紀錄應寫經驗 400÷3。" },
+    dual: { scenario:"雙刀雙持驗證", seed:"WCT-DUAL-1",
+      slots:["g200Dual", "g200Dual", "g200Dual", "", "", "", "", ""],
+      burlys:[false,false,false,false,false,false,false,false],
+      ready:"雙刀雙持情境就緒：哥布林披甲雙刀手 ×3（敵第1–3格），鎖行動順序＋seed「WCT-DUAL-1」＋無敵，林緣第 1 場。預期：HP3・護甲1・經驗200，彎刀 d4＋鏽蝕短劍 d4 兩段傷害。出發進下一場，核對攻擊紀錄傷害寫 d4=X+d4=Y，合計Z（面對危險 10+ 無傷時不擲傷害，看下一隻或下一輪）。" }
+  }[kind];
+  if (!conf) return;
+  dbgSetScenario(conf.scenario);
+  G.zone = 0; G.unlocked = Math.max(G.unlocked, 0); G.encountersInZone = 0;
+  _dbgSel.zone = 0; _dbgSel.stage = 1;
+  _dbgLockOrder = true; G.settings.debugGod = true;
+  dbgSeedReset(conf.seed); _dbgSeedLocked = true; _dbgSel.seedInput = conf.seed;
+  G.party.forEach(u => { clearBattleState(u); u.pending = null;
+    if (!u.alive) healUnit(null, u, u.maxHp); else u.hp = u.maxHp; });
+  G.formation = ["gus", "hai", null, "xiang", null, null];
+  syncPartyPositions();
+  G._eliteFocus = null;
+  _dbgSel.slots = conf.slots.slice();
+  _dbgSel.slotElites = [false,false,false,false,false,false,false,false];
+  _dbgSel.slotBurlys = conf.burlys.slice();
+  dbgQueueSlots();
+  dbgLog(conf.ready + (G.mode === "battle" ? "（目前戰鬥中：下一場生成時生效）" : ""));
+}
 function dbgExportText(){
   const data = serializeGame();
   data._debugExport = { kind:"whitecloak-debug-save", gameVersion:GAME_VERSION, scenario:_dbgScenario,
@@ -8872,7 +8934,11 @@ function renderDebug(){
     '<button class="btn small" type="button" data-dbg="preset015">WCT-015 被逼入近戰</button>' +
     '<button class="btn small" type="button" data-dbg="preset020">WCT-020 圖鑑 99→100</button>' +
     '<button class="btn small" type="button" data-dbg="oldSample">WCT-017 舊存檔樣本</button></div>' +
-    '<p class="dbg-note">一鍵情境會同時設情境編號與場面，紀錄自動對上票號。015：弓手排前排＋鎖行動順序＋我方前排站位；020：哥布林弓手圖鑑設 99 並排三隻弓手；017：載入無回位舊預設樣本並自動驗補齊。</p></div>' +
+    '<div class="dbg-row">' +
+    '<button class="btn small" type="button" data-dbg="presetNoFocus">無集火驗證</button>' +
+    '<button class="btn small" type="button" data-dbg="presetBurly">壯碩 CR1 驗證</button>' +
+    '<button class="btn small" type="button" data-dbg="presetDual">雙刀雙持驗證</button></div>' +
+    '<p class="dbg-note">一鍵情境會同時設情境編號與場面，紀錄自動對上票號。015：弓手排前排＋鎖行動順序＋我方前排站位；020：哥布林弓手圖鑑設 99 並排三隻弓手；017：載入無回位舊預設樣本並自動驗補齊。v0.2.15 補驗三件：無集火（弓手 ×3＋鎖 seed，看射擊「選目標：任意」與目標分布）、壯碩 CR1（普通／壯碩弓手並排對照 HP・經驗・體型）、雙刀雙持（雙刀手 ×3，看 d4＋d4 兩段傷害）；三者皆鎖行動順序＋seed＋無敵＋林緣第 1 場＋我方滿血預設站位，按下後出發進下一場核對。</p></div>' +
 
     '<div class="dbg-group"><h3>測試存檔槽：匯出／匯入／重置</h3>' +
     '<textarea class="dbg-io" id="dbgIoText" aria-label="測試存檔 JSON" placeholder="匯出的測試存檔 JSON 會出現在這裡；匯入時把 JSON 貼進來再按「匯入文字框 JSON」">' + dbgEsc(_dbgSel.ioText) + '</textarea>' +
@@ -8988,6 +9054,7 @@ function dbgNum(id, def){
    結算、披甲／菁英／壯碩數值、強酸無視、穿甲、攻擊距離 +1、圖鑑合算。
    只用假目標與暫存圖鑑，跑完還原，不污染進度。 */
 function dbgArmorSelfTest(){
+  dbgSetScenario("WCT-039"); /* v0.2.15：測試場景標籤固定 WCT-039，不沿用先前情境編號（曾標成 WCT-038） */
   const lines = []; let pass = 0, fail = 0;
   const check = (name, got, want) => { const ok = got === want; if (ok) pass++; else fail++;
     lines.push((ok ? "✅ " : "❌ ") + name + "：預期 " + want + "，實際 " + got); };
@@ -9129,6 +9196,12 @@ $("debugPanel").addEventListener("click", (ev) => {
     _dbgSel.slotElites = [false,false,false,false,false,false,false,false]; _dbgSel.slotBurlys = [false,false,false,false,false,false,false,false];
     dbgQueueSlots();
     dbgLog("WCT-020 情境就緒：哥布林弓手圖鑑擊殺設 99，下一場三隻弓手，殺 1 隻驗 100 解鎖 log 與熟悉度傷害 +1。");
+  } else if (act === "presetNoFocus"){
+    dbgPresetVerify("nofocus");
+  } else if (act === "presetBurly"){
+    dbgPresetVerify("burly");
+  } else if (act === "presetDual"){
+    dbgPresetVerify("dual");
   } else if (act === "oldSample"){
     dbgOldSample();
   } else if (act === "exportSave"){
