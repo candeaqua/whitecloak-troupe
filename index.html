@@ -1679,10 +1679,14 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.5（2026-12-28）</h3>
+          <ul>
+            <li>滅影者三票處理（Sakura v0.3.4 複測回報；WCT-040／041 已修復、WCT-042 結案（正確口徑、未改程式））：①聖療未觸發（WCT-040）——招式原本在行動條起跑時就選定，跑條期間血量掉到 20% 以下不重選，莉蒂西雅照樣把攻擊打完；現在選招、跑條中、出手當下三層重查，自己或劉夫戴格剩 20% 以下必改放聖療（門檻維持 20%、紀錄寫明取消攻擊理由），全力攻擊也不壓過聖療；若輪到行動前就被擊倒，擊倒紀錄會註明是正常擊倒、不是聖療未觸發。②觸發攻擊漏重斬（WCT-041）——重斬 Smite 原本靠各攻擊路徑自己標記，被引發攻擊與被煽動攻擊漏標；改結算層統一判定，莉蒂西雅任何長劍命中（一般、衝鋒、反擊、被引發、被煽動、救起後 1d10）都 +1d4，紀錄算術寫明。③治療中傷未加祝福（WCT-042）結案、不是 bug：祝福只加受祝福者本人。祝福加在莉蒂西雅身上，只有她自己的擲骰 +1；治療中傷是劉夫戴格擲的骰，他自己沒受祝福，治療不加 +1 是正確的，程式不改。施法者本人受祝福時治療 +1 已驗證正確（例如受祝福的莉蒂西雅放聖療會 +1）。Debug 面板新增「WCT-040～042 滅影者自動測試」逐項驗證（聖療注入 3/26、5/26、Smite 逐路徑、祝福只加本人之口徑）。</li>
+          </ul>
           <h3>v0.3.4（2026-12-28）</h3>
           <ul>
             <li>序章客座三人數據改照原作角色卡（Joyce 提供 NPC 數據）：卡林德魯伊 Lv1 HP19（力15敏12體13智9睿16魅8、基礎傷害 d6），生皮甲護甲 1，長杖近身雙手 d6；蘿絲瑪莉牧師 Lv1 HP20（力9敏8體12智13睿16魅15、基礎傷害 d6），盾牌護甲 +1、長杖近身 d6，帶繃帶與治療藥水 1 瓶；赫曼戰士 Lv1 HP25（力16敏13體15智8睿12魅9、基礎傷害 d10），鏈甲護甲 1＋盾牌護甲 +1 合計護甲 2，招牌武器鎚近身 d10+1（鋸齒鋒刃 +1 傷害，毀亂、強力標籤，紀錄算術寫明武器 +1）。人物卡、hover 與裝備欄同步顯示新屬性／護甲／武器；人類定身術照新數據優先定睿智最低者（香卓莉爾睿智 12 與赫曼 12 同分取後排香卓莉爾）。客座三人仍固定戰術、無操縱權、不升級不分經驗。</li>
-            <li>滅影者技能組（Joyce 裁示）：莉蒂西雅長劍改 1d8+1 及遠（第一次擊倒救起後照舊升為 1d10）；新增聖療（速度 3.6 秒，自己或劉夫戴格血量剩 20% 以下才緊急施放治療 1d8、優先比例低者，主要靠劉夫戴格補血；不用冷卻、不用次數上限）與重斬 Smite（常駐、不是冷卻技能：每次長劍命中傷害就是 1d8+1 再 +1d4，永遠生效，紀錄算術寫明 1d8+1+1d4）。劉夫戴格移除聖光彈，改祝福術（速度 4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，戰鬥期間所有擲骰 +1——傷害骰、治療骰皆 +1，不含護甲）、治療輕傷 1d8（速度 3.6 秒、冷卻 2 次行動，目標低於 60%）與治療中傷 2d8（速度 4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）、人類定身術（速度 4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到傷害立刻解除，部分成功沒事但行動條退後一半，完全成功沒事。施放後劉夫戴格專注維持、不能施法，改以釘頭槌 1d6 近身（2.2 秒）攻擊，定身解除後恢復施法）。劉夫戴格優先序：祝福（開場）＞治療中傷＞定身＞治療輕傷＞釘頭槌，不能施法期間只用釘頭槌。祝福、定身、專注狀態在頭上、hover 與人物卡顯示，紀錄寫明擲骰算術與 +1 來源。擊倒莉蒂西雅兩次撤退、經驗與波次不變。</li>
+            <li>滅影者技能組（Joyce 裁示）：莉蒂西雅長劍改 1d8+1 及遠（第一次擊倒救起後照舊升為 1d10）；新增聖療（速度 3.6 秒，自己或劉夫戴格血量剩 20% 以下才緊急施放治療 1d8、優先比例低者，主要靠劉夫戴格補血；不用冷卻、不用次數上限）與重斬 Smite（常駐、不是冷卻技能：每次長劍命中傷害就是 1d8+1 再 +1d4，永遠生效，紀錄算術寫明 1d8+1+1d4）。劉夫戴格移除聖光彈，改祝福術（速度 4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，受祝福者本人所有擲骰 +1——傷害骰、治療骰皆 +1，不含護甲；只加本人，劉夫戴格自己沒受祝福時他的治療不加）、治療輕傷 1d8（速度 3.6 秒、冷卻 2 次行動，目標低於 60%）與治療中傷 2d8（速度 4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）、人類定身術（速度 4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到傷害立刻解除，部分成功沒事但行動條退後一半，完全成功沒事。施放後劉夫戴格專注維持、不能施法，改以釘頭槌 1d6 近身（2.2 秒）攻擊，定身解除後恢復施法）。劉夫戴格優先序：祝福（開場）＞治療中傷＞定身＞治療輕傷＞釘頭槌，不能施法期間只用釘頭槌。祝福、定身、專注狀態在頭上、hover 與人物卡顯示，紀錄寫明擲骰算術與 +1 來源。擊倒莉蒂西雅兩次撤退、經驗與波次不變。</li>
             <li>惡狼與座狼數據定案（Joyce 裁示）：惡狼不分顏色、數據相同——HP 4–6（生成隨機）、護甲 0、撲咬 1d6 近身；座狼 HP 7–8（生成隨機）、護甲 1、撕咬 1d8+1 近身。狼命中且實際造成傷害時目標倒地（行動條退後一半、下一次行動起身解除、不疊加，單位頭上與人物卡顯示「倒地」）；場上還有其他至少一隻惡狼時，攻擊者與另一隻惡狼同時各追加一次傷害（惡狼 1d6、座狼 1d8+1，扣護甲、紀錄寫明來源與算術，追加不連鎖，每隻狼每次行動最多觸發一次）。圖鑑、hover 與行為說明同步新數據。序章狼群波次與經驗不變。</li>
             <li>靜音跨新遊戲保留（Sakura 回報修復）：靜音與音量改獨立保存，不再跟著存檔一起被「開始新遊戲／重置進度」清掉；舊存檔的靜音／音量首次載入自動遷移。存檔格式相容不變。</li>
           </ul>
@@ -1969,7 +1973,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.4（2026-12-28）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.5（2026-12-28）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -2634,7 +2638,7 @@ laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:0, gold:0, dex:12, 
 leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:0, gold:0, dex:10, prologue:true, named:true,
   kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/leofdag-face.jpg", color:"#2c3a5a",
   weapons:[{ k:"mace", label:"釘頭槌", die:6, range:"close", defy:"str" }],
-  behaviorText:"滅影者後排牧師，優先序：祝福術（4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，戰鬥期間所有擲骰 +1，傷害骰、治療骰皆 +1，不含護甲）＞治療中傷 2d8（4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）＞人類定身術（4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到任何傷害立刻解除，部分成功行動條退後一半，完全成功沒事；施放後專注維持、不能施法，改以釘頭槌攻擊，定身解除後恢復施法）＞治療輕傷 1d8（3.6 秒、冷卻 2 次行動，目標低於 60%）＞釘頭槌 1d6 近身（2.2 秒，避開被定身者；被逼近戰也用釘頭槌）",
+  behaviorText:"滅影者後排牧師，優先序：祝福術（4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，受祝福者本人所有擲骰 +1，傷害骰、治療骰皆 +1，不含護甲；只加本人，劉夫戴格自己沒受祝福時他的治療不加）＞治療中傷 2d8（4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）＞人類定身術（4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到任何傷害立刻解除，部分成功行動條退後一半，完全成功沒事；施放後專注維持、不能施法，改以釘頭槌攻擊，定身解除後恢復施法）＞治療輕傷 1d8（3.6 秒、冷卻 2 次行動，目標低於 60%）＞釘頭槌 1d6 近身（2.2 秒，避開被定身者；被逼近戰也用釘頭槌）",
   summon:"不呼喚", coord:"開場先祝福莉蒂西雅，其後照優先序治療中傷、定身睿智最低者、治療輕傷、釘頭槌；莉蒂西雅倒下時把她救起再戰", drops:"序章完成給經驗（只發一次）、不給貨幣" }
 };
 /* ---------------- 敵人全詳細資料集中表結束 ---------------- */
@@ -3515,6 +3519,7 @@ return 0;
 }
 if (target.sleeping && raw > 0){ target.sleeping = false; logConsequence("💤 <b>" + (target.isEnemy ? ename(target) : target.name) + "</b> 因痛苦醒來了！", "sys"); }
 if (target.parryArmor && raw > 0) target.parryArmor = 0; /* 決鬥者招架：下次受擊護甲 +1 已用掉 */
+const hpBeforeHit = target.hp; /* WCT-040：擊倒紀錄區分聖療未觸發與正常擊倒用 */
 target.hp = Math.max(0, target.hp - amount);
 if (amount > 0 && target.held) releaseHold(target, "受到 " + amount + " 點傷害"); /* 定身：受到任何實際傷害立刻解除 */
 target.flashT = 0.18;
@@ -3526,6 +3531,7 @@ if (source && !source.isEnemy && target.isEnemy) heroStats(source).dmgDealt += a
 if (!target.isEnemy) heroStats(target).dmgTaken += amount;
 /* 皮甲損壞不在扣血時計：改由面對危險擲 6− 累計（見 wearLeatherArmor，Joyce 2026-12-23 定案） */
 if (target.hp <= 0 && target.alive){
+  target._downInfo = { hpBefore: hpBeforeHit, pendingKind: target.pending ? target.pending.kind : null };
   if (target.isSummon){ target.alive = false; target.pending = null; target.gauge = 0; floatText(target.x, target.y - 140, "元素消散", "#b48ce0", true); logConsequence("🌀 <b>" + target.name + "</b> 被擊散，消散了。", "bad"); }
   else killUnit(target, source);
 }
@@ -3949,7 +3955,12 @@ const noteHit = (target, dealt) => { if (wolfAtk && dealt > 0) wolfHit = { targe
 const finishWolf = () => { if (wolfHit) applyWolfProne(wolfAtk, wolfHit.target, wolfHit.dealt); };
 const rollDamage = () => {
   const dmg = opts.raw != null ? { total: opts.raw, text: String(opts.raw) } : enemyDamageRoll(e, opts.wpns);
-  const heavy = opts.heavySlash ? rollDie(4) : 0; /* 莉蒂西雅重斬：傷害額外 +1d4 */
+  /* WCT-041 觸發攻擊漏 Smite RCA：重斬原本靠各呼叫端自己傳 heavySlash，
+     一般／衝鋒有傳、被引發攻擊（provokeAttack）與被煽動攻擊沒傳，命中就漏 +1d4。
+     改結算層統一判定：莉蒂西雅任何長劍命中（一般、衝鋒、被引發、被煽動、
+     全力攻擊、救起後 1d10）都 +1d4，只擲一次，紀錄算術寫明。反擊走
+     counterAttack 自己的 +1d4，不經這裡，不會重複。 */
+  const heavy = (opts.heavySlash || e.behavior === "laetitia") ? rollDie(4) : 0;
   const raw = dmg.total + (opts.bonus || 0) + heavy;
   const text = dmg.text + (opts.bonus ? "+" + (opts.bonusLabel || "加值") + opts.bonus : "") +
     (heavy ? "+重斬1d4=" + heavy : "") +
@@ -4080,7 +4091,7 @@ const es = aliveEnemies().filter(e => !(e.isMount && e.riderRef && e.riderRef.al
 if (!es.length){ log("↩ 沒有搆得到 " + hero.name + " 的敵人，攻擊沒有發生。"); return;}
 const e = es.sort((a,b) => a.slot - b.slot)[0];
 const atk = enemyMeleeAttack(e, hero);
-enemyAttackResolve(e, hero, { wpns: atk.wpns, defy: atk.defy, pierce: atk.pierce, ignoreArmor: atk.ignoreArmor, verb:"被引發攻擊" });
+enemyAttackResolve(e, hero, { wpns: atk.wpns, defy: atk.defy, pierce: atk.pierce, ignoreArmor: atk.ignoreArmor, heavySlash: e.behavior === "laetitia", verb:"被引發攻擊" }); /* WCT-041：觸發攻擊同樣吃重斬 Smite */
 }
 function castOutcome(u, roll){
 if (roll.tier === "6−"){
@@ -4118,6 +4129,14 @@ e.enrageHero = hero;
 floatText(e.x, e.y - 140, "全力攻擊 " + hero.name + "！", "#e2574c", true);
 }
 function arcaneEncore(u){ if (hasMove(u, "encore")){ u.nextArcaneFast = true; log("♪ 安可：<b>" + u.name + "</b> 下一次奧術技藝行動時間減半。", "good"); } }
+/* WCT-041：被煽動打同伴不經 enemyAttackResolve，傷害在這裡統一組裝——
+   莉蒂西雅長劍命中同樣 +1d4 重斬，紀錄算術寫明（自動測試逐路徑驗這支）。 */
+function incitedEnemyDamage(t){
+const dmg = enemyDamageRoll(t, t.weapons.filter(w => w.die));
+const heavy = t.behavior === "laetitia" ? rollDie(4) : 0;
+return { total: dmg.total + heavy,
+  text: dmg.text + (heavy ? "+重斬1d4=" + heavy + "，合計" + (dmg.total + heavy) : "") };
+}
 function executeMove(u, pending){ return withLogOrder(() => executeMoveInner(u, pending)); }
 function executeMoveInner(u, pending){
 const sk = SKILLS[pending.skill];
@@ -4446,12 +4465,12 @@ if (!victim){
 log(tag + " <b>" + u.name + "</b>「" + sk.name + "」" + roll.text + "：<b>" + ename(t) + "</b> 被表演迷住，但附近沒有可攻擊的對象。", "good");
 return;
 }
-const dmg = enemyDamageRoll(t, t.weapons.filter(w => w.die));
+const dmg = incitedEnemyDamage(t); /* WCT-041：含莉蒂西雅重斬 +1d4 */
 if (victimIsEnemy){
 const dealt = dealRawDamage(t, victim, dmg.total, { color:"#ffd76e" });
 log(tag + " <b>" + u.name + "</b>「" + sk.name + "」" + roll.text + "：<b>" + ename(t) + "</b> " + (roll.tier === "10+"? "攻擊距離它最近的同伴": "攻擊距離它最近的對象") + " <b>" + ename(victim) + "</b>｜傷害 " + dmg.text + "，" + armorArith(dmg.total, victim, dealt, {}) + "，" + ename(victim) + " -" + dealt + " HP（自相殘殺）", "good");
 } else {
-enemyAttackResolve(t, victim, { wpns: t.weapons.filter(w => w.die), defy:"str", verb:"被煽動攻擊" });
+enemyAttackResolve(t, victim, { wpns: t.weapons.filter(w => w.die), defy:"str", heavySlash: t.behavior === "laetitia", verb:"被煽動攻擊" });
 }
 return;
 }
@@ -4792,9 +4811,53 @@ if ((e._riderPhase || "charge") === "decide"){
 }
 return tryCharge() || tryInPlace();
 }
+/* WCT-040 聖療未觸發 RCA：pending 在行動條起跑當下就選定（enemyAct），
+   之後跑 2.7 秒才出手；期間血量掉到 20% 以下，舊碼不重選，莉蒂西雅
+   照樣把攻擊打完（Sakura 三趟 3/26、5/26 仍攻擊），下一輪決策前又可能
+   被擊倒或被劉夫戴格補回門檻上，聖療因此整場沒出現。修法三層重查：
+   選招當下優先聖療（壓過全力攻擊）、行動條進行中掉到門檻下立刻改招、
+   出手當下最後重查一次。門檻口徑不變：自己或劉夫戴格剩 20% 以下、
+   優先比例低者、無冷卻無次數上限。 */
+function laetitiaHealTarget(){
+return aliveEnemies().filter(x => (x.defId === "laetitia" || x.defId === "leofdag") &&
+  x.hp > 0 && x.hp <= x.maxHp * 0.20)
+  .sort((a,c) => (a.hp / a.maxHp) - (c.hp / c.maxHp))[0] || null;
+}
+function laetitiaLayOnHandsPending(target){
+return { kind:"shadowHeal", target, label:"聖療", spell:"聖療", dice:1, time:3.6,
+  useKey:null, maxUses:null, cdField:null, cdLen:0 };
+}
+/* 行動條進行中改招：已選攻擊／衝鋒、血量掉到門檻下時改放聖療，
+   行動條進度比例保留（只換招式與總時間），紀錄寫明取消攻擊的理由。 */
+function laetitiaEmergencyHealSwap(e){
+if (!e || e.behavior !== "laetitia" || !e.alive || e.sleeping || e.caged) return false;
+if (!e.pending || (e.pending.kind !== "attack" && e.pending.kind !== "charge")) return false;
+const t = laetitiaHealTarget();
+if (!t) return false;
+e.pending = laetitiaLayOnHandsPending(t);
+floatText(e.x, e.y - 140, "聖療！", "#8fe07a", true);
+log("✨ <b>" + ename(e) + "</b> 見 <b>" + ename(t) + "</b> 血量剩 " + Math.ceil(t.hp) + "/" + t.maxHp +
+  "（20% 以下），取消攻擊、改放<b>聖療</b>。", "bad");
+return true;
+}
+/* WCT-040 擊倒紀錄區分（Joyce 裁示）：門檻維持 20%；輪到行動前被擊倒
+   是正常擊倒、不算聖療未觸發，紀錄寫明是哪一種，複測不用猜。 */
+function laetitiaDownNote(u){
+const info = u && u._downInfo;
+if (!info) return "";
+if (info.pendingKind === "shadowHeal")
+  return "（聖療已選定、尚未出手就被擊倒——正常擊倒，不是聖療未觸發）";
+if (info.hpBefore > u.maxHp * 0.20)
+  return "（擊倒前血量 " + Math.ceil(info.hpBefore) + "/" + u.maxHp + " 在聖療門檻 20% 之上，未達觸發條件）";
+return "（血量已在聖療門檻 20% 以下、輪到行動前被擊倒——正常擊倒，不是聖療未觸發）";
+}
 function chooseEnemyActionInner(e){
 if (e.sleeping || e.caged) return null; /* 沉睡／力場監牢：不能行動 */
 if (e.isMount && e.riderRef && e.riderRef.alive) return null; /* 座狼不獨立行動 */
+if (e.behavior === "laetitia"){
+const healT = laetitiaHealTarget(); /* WCT-040：聖療優先於全力攻擊與一般攻擊 */
+if (healT) return laetitiaLayOnHandsPending(healT);
+}
 /* 全力攻擊她（超越極限／金屬咆哮 6−）：下一次行動速度減半且只打古斯比琪 */
 if (e.enrageHero){
 const hero = e.enrageHero;
@@ -4916,10 +4979,8 @@ const macePending = (reason) => {
   return p;
 };
 if (b === "laetitia"){
-  const healT = hurt.find(x => x.hp <= x.maxHp * 0.20); /* 聖療：剩 20% 以下緊急才放 */
-  if (healT) /* 聖療無冷卻、無次數上限 */
-    return { kind:"shadowHeal", target: healT, label:"聖療", spell:"聖療", dice:1, time:3.6,
-      useKey:null, maxUses:null, cdField:null, cdLen:0 };
+  const healT = laetitiaHealTarget(); /* 聖療：剩 20% 以下緊急才放（選招開頭已先查，這裡保底同口徑） */
+  if (healT) return laetitiaLayOnHandsPending(healT); /* 聖療無冷卻、無次數上限 */
   const cands = vis.filter(u => enemyMeleeAttack(e, u));
   if (!cands.length) return null;
   const pool = cands.filter(u => !u.held).length ? cands.filter(u => !u.held) : cands;
@@ -5012,6 +5073,17 @@ log("🐺 <b>" + ename(e) + "</b> 打完立刻退一格（第" + fromSlot + "格
 }
 function executeEnemyAction(e, pending){ return withLogOrder(() => executeEnemyActionInner(e, pending)); }
 function executeEnemyActionInner(e, pending){
+/* WCT-040 出手當下最後重查：攻擊選定後血量才掉到 20% 以下（同幀受傷、
+   單步除錯等改招來不及的路徑），出手改放聖療，不把攻擊打出去；
+   全力攻擊的怒氣不清除，聖療後下一次行動照舊全力攻擊。 */
+if (e.behavior === "laetitia" && (pending.kind === "attack" || pending.kind === "charge")){
+const healT = laetitiaHealTarget();
+if (healT){
+  log("✨ <b>" + ename(e) + "</b> 出手當下見 <b>" + ename(healT) + "</b> 血量剩 " +
+    Math.ceil(healT.hp) + "/" + healT.maxHp + "（20% 以下），取消攻擊、改放<b>聖療</b>。", "bad");
+  pending = laetitiaLayOnHandsPending(healT);
+}
+}
 if (pending.clearEnrage) e.enrageHero = null;
 e.acts++;
 floatMove(e, pending.label || "攻擊", "#ffb0a0");
@@ -5158,7 +5230,7 @@ if (!t){ log("✨ <b>" + ename(e) + "</b> 想施放祝福術，但沒有可祝�
 e._blessUses = (e._blessUses || 0) + 1;
 t.blessed = true;
 floatText(t.x, t.y - 140, "祝福（擲骰+1）", "#ffd76e", true);
-log("✨ <b>" + ename(e) + "</b> 施放<b>祝福術</b>給 <b>" + ename(t) + "</b>：戰鬥期間所有擲骰 +1（傷害骰、治療骰皆 +1，不含護甲），持續整場（本場 " + e._blessUses + "/1 次）。", "bad");
+log("✨ <b>" + ename(e) + "</b> 施放<b>祝福術</b>給 <b>" + ename(t) + "</b>：受祝福者本人所有擲骰 +1（傷害骰、治療骰皆 +1，不含護甲；只加本人），持續整場（本場 " + e._blessUses + "/1 次）。", "bad");
 return;
 }
 if (pending.kind === "holdPerson"){
@@ -5881,6 +5953,7 @@ if (!e.alive) return;
 if (e.sleeping || e.caged){ e.pending = null; return; } /* 沉睡／囚禁：行動條凍結 */
 if (e.isMount && e.riderRef && e.riderRef.alive) return; /* 座狼由騎兵行動帶動撕咬，不獨立跑條 */
 enemyAct(e);
+laetitiaEmergencyHealSwap(e); /* WCT-040：行動條進行中掉到 20% 以下，攻擊改聖療 */
 if (dbgLockNow && e !== dbgCurrent) return; /* 鎖順序：還沒輪到的敵人行動條凍結（頭上預告照常選招顯示） */
 if (e.pending){
 e.gauge += 100 * dt / e.pending.time;
@@ -6530,7 +6603,7 @@ function enemyTipHTML(e){
   const shadowSkills = e.defId === "laetitia"
     ? "長劍 1d8+1 及遠 2.7 秒・重斬 Smite 常駐 +1d4（每次命中 1d8+1+1d4）・聖療 1d8（3.6 秒，無冷卻無上限，隊友剩 20% 以下才放）"
     : e.defId === "leofdag"
-    ? "釘頭槌 1d6 近身 2.2 秒・祝福術（4.2 秒，每場 1 次，擲骰+1 不含護甲）・治療輕傷 1d8（3.6 秒，冷卻 2）・治療中傷 2d8（4.6 秒，冷卻 4、每場 2 次）・人類定身術（4.6 秒，冷卻 5、每場 2 次，專注期間不能施法）"
+    ? "釘頭槌 1d6 近身 2.2 秒・祝福術（4.2 秒，每場 1 次，受祝福者本人擲骰+1、不含護甲；只加本人，劉夫戴格未受祝福時他的治療不加）・治療輕傷 1d8（3.6 秒，冷卻 2）・治療中傷 2d8（4.6 秒，冷卻 4、每場 2 次）・人類定身術（4.6 秒，冷卻 5、每場 2 次，專注期間不能施法）"
     : "";
   const ha = codexHpArmorText(e);
   const k = codexKills(e.defId);
@@ -9820,7 +9893,8 @@ function renderDebug(){
     '<button class="btn small" type="button" data-dbg="winNow">⚡ 立刻獲勝（跳過本場）</button>' +
     '<button class="btn small" type="button" data-dbg="skipWalk">⏩ 跳過走路立刻遇敵</button>' +
     '<button class="btn small" type="button" data-dbg="enemies1hp">敵人全員剩 1 血</button>' +
-    '<button class="btn small" type="button" data-dbg="armorTest">🧪 WCT-039 護甲自動測試</button></div>' +
+    '<button class="btn small" type="button" data-dbg="armorTest">🧪 WCT-039 護甲自動測試</button>' +
+    '<button class="btn small" type="button" data-dbg="shadowbaneTest">🧪 WCT-040～042 滅影者自動測試</button></div>' +
     '<p class="dbg-note">強制被逼入近戰（驗 WCT-015）：戰鬥中把弓手移到敵方第 1 格、最前排英雄移到我方第 1 格（距離 1），弓手下一次行動必跳「被逼入近戰！」浮字；場上沒弓手會生成一隻。不在戰鬥中按，會先排入下一場三隻弓手。</p></div>' +
 
     '<div class="dbg-group"><h3>三人經驗／金幣／斗篷草／補給</h3>' +
@@ -9892,6 +9966,123 @@ function dbgArmorSelfTest(){
   return { pass, fail, lines };
 }
 window.__wct214Test = dbgArmorSelfTest;
+/* WCT-040／041／042 滅影者自動測試（Sakura v0.3.4 三票預防措施）：
+   040 聖療門檻注入 3/26、5/26 必觸發（含行動條進行中改招、出手當下重查、
+   全力攻擊不壓過聖療）；041 Smite 逐路徑（一般、衝鋒插隊、反擊、被引發、
+   被煽動打英雄／打同伴、救起後 1d10）紀錄算術都含重斬1d4；
+   042 祝福口徑結案驗證（祝福只加受祝福者本人：施法者受祝福治療 +1；
+   祝福在莉蒂西雅身上時劉夫戴格治療中傷不加，是正確的、不是 bug）。
+   暫存敵我狀態、跑完還原，不污染進度。 */
+function dbgShadowbaneSelfTest(){
+  dbgSetScenario("WCT-040-042");
+  const lines = []; let pass = 0, fail = 0;
+  const check = (name, got, want) => { const ok = got === want; if (ok) pass++; else fail++;
+    lines.push((ok ? "✅ " : "❌ ") + name + "：預期 " + want + "，實際 " + got); };
+  const checkLog = (name, text, needle) => { const ok = text.indexOf(needle) >= 0; if (ok) pass++; else fail++;
+    lines.push((ok ? "✅ " : "❌ ") + name + "：紀錄" + (ok ? "含「" : "缺「") + needle + "」"); };
+  const savedEnemies = G.enemies, savedSummons = G.summons;
+  const savedStats = Object.assign({}, G.stats);
+  const savedStardust = G.stardust; /* 面對危險 6− 會給斗篷草，跑完還原 */
+  const savedParty = G.party.map(u => ({ u, hp:u.hp, alive:u.alive, slot:u.slot, gauge:u.gauge,
+    pending:u.pending, mirror:u.mirror, invisible:u.invisible, held:u.held, netted:u.netted,
+    prone:u.prone, str:u.attrs.str, dex:u.attrs.dex, stats:JSON.stringify(u.stats || {}) }));
+  const mark = () => logEntries.length;
+  const since = (m) => logEntries.slice(m).join("\n");
+  try {
+    const lae = makeEnemy("laetitia", { slot:1 });
+    const leo = makeEnemy("leofdag", { slot:3 });
+    G.enemies = [lae, leo]; G.summons = [];
+    const victim = G.party[0];
+    G.party.forEach((u, i) => { u.alive = i === 0; u.pending = null; u.gauge = 0; });
+    victim.hp = victim.maxHp; victim.slot = 1; victim.mirror = 0;
+    victim.invisible = false; victim.held = null; victim.netted = null; victim.prone = false;
+    victim.attrs.str = 3; victim.attrs.dex = 3; /* 面對危險必部分成功以下，傷害骰必擲 */
+    const resetVictim = () => { victim.hp = victim.maxHp; victim.alive = true; victim.slot = 1; };
+    /* WCT-040 聖療門檻 */
+    leo.hp = leo.maxHp; lae.hp = 3;
+    let p = chooseEnemyAction(lae);
+    check("WCT-040 莉蒂西雅 3/26 選招", p && p.kind + "/" + (p.target === lae ? "自己" : "他人"), "shadowHeal/自己");
+    lae.hp = 5;
+    p = chooseEnemyAction(lae);
+    check("WCT-040 莉蒂西雅 5/26 選招", p && p.kind, "shadowHeal");
+    lae.hp = 6; leo.hp = 6; /* 6/26 在門檻上、6/34 在門檻下 */
+    p = chooseEnemyAction(lae);
+    check("WCT-040 劉夫戴格 6/34 時聖療對象", p && p.kind + "/" + (p.target === leo ? "劉夫戴格" : "他人"), "shadowHeal/劉夫戴格");
+    lae.hp = 20; leo.hp = leo.maxHp;
+    p = chooseEnemyAction(lae);
+    check("WCT-040 血量在門檻上照常攻擊", p && p.kind, "attack");
+    lae.pending = p; lae.hp = 3; /* 行動條進行中掉到門檻下 */
+    check("WCT-040 行動條進行中改招", laetitiaEmergencyHealSwap(lae) + "/" + lae.pending.kind, "true/shadowHeal");
+    lae.pending = null; lae.hp = 20;
+    p = chooseEnemyAction(lae); lae.hp = 5; /* 出手當下才掉到門檻下 */
+    let m = mark(); executeEnemyAction(lae, p);
+    checkLog("WCT-040 出手當下改放聖療", since(m), "改放聖療");
+    check("WCT-040 聖療後血量回升（>5）", lae.hp > 5, true);
+    lae.hp = 3; lae.enrageHero = victim;
+    p = chooseEnemyAction(lae);
+    check("WCT-040 全力攻擊不壓過聖療", p && p.kind, "shadowHeal");
+    lae.enrageHero = null;
+    check("WCT-040 擊倒註記：聖療準備中被擊倒",
+      laetitiaDownNote({ maxHp:26, _downInfo:{ hpBefore:3, pendingKind:"shadowHeal" } }).indexOf("不是聖療未觸發") >= 0, true);
+    check("WCT-040 擊倒註記：擊倒前在門檻上",
+      laetitiaDownNote({ maxHp:26, _downInfo:{ hpBefore:20, pendingKind:"attack" } }).indexOf("未達觸發條件") >= 0, true);
+    check("WCT-040 擊倒註記：門檻下未輪到行動",
+      laetitiaDownNote({ maxHp:26, _downInfo:{ hpBefore:3, pendingKind:"attack" } }).indexOf("輪到行動前被擊倒") >= 0, true);
+    /* WCT-041 Smite 逐路徑 */
+    lae.hp = lae.maxHp; leo.hp = leo.maxHp; lae.blessed = false; leo.blessed = false;
+    lae.slot = 1; leo.slot = 3; resetVictim();
+    p = chooseEnemyAction(lae); m = mark(); executeEnemyAction(lae, p);
+    checkLog("WCT-041 一般攻擊含 Smite", since(m), "重斬1d4=");
+    lae.slot = 4; leo.slot = 3; resetVictim(); /* 搆不到→衝鋒插隊 */
+    p = chooseEnemyAction(lae);
+    check("WCT-041 後排選招為衝鋒", p && p.kind, "charge");
+    m = mark(); executeEnemyAction(lae, p);
+    checkLog("WCT-041 衝鋒插隊含 Smite", since(m), "重斬1d4=");
+    lae.slot = 1; leo.slot = 3; resetVictim();
+    m = mark(); counterAttack(lae, victim, "自動測試", "close");
+    checkLog("WCT-041 反擊含 Smite", since(m), "重斬1d4=");
+    resetVictim(); m = mark(); provokeAttack(victim);
+    checkLog("WCT-041 被引發攻擊含 Smite", since(m), "被引發攻擊");
+    checkLog("WCT-041 被引發攻擊算術含重斬", since(m), "重斬1d4=");
+    resetVictim(); m = mark();
+    enemyAttackResolve(lae, victim, { wpns: lae.weapons.filter(w => w.die), defy:"str", verb:"被煽動攻擊" });
+    checkLog("WCT-041 被煽動打英雄含 Smite", since(m), "重斬1d4=");
+    const inc = incitedEnemyDamage(lae);
+    checkLog("WCT-041 被煽動打同伴含 Smite", inc.text, "重斬1d4=");
+    lae.weapons = [{ k:"knightSword", label:"長劍", die:10, range:"reach", defy:"str" }]; /* 救起後 1d10 */
+    lae.slot = 1; resetVictim();
+    p = chooseEnemyAction(lae); m = mark(); executeEnemyAction(lae, p);
+    checkLog("WCT-041 救起後 1d10 含 Smite", since(m), "重斬1d4=");
+    checkLog("WCT-041 救起後傷害骰為 d10", since(m), "d10");
+    /* WCT-042 祝福口徑結案（只加本人；不改程式，只驗證） */
+    lae.hp = 10; leo.blessed = true; lae.blessed = false;
+    m = mark();
+    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.6,
+      useKey:"_modHealUses", maxUses:2, cdField:"_modHealCd", cdLen:4 });
+    checkLog("WCT-042 施法者受祝福時治療中傷 +1", since(m), "+祝福1=");
+    lae.hp = 10; leo.blessed = false; lae.blessed = true;
+    m = mark();
+    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.6,
+      useKey:"_modHealUses", maxUses:2, cdField:"_modHealCd", cdLen:4 });
+    check("WCT-042 祝福在莉蒂西雅身上時劉夫戴格治療不加（結案口徑：只加本人、非 bug）",
+      since(m).indexOf("+祝福1=") >= 0, false);
+    lae.hp = 3; /* 莉蒂西雅受祝福，聖療是她自己的擲骰 */
+    m = mark(); executeEnemyAction(lae, laetitiaLayOnHandsPending(lae));
+    checkLog("WCT-042 受祝福者聖療 +1", since(m), "+祝福1=");
+  } finally {
+    G.enemies = savedEnemies; G.summons = savedSummons;
+    Object.assign(G.stats, savedStats); G.stardust = savedStardust;
+    savedParty.forEach(s => { s.u.hp = s.hp; s.u.alive = s.alive; s.u.slot = s.slot;
+      s.u.gauge = s.gauge; s.u.pending = s.pending; s.u.mirror = s.mirror;
+      s.u.invisible = s.invisible; s.u.held = s.held; s.u.netted = s.netted;
+      s.u.prone = s.prone; s.u.attrs.str = s.str; s.u.attrs.dex = s.dex;
+      s.u.stats = JSON.parse(s.stats); });
+  }
+  dbgLog("🧪 WCT-040／041／042 滅影者自動測試：" + pass + " 通過、" + fail + " 失敗。", fail ? "bad" : "good");
+  lines.forEach(l => dbgLog(l, l.indexOf("✅") === 0 ? "good" : "bad"));
+  return { pass, fail, lines };
+}
+window.__wct040Test = dbgShadowbaneSelfTest;
 function dbgSetCodex(key, n){
   const c = codexEntry(key);
   c.seen = n > 0 ? true : c.seen;
@@ -10043,6 +10234,8 @@ $("debugPanel").addEventListener("click", (ev) => {
       (_dbgSel.elite ? "（第1格菁英）" : "") + "。按「排入下一場（照站位）」生效。");
   } else if (act === "armorTest"){
     dbgArmorSelfTest();
+  } else if (act === "shadowbaneTest"){
+    dbgShadowbaneSelfTest();
   } else if (act === "queueSlots"){
     dbgQueueSlots();
   } else if (act === "queueClear"){
@@ -11144,7 +11337,7 @@ const BATTLES = {
            ["g135SlingSpear","g135SlingSpear","g135Bow","g135Bow","g135NetBlade","g200SlingBlade","g600ShieldSpear"]] },
   shadow:{ title:"滅影者追趕", tint:"dusk", guide:true, bg:"road",
     objective:"保護海茵潔，擊倒莉蒂西雅兩次（第二次她將撤退）",
-    sys:"莉蒂西雅高護甲前排（長劍 1d8+1、重斬 Smite 常駐 +1d4、聖療），劉夫戴格後排開場先祝福她（擲骰+1，不含護甲），再治療、定身睿智最低的人。被定身者受傷就解除，但兩名滅影者會避開打她；定身成功後劉夫戴格專注不能施法、改釘頭槌。古斯比琪增傷合音＋香卓莉爾魔法飛彈是主要擊倒手段；劉夫戴格有神眼加護，先專心擊倒莉蒂西雅。",
+    sys:"莉蒂西雅高護甲前排（長劍 1d8+1、重斬 Smite 常駐 +1d4、聖療），劉夫戴格後排開場先祝福她（她本人擲骰+1，不含護甲；劉夫戴格的治療不吃她身上的祝福），再治療、定身睿智最低的人。被定身者受傷就解除，但兩名滅影者會避開打她；定身成功後劉夫戴格專注不能施法、改釘頭槌。古斯比琪增傷合音＋香卓莉爾魔法飛彈是主要擊倒手段；劉夫戴格有神眼加護，先專心擊倒莉蒂西雅。",
     waves:[["laetitia","leofdag"]] }
 };
 const STEPS = [
@@ -11667,13 +11860,13 @@ function onDown(u, source){
       if (P.laetitiaDowns === 1){
         P.reviveT = 2.4;
         floatText(u.x, u.y - 150, "莉蒂西雅倒下！", "#ffd76e", true);
-        log("⚔ <b>莉蒂西雅</b> 第一次被擊倒（1/2）！劉夫戴格正在把她救起……", "good");
+        log("⚔ <b>莉蒂西雅</b> 第一次被擊倒（1/2）！劉夫戴格正在把她救起……" + laetitiaDownNote(u), "good");
       } else {
         const leo = aliveEnemies().find(x => x.defId === "leofdag");
         if (leo && leo._holdTarget && typeof releaseHold === "function") releaseHold(leo._holdTarget, "滅影者撤退");
         if (leo){ leo.alive = false; leo.deadT = 0; leo.pending = null; }
         floatText(u.x, u.y - 150, "滅影者撤退！", "#ffd76e", true);
-        log("⚔ <b>莉蒂西雅</b> 第二次被擊倒（2/2）！劉夫戴格扶起她，兩人撤退了——海茵潔保住了。", "good");
+        log("⚔ <b>莉蒂西雅</b> 第二次被擊倒（2/2）！劉夫戴格扶起她，兩人撤退了——海茵潔保住了。" + laetitiaDownNote(u), "good");
       }
       return true;
     }
