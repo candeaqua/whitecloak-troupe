@@ -146,56 +146,96 @@
         radial-gradient(ellipse 60% 40% at 50% 22%, rgba(220,240,200,.35), rgba(220,240,200,0) 70%),
         repeating-linear-gradient(90deg, rgba(10,24,14,.55) 0 26px, transparent 26px 150px),
         linear-gradient(180deg,#5d7d5a 0%,#47684a 46%,#33503a 74%,#243a2a 100%); }
-      .pro-wrap{ position:relative; height:100%; max-width:1280px; margin:0 auto; display:flex; flex-direction:column;
+      .pro-wrap{ position:relative; height:100%; max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:8px;
         padding:max(10px, env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-left,0px))
           max(12px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) max(14px, env(safe-area-inset-right,0px)); }
-      .pro-scene-tag{ align-self:flex-start; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
-        font-size:15px; font-weight:700; letter-spacing:.22em; color:#f4ecd4;
+      .pro-scene-tag{ flex:0 0 34px; align-self:flex-start; display:flex; align-items:center; max-width:100%;
+        font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-size:15px; font-weight:700; letter-spacing:.22em; color:#f4ecd4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
         background:rgba(12,16,10,.62); border:1.5px solid rgba(201,179,126,.8); padding:5px 14px; }
-      /* 大立繪列：說話者亮起放大、其他人壓暗（Joyce 2026-12-27 要大張立繪） */
-      /* 說話者大圖置中突出、其他人縮小陪襯（Joyce 2026-12-27：立繪太窄擠左邊） */
-      .pro-cast{ flex:1 1 auto; min-height:0; display:flex; align-items:flex-end; justify-content:center; gap:clamp(4px,1vw,12px);
-        padding:4px 0 10px; }
-      .pro-cast .pc{ flex:1 1 0; min-width:0; max-width:190px; height:86%; display:flex; flex-direction:column; justify-content:flex-end;
-        text-align:center; opacity:.45; filter:brightness(.58) saturate(.72);
-        transform:scale(.98); transform-origin:bottom center;
-        transition:opacity .22s, filter .22s, transform .22s, flex-grow .22s; }
-      .pro-cast .pc.on{ flex:2.35 1 0; max-width:370px; height:100%; opacity:1; filter:none; transform:translateY(-4px); z-index:2; }
-      .pro-cast.many .pc:not(.on){ max-width:150px; }
-      .pro-cast.no-speaker .pc{ height:92%; max-width:210px; }
-      .pro-cast .pc img{ display:block; margin:0 auto; flex:1 1 auto; min-height:0; width:100%;
-        object-fit:cover; object-position:top center;
-        border:2px solid rgba(201,179,126,.55); box-shadow:0 10px 28px rgba(0,0,0,.55); background:#222; }
-      .pro-cast .pc.on img{ border-color:#e8cf8e; box-shadow:0 12px 34px rgba(0,0,0,.65), 0 0 0 2px rgba(232,207,142,.35); }
-      .pro-cast .pc .pc-medal{ width:min(15vh,128px); height:min(15vh,128px); margin:auto; line-height:min(15vh,128px);
-        border:2px dashed rgba(201,179,126,.75); border-radius:50%; background:rgba(44,38,26,.92);
-        color:#f4ecd4; font-weight:800; font-size:44px; box-shadow:0 10px 28px rgba(0,0,0,.55); }
-      .pro-cast .pc .pc-missing-tag{ display:block; margin-top:2px; font-size:11.5px; font-weight:700; letter-spacing:.14em;
-        color:#e8cf8e; text-shadow:0 1px 3px #000; white-space:nowrap; }
-      .pro-cast .pc span{ display:block; margin-top:6px; font-size:14px; font-weight:700; letter-spacing:.12em;
-        color:#f4ecd4; text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .pro-cast.many .pc span{ font-size:12.5px; letter-spacing:.04em; }
-      .pro-cast .pc.on span{ font-size:16px; }
-      .pro-cast.no-speaker .pc{ opacity:.78; filter:brightness(.82) saturate(.85); }
-      .pro-sys{ display:none; margin:0 0 8px; padding:10px 16px; font-size:16px; line-height:1.65;
-        background:rgba(24,38,52,.94); color:#eaf2fa; border:2px dashed #7aa8cf; }
-      .pro-sys.show{ display:block; }
-      .pro-sys b{ color:#a8cdf0; letter-spacing:.1em; }
-      .pro-box{ position:relative; background:linear-gradient(180deg, rgba(24,28,20,.96), rgba(14,17,12,.97));
+      /* FGO 式舞台（序章九段統一，2026-12-28 SOP 第五節）：最多三人同框，
+         說話者全亮、陪襯壓暗並小一號；旁白／系統提示不壓暗；無 tachie 的
+         NPC 只出名字牌、不借圖。六張 tachie 同為 650x780 透明畫布，臉像素
+         與眼線身高順序已烘進畫布，同一基準縮放、不逐人亂縮；畫布下移
+         20.7%，底邊藏進固定高度對話框後，頭頂完整不切。整體比舊版縮小
+         一截，人物可見高度約畫面四成半到五成，背景露出來。 */
+      .pro-bg.bg-inn{ background:url(assets/bg-inn.jpg) center center / cover no-repeat; }
+      .pro-cast{ position:relative; flex:1 1 auto; min-height:0; }
+      .pro-cast.fgo{ --fgo-h:min(70vh, 112vw); }
+      .pro-cast.fgo .pc{ position:absolute; bottom:calc(var(--fgo-h) * -0.207); left:50%; height:var(--fgo-h);
+        opacity:0; filter:brightness(.62) saturate(.82); transform:translateX(-50%) scale(.96);
+        transform-origin:50% 100%; pointer-events:none;
+        transition:left .38s ease, opacity .3s ease, filter .3s ease, transform .38s ease; }
+      .pro-cast.fgo .pc img{ display:block; height:100%; width:auto; max-width:none;
+        filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));
+        -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%),
+          linear-gradient(180deg, #000 0, #000 75.2%, transparent 79.6%);
+        -webkit-mask-composite:source-in;
+        mask-image:linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%),
+          linear-gradient(180deg, #000 0, #000 75.2%, transparent 79.6%);
+        mask-composite:intersect; }
+      .pro-cast.fgo .pc span{ display:none; }
+      .pro-cast.fgo .pc.slot-0{ left:17%; } .pro-cast.fgo .pc.slot-1{ left:50%; } .pro-cast.fgo .pc.slot-2{ left:83%; }
+      .pro-cast.fgo .pc.stage{ opacity:1; }
+      .pro-cast.fgo .pc.on{ filter:none; transform:translateX(-50%) scale(1); z-index:3; }
+      .pro-cast.fgo .pc.dim{ filter:brightness(.62) saturate(.82); transform:translateX(-50%) scale(.9); z-index:1; }
+      .pro-cast.fgo.no-speaker .pc.stage{ opacity:1; filter:none; transform:translateX(-50%) scale(.96); }
+      .pro-nameplate{ position:absolute; left:50%; bottom:11%; z-index:4; min-width:min(250px,74vw); max-width:88%;
+        transform:translate(-50%, 8px); opacity:0; pointer-events:none; text-align:center;
+        background:linear-gradient(180deg, rgba(28,32,22,.94), rgba(14,17,12,.96)); color:#f6f0e0;
+        border:2px solid #c9b37e; box-shadow:0 8px 0 rgba(0,0,0,.38), inset 0 0 0 1px rgba(201,179,126,.35);
+        padding:14px 24px 12px; transition:opacity .25s ease, transform .25s ease; }
+      .pro-nameplate.show{ opacity:1; transform:translate(-50%, 0); }
+      .pro-nameplate b{ display:block; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-size:30px; line-height:1.25; letter-spacing:.16em; text-indent:.16em; color:#ffd76e; }
+      .pro-nameplate small{ display:block; margin-top:4px; font-size:12px; font-weight:700; letter-spacing:.22em; color:#cfc4a4; }
+      #prologueOverlay .pro-scene-tag, #prologueOverlay .pro-box,
+      #prologueOverlay .pro-ctl{ position:relative; z-index:5; }
+      /* 對話框固定高度（SOP 問題類型 1）：字數、旁白有無名字、系統提示
+         都不改變框高，人物錨點不隨對話移動、不忽高忽低；長句在框內捲動。 */
+      .pro-box{ flex:0 0 clamp(206px, 26vh, 234px); height:clamp(206px, 26vh, 234px);
+        display:flex; flex-direction:column; background:linear-gradient(180deg, rgba(24,28,20,.96), rgba(14,17,12,.97));
         color:#f8f2e2; border:2px solid #c9b37e; box-shadow:0 8px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(201,179,126,.35);
-        padding:16px 22px 12px; cursor:pointer; }
-      .pro-box .pro-name{ display:inline-block; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
-        font-weight:800; font-size:21px; color:#ffd76e; letter-spacing:.1em; margin-bottom:4px; }
-      .pro-box .pro-name:empty{ display:none; }
-      .pro-box .pro-text{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
-        font-size:clamp(20px,2.7vw,26px); line-height:1.8; min-height:2.75em; margin:0 0 4px; }
-      .pro-box .pro-next{ text-align:right; font-size:13px; color:#cdbd8d; letter-spacing:.08em; }
-      .pro-ctl{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-      .pro-ctl .btn{ background:rgba(18,22,16,.92); color:#f4ecd4; border-color:#c9b37e; font-size:15px; padding:8px 16px; }
+        padding:14px 22px 10px; cursor:pointer; }
+      .pro-box.sys-mode{ background:linear-gradient(180deg, rgba(24,38,52,.97), rgba(14,24,36,.97)); border-color:#7aa8cf; }
+      .pro-box .pro-name{ flex:0 0 31px; display:flex; align-items:center;
+        font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-weight:800; font-size:21px; color:#ffd76e; letter-spacing:.1em; }
+      .pro-box.sys-mode .pro-name{ color:#a8cdf0; }
+      .pro-box .pro-text{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+        font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+        font-size:clamp(19px,2.2vw,25px); line-height:1.72; margin:0; padding-right:6px;
+        scrollbar-width:thin; scrollbar-color:#c9b37e transparent; }
+      .pro-box .pro-text::-webkit-scrollbar{ width:6px; }
+      .pro-box .pro-text::-webkit-scrollbar-thumb{ background:#c9b37e; }
+      .pro-term{ font-weight:800; color:#ffd76e; border-bottom:1px dotted rgba(255,215,110,.65); }
+      .pro-term.cat-place{ color:#9fd8ff; border-bottom-color:rgba(159,216,255,.65); }
+      .pro-term.cat-org{ color:#d8b4fe; border-bottom-color:rgba(216,180,254,.65); }
+      .pro-term.cat-item{ color:#a7e8a1; border-bottom-color:rgba(167,232,161,.65); }
+      .pro-term.cat-creature{ color:#ffb08a; border-bottom-color:rgba(255,176,138,.65); }
+      .pro-term.cat-title{ color:#f2d38a; border-bottom-color:rgba(242,211,138,.65); }
+      .pro-term.cat-god{ color:#f7b8d8; border-bottom-color:rgba(247,184,216,.65); }
+      .pro-term.cat-event{ color:#a8cdf0; border-bottom-color:rgba(168,205,240,.65); }
+      .pro-box .pro-next{ flex:0 0 20px; display:flex; align-items:flex-end; justify-content:flex-end;
+        font-size:13px; color:#cdbd8d; letter-spacing:.08em; }
+      .pro-ctl{ flex:0 0 44px; min-height:44px; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
+      .pro-ctl .btn{ background:rgba(18,22,16,.92); color:#f4ecd4; border-color:#c9b37e; font-size:15px; padding:8px 16px; white-space:nowrap; }
       .pro-ctl .btn.on{ background:#c9b37e; color:#241d10; }
       .pro-ctl .btn.primary{ background:var(--accent); border-color:#6e4a08; color:#fff8e8; }
       .pro-ctl .btn:disabled{ opacity:.45; }
       .pro-ctl .spacer{ flex:1; }
+      @media (max-width:640px){
+        .pro-cast.fgo{ --fgo-h:min(62vh, 96vw); }
+        .pro-cast.fgo .pc.slot-0{ left:18%; } .pro-cast.fgo .pc.slot-2{ left:82%; }
+        .pro-nameplate{ bottom:9%; padding:11px 18px 9px; }
+        .pro-nameplate b{ font-size:25px; }
+        .pro-box{ flex-basis:min(248px, 34vh); height:min(248px, 34vh); padding:11px 16px 8px; }
+        .pro-box .pro-name{ flex-basis:28px; font-size:19px; }
+        .pro-box .pro-text{ font-size:18px; line-height:1.62; }
+        #proCtl{ display:grid; grid-template-columns:1.08fr .92fr 1fr 1.2fr; gap:6px; }
+        #proCtl .spacer{ display:none; }
+        .pro-ctl .btn{ min-width:0; min-height:44px; padding:6px 4px; font-size:13px; line-height:1.25; white-space:normal; }
+      }
       .pro-prep{ margin:auto 0; background:rgba(16,20,14,.95); color:#f6f0e0; border:2px solid #c9b37e;
         box-shadow:0 8px 0 rgba(0,0,0,.4); padding:20px 24px; max-height:100%; overflow-y:auto; }
       .pro-prep h3{ margin:0 0 6px; font-size:26px; letter-spacing:.06em; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; }
@@ -224,18 +264,7 @@
       .fhero.locked{ cursor:not-allowed; opacity:.92; }
       .fhero.locked .fgrip{ color:var(--accent-ink); font-weight:700; }
       @media (max-width:640px){ .fhero.locked .fgrip{ display:block; font-size:10px; } }
-      @media (max-width:640px){
-
-        .pro-cast .pc{ height:80%; } .pro-cast .pc.on{ flex:3 1 0; height:100%; }
-        .pro-cast .pc:not(.on) span, .pro-cast .pc:not(.on) .pc-missing-tag{ display:none; }
-        .pro-cast .pc span{ font-size:12px; letter-spacing:.04em; }
-        .pro-cast .pc .pc-medal{ width:84px; height:84px; line-height:84px; font-size:34px; }
-        .pro-box{ padding:13px 16px 10px; }
-        .pro-box .pro-text{ font-size:20px; min-height:3.4em; }
-        .pro-prep{ padding:16px; } .pro-prep h3{ font-size:22px; }
-        .pgb-text{ font-size:15px; }
-      }
-      @media (prefers-reduced-motion: reduce){ .pro-cast .pc, .pro-bg{ transition:none; } }
+      @media (prefers-reduced-motion: reduce){ .pro-cast.fgo .pc, .pro-nameplate, .pro-bg{ transition:none; } }
 
       /* ---------- top bar ---------- */
       .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between; margin-bottom:12px; }
@@ -879,7 +908,7 @@
       .camp-subpage{ display:none; } .camp-subpage.active{ display:block; }
 
       /* ---------- v0.2.5 Joyce 檢查意見 ---------- */
-      .main-tabs{ grid-template-columns:repeat(6,1fr); }
+      .main-tabs{ grid-template-columns:repeat(7,1fr); }
       /* 區域與場次：平常收束一行，點開才選 */
       .zone-bar{ padding:2px 12px; }
       .zone-bar-head{ width:100%; background:none; border:none; font-family:inherit; cursor:pointer; text-align:left; color:var(--ink); padding:6px 0; align-items:center; }
@@ -1042,8 +1071,28 @@
       .cx-tab{ font:inherit; font-size:12px; font-weight:800; padding:3px 10px; cursor:pointer;
         background:var(--panel3); color:var(--ink-soft); border:2px solid var(--line); }
       .cx-tab.cur{ background:var(--panel2); color:var(--ink); border-color:var(--gold); }
-      @media (max-width:640px){ .main-tab{ font-size:11.5px; padding:10px 0 9px; letter-spacing:0; }
+      @media (max-width:640px){ .main-tab{ font-size:11px; padding:10px 0 9px; letter-spacing:0; }
         .codex-grid{ grid-template-columns:1fr; } }
+
+      /* ---------- 筆記本（專有名詞冊，2026-12-28） ---------- */
+      .notebook-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 12px; }
+      .notebook-count{ margin-left:auto; font-size:13px; font-weight:800; color:var(--ink-soft); }
+      .notebook-filter{ font:inherit; font-size:13px; font-weight:800; padding:6px 14px; cursor:pointer;
+        background:var(--panel3); color:var(--ink-soft); border:2px solid var(--line); }
+      .notebook-filter.cur{ background:var(--panel2); color:var(--ink); border-color:var(--gold); }
+      .notebook-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:10px; }
+      .note-card{ border:2px solid var(--line-dark); background:var(--panel); box-shadow:var(--shadow); padding:11px 12px 10px; min-height:112px; }
+      .note-card.locked{ border-style:dashed; background:var(--panel2); color:var(--ink-faint); }
+      .note-top{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+      .note-name{ font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-size:18px; font-weight:800; line-height:1.3; }
+      .note-cat{ flex:none; font-size:11px; font-weight:800; letter-spacing:.12em; padding:2px 7px;
+        border:1.5px solid var(--line-dark); background:var(--panel3); color:var(--ink-soft); }
+      .note-cat.cat-place{ color:#25607f; } .note-cat.cat-org{ color:#6d3f96; }
+      .note-cat.cat-item{ color:#38662f; } .note-cat.cat-person{ color:#8a5a08; }
+      .note-cat.cat-creature{ color:#9a4a1f; } .note-cat.cat-title{ color:#7a5c14; }
+      .note-cat.cat-god{ color:#94406e; } .note-cat.cat-event{ color:#335f7d; }
+      .note-desc{ font-size:13.5px; line-height:1.7; color:var(--ink-soft); }
+      @media (max-width:640px){ .notebook-grid{ grid-template-columns:1fr; } .notebook-count{ margin-left:0; } }
     </style>
   </head>
   <body>
@@ -1279,6 +1328,7 @@
           <button class="main-tab" data-main-tab="character" role="tab" aria-selected="false">👤 人物<span class="tab-badge" id="badgeChar">0</span></button>
           <button class="main-tab" data-main-tab="camp" role="tab" aria-selected="false">🏕️ 營地</button>
           <button class="main-tab" data-main-tab="codex" role="tab" aria-selected="false">📖 圖鑑</button>
+          <button class="main-tab" data-main-tab="notebook" role="tab" aria-selected="false">📓 筆記</button>
           <button class="main-tab" data-main-tab="settings" role="tab" aria-selected="false">⚙️ 設定</button>
         </nav>
       </div>
@@ -1477,6 +1527,19 @@
         </section>
       </div><!-- /page-codex -->
 
+
+      <div class="page" id="page-notebook">
+        <section class="panel">
+          <div class="codex-head">
+            <h2 class="pxfont" style="margin:0">筆記本</h2>
+            <span class="cx-sum" id="notebookSummary"></span>
+          </div>
+          <p class="sub">劇情中以顏色標示的專有名詞會記在這裡。還沒遇到的名詞先以問號保留，讀到之後就能回來查分類與簡介。</p>
+          <div class="notebook-tools" id="notebookTools" role="group" aria-label="依分類篩選筆記本"></div>
+          <div class="notebook-grid" id="notebookGrid"></div>
+        </section>
+      </div><!-- /page-notebook -->
+
       <div class="page" id="page-settings">
         <div class="settings-grid">
           <section class="panel">
@@ -1508,7 +1571,7 @@
           </section>
           <section class="panel">
             <h2 class="pxfont">序章《崖上的白斗篷》</h2>
-            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯立繪待補，對話中以字牌標示。</p>
+            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。</p>
             <button class="btn" id="btnPrologueReplay" type="button">📖 重玩序章</button>
           </section>
           <section class="panel">
@@ -1526,7 +1589,6 @@
       <div class="pro-wrap">
         <div class="pro-scene-tag" id="proScene"></div>
         <div class="pro-cast" id="proCast"></div>
-        <div class="pro-sys" id="proSys"></div>
         <div class="pro-box" id="proBox" tabindex="0" aria-live="polite">
           <div class="pro-name" id="proName"></div>
           <p class="pro-text" id="proText"></p>
@@ -1617,6 +1679,10 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.3（2026-12-28）</h3>
+          <ul>
+            <li>序章劇本全面重寫：九段對話（揭榜、勒當日、夜營告白、狼群溝通、特莎康復、滅影者、擋劍、自首、尾聲拆夥）逐句換新，出場先鋪陳、轉折補旁白、情報改由角色台詞帶出；九段統一 FGO 式演出（最多三人同框、說話者全亮、陪襯壓暗縮小、旁白不壓暗），對話框改固定高度、人物不再忽高忽低，人物整體縮小讓背景露出來。專有名詞在對話中以顏色標示，新增「筆記」分頁，名詞隨劇情解鎖、可查分類與簡介。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等尚無 tachie 立繪，對話中只出名字牌、不借圖。戰鬥、數值與經驗獎勵不變。</li>
+          </ul>
           <h3>v0.3.2（2026-12-27）</h3>
           <ul>
             <li>圖層與黃框修正：敵我都改依實際位置排序繪製，後排先畫、前排最後畫，前排在上層，狼群與哥布林不再被後排蓋住；菁英的常駐黃框拿掉，改腳下金圈標記，沒 hover 不會再有黃框。行動條頭像觸控點按放開就清掉 hover 黃圈與名字，點戰場外也收起資訊卡。</li>
@@ -1896,7 +1962,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.2（2026-12-27）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.3（2026-12-28）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -2695,6 +2761,7 @@ const G = {
   barghestKills: 0, barghestKilledThisRun: false,
   codex: {}, /* 怪物圖鑑（v0.2.8）：defId → { seen, kills }，永久保留、進存檔 */
   prologueDone: false, prologueXpGranted: false, _prologueActive: false, /* v0.3.0 序章：完成／跳過解鎖低語霧林（進存檔）；_prologueActive 暫態，序章期間不寫存檔 */
+  notebookTerms: {}, /* 筆記本（2026-12-28）：已解鎖專有名詞 name→true，隨劇情解鎖、進存檔；舊存檔無此欄位＝尚未解鎖 */
   settings: { muted:false, volume:1, autoRetry:true, autoCampOnDeath:false, debugOn:!!window.__debugSession, debugGod:false, debugNext:null, debugNextElite:false, debugNextSlots:null }, /* v0.2.11 WCT-035：debugOn 只由 #debug=1 決定（切測試槽），不從正常存檔讀 */
   optimizer: { backup:{}, dirtyByHero:{} },
   fx: { songT:0, rhapT:0 },
@@ -6624,6 +6691,7 @@ function __switchMainTab(name){
   if(name==="character"){ __renderCharTabs(); renderCharacter(); if(typeof renderSkillTree==="function") renderSkillTree(); }
   if(name==="camp"){ __switchCampSub(__campSub); }
   if(name==="codex" && typeof renderCodex==="function") renderCodex();
+  if(name==="notebook" && typeof window.renderNotebook==="function") window.renderNotebook();
   if(name==="settings"){ if(typeof renderSettings==="function") renderSettings(); if(typeof renderStats==="function") renderStats(); if(typeof updateSaveNote==="function") updateSaveNote(); }
   try{ sessionStorage.setItem("fz_mainTab_session", name); }catch(e){}
   window.scrollTo({top:0, behavior:"instant"});
@@ -8523,7 +8591,7 @@ waveStartSnapshot: G.snapshot,
 settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath, debugOn:!!window.__debugSession, debugGod:!!G.settings.debugGod, debugNext:(Array.isArray(G.settings.debugNext) ? G.settings.debugNext.slice(0, 8) : null), debugNextElite:!!G.settings.debugNextElite, debugNextSlots:(Array.isArray(G.settings.debugNextSlots) ? G.settings.debugNextSlots.slice(0, 8) : null), debugScenario:_dbgScenario, debugLockOrder:!!_dbgLockOrder, debugSeed:{ locked:!!_dbgSeedLocked, value:_dbgSeedValue, state:_dbgSeedState >>> 0, count:_dbgSeedCount } },
 optimizer: { backup:G.optimizer.backup, dirtyByHero:G.optimizer.dirtyByHero },
 logEntries: logEntries.slice(-500), logCount: logCount, /* 紀錄歷史進存檔（S2-002）：最近 500 條，重新整理後還原 */
-extra: { prologueDone: !!G.prologueDone, prologueXpGranted: !!G.prologueXpGranted, zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun, codex: JSON.parse(JSON.stringify(G.codex || {})), campfireTalk: G._campfireTalk ? JSON.parse(JSON.stringify(G._campfireTalk)) : null } /* WCT-034：未點掉的火堆檢討進存檔 */
+extra: { prologueDone: !!G.prologueDone, prologueXpGranted: !!G.prologueXpGranted, notebookTerms: Object.keys(G.notebookTerms || {}).filter(k => G.notebookTerms[k]), zone:G.zone, unlocked:G.unlocked, round:G.round, encountersInZone:G.encountersInZone, curStage:G._curStage || 0, battleInProgress:(G.mode === "battle" && aliveEnemies().length > 0 && !G._pendingBossDown), battleExpInProgress:(G.mode === "battle" && aliveEnemies().length > 0), kills:G.kills, deaths:G.deaths, battles:G.battles, upgrades:{ atk:G.upgrades.atk, hp:G.upgrades.hp, heal:G.upgrades.heal, spd:G.upgrades.spd, bag:G.upgrades.bag }, relics:G.relics.slice(), stats:{ dmgDealt:G.stats.dmgDealt, dmgTaken:G.stats.dmgTaken, healed:G.stats.healed, goldEarned:G.stats.goldEarned, starsEarned:G.stats.starsEarned, bestZone:G.stats.bestZone }, bestWaveAll:G.bestWaveAll, barghestKills:G.barghestKills, barghestKilledThisRun:G.barghestKilledThisRun, codex: JSON.parse(JSON.stringify(G.codex || {})), campfireTalk: G._campfireTalk ? JSON.parse(JSON.stringify(G._campfireTalk)) : null } /* WCT-034：未點掉的火堆檢討進存檔 */
 };
 }
 function saveGame(){
@@ -8631,6 +8699,9 @@ function applySave(d){
   /* v0.3.0 序章旗標：新存檔照欄位；舊存檔無欄位時，有進度者視同已解鎖低語霧林（序章可重玩），
      全新未開打者未完成（新遊戲先進序章）。 */
   G.prologueXpGranted = !!ex.prologueXpGranted; /* 舊存檔無此欄位＝未領過，重玩完成序章可領一次 */
+  G.notebookTerms = {}; /* 筆記本解鎖狀態：新存檔為名詞陣列，舊存檔無欄位＝尚未解鎖（重玩序章逐一解鎖） */
+  if (Array.isArray(ex.notebookTerms)) ex.notebookTerms.forEach(k => { if (typeof k === "string" && k) G.notebookTerms[k] = true; });
+  else if (ex.notebookTerms && typeof ex.notebookTerms === "object") Object.keys(ex.notebookTerms).forEach(k => { if (ex.notebookTerms[k]) G.notebookTerms[k] = true; });
   if (typeof ex.prologueDone === "boolean") G.prologueDone = ex.prologueDone;
   else {
     const hasProgress = num(ex.kills, 0) > 0 || num(ex.battles, 0) > 0 || num(d.stardust, 0) > 0 ||
@@ -8917,7 +8988,7 @@ function _resetInPlace(autoStart){
     G.wipeInfo = null; G.altar = { hp:0, atk:0, xp:0, shards:0 }; G.supplies = { atk:0, hp:0, spd:0 };
     G.healCharges = 0; G.healPurchases = 0; G.run = { wave:0, bestWave:0 }; G.runActive = false;
     G.bestWaveAll = 0; G.barghestKills = 0; G.barghestKilledThisRun = false;
-    G.codex = {}; G._tagSeq = {}; G.prologueDone = false; G.prologueXpGranted = false; G._prologueActive = false;
+    G.codex = {}; G._tagSeq = {}; G.prologueDone = false; G.prologueXpGranted = false; G._prologueActive = false; G.notebookTerms = {};
     G.settings.debugOn = !!window.__debugSession; G.settings.debugGod = false; G.settings.debugNext = null; G.settings.debugNextElite = false; G.settings.debugNextSlots = null;
     _dbgScenario = "DBG-001"; _dbgLockOrder = false; _dbgSeedLocked = false; _dbgSeedValue = ""; _dbgSeedCount = 0; /* v0.2.11：重置只清目前槽（debug 時只清測試槽） */
     G.optimizer = { backup:{}, dirtyByHero:{} }; G.snapshot = null; G.settleOpen = false; G._autoCamped = false;
@@ -10151,106 +10222,662 @@ setInterval(() => {
     排站位（客座 NPC 鎖定，只有古斯比琪／香卓莉爾可移動）→ 到戰術頁用
     正式戰術編輯器設置（簡單戰術已拿掉）。
    序章期間不寫存檔；結束還原原進度（古斯比琪／香卓莉爾戰術設置保留）。
+   2026-12-28 劇本全面重寫（prologue-full-script-revised.md 九段逐句實裝）
+   ＋專有名詞上色／筆記本解鎖；改編與演出照 story-adaptation-sop.md
+   七種問題檢查清單（固定框高、出場鋪陳、人物不塞滿、無 GM 生硬旁白、
+   無 GM 說明文照搬、名詞標記、轉折旁白），第二章起照 SOP 走。
    ================================================================ */
 (function(){
 const CAST = {
-  gus:{ name:"古斯比琪", face:"assets/goodspeech-face.jpg", portrait:"assets/goodspeech-portrait.jpg", pos:"50%" },
-  xiang:{ name:"香卓莉爾", face:"assets/chandrelle-face.jpg", portrait:"assets/chandrelle-portrait.jpg", pos:"55%" },
-  hai:{ name:"海茵潔", face:"assets/heintje-face.jpg", portrait:"assets/heintje-portrait.jpg", pos:"62%" },
-  rosemary:{ name:"蘿絲瑪莉", face:"assets/rosemary-face.jpg", portrait:"assets/rosemary-portrait.jpg", pos:"40%" },
-  carlin:{ name:"卡林", face:"assets/carlin-face.jpg", portrait:"assets/carlin-portrait.jpg", pos:"50%" },
-  hermann:{ name:"赫曼", face:"assets/hermann-face.jpg", portrait:"assets/hermann-portrait.jpg", pos:"60%" },
-  laetitia:{ name:"莉蒂西雅", face:"assets/laetitia-face.jpg", portrait:"assets/laetitia-portrait.jpg", pos:"50%" },
-  leofdag:{ name:"劉夫戴格", face:"assets/leofdag-face.jpg", portrait:"assets/leofdag-portrait.jpg", pos:"60%" },
-  /* 特莎、安布盧斯目前沒有立繪圖檔（2026-12-27 確認圖檔庫無此二圖）：字牌佔位並明標待補，不借用他人圖 */
-  tessa:{ name:"特莎", medal:"莎", missing:true },
-  ambulus:{ name:"安布盧斯", medal:"安", missing:true },
-  narrator:{ name:"", medal:"📖" }
+  /* tachie＝對話立繪（assets/tachie/<角色>_default.png，差分圖之後加 _smile/_angry 等後綴）。
+     六張皆 650x780 透明畫布（上方留頭頂空白、不切頭）：臉像素已統一、眼線高度已依身高順序烘進畫布，
+     使用時所有人同一縮放，不准逐人 scale、不准再加高低偏移。 */
+  gus:{ name:"古斯比琪", face:"assets/goodspeech-face.jpg", portrait:"assets/goodspeech-portrait.jpg", pos:"50%", tachie:"assets/tachie/goodspeech_default.png" },
+  xiang:{ name:"香卓莉爾", face:"assets/chandrelle-face.jpg", portrait:"assets/chandrelle-portrait.jpg", pos:"55%", tachie:"assets/tachie/chandrelle_default.png" },
+  hai:{ name:"海茵潔", face:"assets/heintje-face.jpg", portrait:"assets/heintje-portrait.jpg", pos:"62%", tachie:"assets/tachie/heintje_default.png" },
+  rosemary:{ name:"蘿絲瑪莉", face:"assets/rosemary-face.jpg", portrait:"assets/rosemary-portrait.jpg", pos:"40%", tachie:"assets/tachie/rosemary_default.png" },
+  carlin:{ name:"卡林", face:"assets/carlin-face.jpg", portrait:"assets/carlin-portrait.jpg", pos:"50%", tachie:"assets/tachie/carlin_default.png" },
+  hermann:{ name:"赫曼", face:"assets/hermann-face.jpg", portrait:"assets/hermann-portrait.jpg", pos:"60%", tachie:"assets/tachie/hermann_default.png" },
+  /* 以下人物尚無 tachie 立繪（特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、
+     劉夫戴格、阿爾巴等）：不借用他人圖，講話時只出名字牌並明標待補。
+     莉蒂西雅／劉夫戴格的 portrait／face 是戰鬥與人物卡用圖，對話不拿來充當 tachie。 */
+  justin:{ name:"朱斯汀", missing:true },
+  louie:{ name:"魯易", missing:true },
+  patron:{ name:"酒客", missing:true, plateNote:"" },
+  alba:{ name:"阿爾巴", missing:true },
+  laetitia:{ name:"莉蒂西雅", face:"assets/laetitia-face.jpg", portrait:"assets/laetitia-portrait.jpg", pos:"50%", missing:true },
+  leofdag:{ name:"劉夫戴格", face:"assets/leofdag-face.jpg", portrait:"assets/leofdag-portrait.jpg", pos:"60%", missing:true },
+  tessa:{ name:"特莎", missing:true },
+  ambulus:{ name:"安布盧斯", missing:true },
+  wolf:{ name:"狼", missing:true, plateNote:"" },
+  narrator:{ name:"" }
 };
 const FIVE = ["hermann","carlin","gus","rosemary","xiang"];
 const DIALOGUES = {
-  reveal:{ scene:"貝通內・公告欄前", cast:FIVE, tint:"", bg:"tavern", lines:[
-    ["narrator","商隊護送結束，五人站在公告欄前。古斯比琪手上，已經多了一張撕下來的榜單。"],
-    ["hermann","商隊的錢剛到手，妳手上那張又是什麼？"],
-    ["gus","好消息！口袋湖採一籃白斗篷草，三百盾尼！"],
-    ["rosemary","妳又先揭榜，才回來通知大家？"],
-    ["gus","榜單不會等人嘛。陪爵士的手下去採草，聽起來多輕鬆。"],
-    ["xiang","白斗篷草？名字很好聽。它會發光嗎？"],
-    ["carlin","山裡的味道不對。最近野獸都在往外跑。"],
-    ["hermann","所以這趟根本不輕鬆，對吧？"],
-    ["gus","那就更該吃頓好的再出發。今晚盛宴，我請！"],
-    ["rosemary","妳請的，是大家的錢。"],
-    ["gus","所以才要大家一起吃啊！"],
-    ["narrator","魯易在旁邊提了一句：塔萊那邊最近不太平，菲莉西雅這個名字，最好別隨便打聽。五人沒把這句話放在心上。"],
+  reveal:{ scene:"貝通內・「老獵人與公鹿」旅店", cast:FIVE, tint:"", bg:"inn", fgo:true, initial:["hermann", "gus", "rosemary"], lines:[
+    ["narrator", "[[貝通內]]最有名的旅店「[[老獵人與公鹿]]」裡，古斯比琪、香卓莉爾、卡林、赫曼與蘿絲瑪莉五人圍坐在桌邊，古斯比琪和赫曼正為一張榜單針鋒相對。"],
+    ["narrator", "五人原本以[[卡蘭堡]]為中心在周遭冒險，這次接了護送商隊的任務來到[[貝通內]]，在野外露宿了六天，今天才好不容易進城結算費用。"],
+    ["narrator", "桌上那張榜單寫著：[[勒當日]]的[[阿爾巴‧德沃爵士]]需要有人陪同他的手下前往[[口袋湖]]，取得[[白斗篷]]，任務完成的賞金是 300 [[盾尼]]。"],
+    ["narrator", "護送商隊的賞金才 200 [[盾尼]]，五人分下去一人 40 [[盾尼]]。眾人的目光忍不住在榜單上那個「300」停了停。"],
+    ["narrator", "偏偏揭榜的人連訂金都收了，現在要反悔，還得付違約金才行。"],
+    ["carlin", "「[[白斗篷]]？沒聽過。不過[[斗篷草]]我知道，耐寒得像雜草，可以泡茶也可以生食，是治腹瀉的良藥。」"],
+    ["gus", "「這個也太好賺了啦！」"],
+    ["gus", "「拔根草就有錢拿。」"],
+    ["gus", "「不用謝我了，大家都知道我最講義氣了。」"],
+    ["carlin", "「所以是說[[斗篷草]]？這人捧一堆銀子就要一群人拔草？」"],
+    ["hermann", "「有那麼好賺的話怎麼只有你去撕標？就你最聰明別人都是笨蛋？」"],
+    ["gus", "「哈哈哈哈！我是聰明沒錯啦，但不要說別人是笨蛋嘛。」"],
+    ["rosemary", "「妳都沒想過這麼多錢代表危險度很高嗎？」"],
+    ["narrator", "爭論正熱鬧，一名服務生端著托盤，笑盈盈地走到桌邊。"],
+    ["justin", "「嗨俊男美女大家好，我是今天為你們服務的[[朱斯汀]]，大家準備好點餐了嗎？」"],
+    ["gus", "「如果真的有什麼危險的話，赫曼就一鎚打爆他。」"],
+    ["gus", "「……還是斧？」"],
+    ["narrator", "[[朱斯汀]]見縫插針，立刻笑著推薦起店裡的招牌。"],
+    ["justin", "「水水真是好眼光，我們的大廚[[熱拉爾]]可是在[[布諾涅]]擔任過宮廷夜宴的名廚，他的鰻魚串燒，可是連[[瘋太子]]都讚不絕口～」"],
+    ["gus", "「好！鰻魚串燒來五人份！」"],
+    ["justin", "「先給你們上飲料吧？各位想喝點什麼？我們有紅酒、白酒，還有可以加香料的麥酒。」"],
+    ["gus", "「都上一輪吧！」"],
+    ["narrator", "古斯比琪大手一揮，前一趟任務賺來的錢，就這樣被她拿來請大家吃吃喝喝了。"],
+    ["gus", "「Carpe diem, quam minimum credula postero!」"],
+    ["justin", "「那主菜要給你們上什麼呢？我很推薦這個季節特別結實有嚼勁的煙燻野豬肉喔，燉牛腰腰內肉也很不錯。」"],
+    ["gus", "「沒關係卡林不吃，那他的份我吃好了，我想來個燉牛腰腰內肉。」"],
+    ["gus", "「總之我覺得拔拔草就有錢拿還不錯啦。」"],
+    ["gus", "「如果苗頭不對我們就閃就好了。」"],
+    ["gus", "「大家覺得如何呢？」"],
+    ["carlin", "「你們城市人就撕張紙搞這麼複雜。」"],
+    ["xiang", "「你榜單都已經撕了……」"],
+    ["xiang", "「大餐也已經點了……」"],
+    ["xiang", "「現在說不接我們也沒錢付違約金了……」"],
+    ["gus", "「有違約金這種事嗎？」"],
+    ["narrator", "古斯比琪一邊啃著肉，一邊低頭看榜單，目光停在「[[口袋湖]]」三個字上，忽然頓了一下。"],
+    ["gus", "「等等，[[口袋湖]]啊……我是本地人，那一帶我熟得很。」"],
+    ["gus", "「[[口袋湖]]附近住著[[食靈部]]半獸人，他們和[[仙靈]]是死敵。」"],
+    ["gus", "「據說他們會把[[仙靈]]的翅膀活活拔下，做成串燒吃掉，叫做[[手羽仙]]，在[[黑暗之人]]中是道小有名氣的料理。」"],
+    ["gus", "「好啦，如果你們沒興趣就算了。」"],
+    ["gus", "「我可以自己去拔草。」"],
+    ["gus", "「不過這樣的話賞金就是我一個人的了。」"],
+    ["gus", "「不過也別太怕啦，[[食靈部]]以前發展得太好，威脅到人類聚落，[[貝通內]]發布過幾次討伐令，上山剿匪之後，他們已經衰弱許多。」"],
+    ["gus", "「只是包括[[口袋湖]]附近的山地裡，偶爾還是有半獸人出沒，一般不建議入山就是了。」"],
+    ["rosemary", "「……不行，我要為了剛剛內心閃過的情緒懺悔。」"],
+    ["rosemary", "「看來也只能去一趟了，不然會出問題……」"],
+    ["carlin", "「你們就當作古斯比琪幫妳們做選擇了，反正她就算沒撕紙，現在也是赫曼老弟在講要撕哪張紙，有差嗎？」"],
+    ["carlin", "「高山天氣變化莫測，把握那一瞬的晴空吧。」"],
+    ["xiang", "「真是有哲理！」"],
+    ["gus", "「太棒了，果然是說走就走的好朋友們！Go！」"],
+    ["narrator", "主菜的煙燻野豬肉和燉牛腰腰內肉紛紛上桌，古斯比琪點的紅酒、白酒也輪番上陣。"],
+    ["narrator", "隨著大家興致愈來愈高，旅店的駐唱詩人抱著豎琴走上小舞台，向眾人鞠了一躬。"],
+    ["narrator", "他是「[[老獵人與公鹿]]」的駐場表演者，豎琴手「皺眉的」[[魯易]]——琴藝不差，只是不管演奏多麼輕快的樂曲，也總是皺著眉頭。"],
+    ["narrator", "他演奏著經典但略為過時的曲子，琴藝著實不差，認真細看卻會發現指法有點髒。"],
+    ["narrator", "這人相貌不差，甚至可以說是帥，深蹙眉頭還讓他多了點神祕感；只是髮腳略為灰白，眼角也微有細紋，和他的曲子一樣略為過時。"],
+    ["narrator", "一曲未歇，[[朱斯汀]]端著一杯用高腳木杯盛著的酒，送到古斯比琪面前。"],
+    ["justin", "「這是[[魯易]]請小姐喝的。」"],
+    ["narrator", "眾人看向舞台，[[魯易]]含笑向古斯比琪點了點頭。"],
+    ["narrator", "古斯比琪一飲而盡，把酒杯往地上一摔。"],
+    ["gus", "「Another!」"],
+    ["narrator", "[[魯易]]似乎嚇了一跳，接著演奏起[[北方之星]]與[[暴風公主]]的愛情詩歌。"],
+    ["narrator", "[[北方之星]][[埃佛曼尼恩]]和[[暴風公主]][[海兒佳蘇芮]]的愛情故事家諭戶曉，他竭盡所能深情表演，期間頻頻向古斯比琪挑眉毛。"],
+    ["narrator", "食客、酒客們卻紛紛噓他，要他唱些歡樂的歌，否則好歹講講最近的奇聞軼事。"],
+    ["patron", "「欸！大好日子唱這什麼觸霉頭的歌？」"],
+    ["patron", "「[[魯易]]你要把妹你待會自己去把，不要上班時間給我把妹！」"],
+    ["patron", "「唱點快樂的歌啊！我可是出來玩的！」"],
+    ["patron", "「別唱啦，不能點歌好歹你講些最近的奇聞軼事吧？」"],
+    ["patron", "「講講[[塔萊]]發生的事情啊！」"],
+    ["patron", "「是啊！講講[[塔萊]]的[[末日魔女]]勾引[[侍劍者]]的故事啊！」"],
+    ["patron", "「不然講講[[尼布格靈汀男爵]]勇奪[[御前比試]]優勝的過程啊！」"],
+    ["narrator", "[[魯易]]演奏完畢，大廳裡零零落落地響起掌聲。"],
+    ["narrator", "他輕描淡寫地行了幾個禮，拎著豎琴逕自走向眾人的桌邊，動作自然地從隔壁桌拉了張椅子，在古斯比琪身邊坐下，好似早就熟識一般。"],
+    ["louie", "「讓我們為你的雙眸乾杯，我的美人兒。」"],
+    ["narrator", "古斯比琪酒意正濃，興致高得不得了，壓根沒接他的話頭，反而眉飛色舞地講起自己冒險的糗事來。"],
+    ["gus", "「我跟你說，有一次我們被半獸人包圍，赫曼檢一塊石頭，半獸人說小孩子打架才丟石頭，然後赫曼就突然拿一塊石頭砰！打到帶頭的那個半獸人頭上，大家都看傻了，然後我們就趁大家看傻的時候逃走了……」"],
+    ["gus", "「不騙你，他的頭上血一直流，他直接蹲在地上哀號……」"],
+    ["gus", "「我真的快笑死，一邊跑一邊狂笑……」"],
+    ["narrator", "香卓莉爾也喝多了，眨著朦朧的眼睛，怎麼也看不出[[魯易]]想幹嘛，甚至好像有點誤以為他和大家早就認識。"],
+    ["rosemary", "「你們還要繼續這樣瞎聊下去嗎？既然決定要接任務，我們還是早點休息比較好吧。」"],
+    ["narrator", "香卓莉爾卻還惦記著剛才酒客們喊的故事，轉頭看向[[魯易]]。"],
+    ["xiang", "「那個……[[末日魔女]]和[[侍劍者]]，那是什麼故事呀？」"],
+    ["narrator", "[[魯易]]聳聳肩，不太想花時間，還是三言兩語講了起來。"],
+    ["louie", "「[[塔萊]]先前爆發了一場暴動。有個叫做[[菲莉西雅]]的美麗法師，伴著一名年輕英俊的[[侍劍者]][[帝托]]，來到[[塔萊]]附近偏僻的附屬港口[[莫寧格]]。」"],
+    ["louie", "「她蠱惑當地人民，鼓吹他們拿起武器反抗[[塔萊]]領主。」"],
+    ["louie", "「[[帝托]]為了守護[[菲莉西雅]]，面對[[塔萊]]城衛英勇作戰，在城門口為法師爭取時間，力戰而死。」"],
+    ["louie", "「然而[[菲莉西雅]]的身分被揭發，居然是邪惡的[[末日使徒]]中人。人民知道自己受騙，紛紛捨棄了她。」"],
+    ["louie", "「那法師走投無路，最後跳崖自殺了。」"],
+    ["louie", "「聽說[[菲莉西雅]]利用[[帝托]]從[[塔萊]]的藏寶庫中偷出了[[塔萊]]領主的寶鑽，在[[菲莉西雅]]自殺之前，將寶鑽交給了一個一直只想尋死的武士，還有一個對自己缺乏信心的法師，要他們送去暴動最開始發生的漁港[[莫寧格]]。」"],
+    ["narrator", "香卓莉爾一邊聽，一邊認真作著筆記；古斯比琪酒意未退，還在旁邊說說笑笑。"],
+    ["rosemary", "「原來如此。」"],
+    ["narrator", "故事聽完，眾人繼續吃吃喝喝，直到夜深。有人連自己怎麼回房都記不清，全靠還清醒的人一一照料。"],
+    ["narrator", "次日，帳單送到面前：盛宴加上房，昨夜一晚就花掉大半賞金，每人身上只剩 15 [[盾尼]]，卻想不起昨夜發生了什麼事。這就是酒精的力量啊。"],
+    ["narrator", "五人決定去找[[德沃爵士]]。"],
     { sys:"接下來會一步步教你：先到「隊伍」頁排站位，再到「戰術」頁設置古斯比琪與香卓莉爾的戰術，然後開戰。隊伍會自動前進、遇敵自動戰鬥，你的工作是事前把站位與戰術排好。" }
   ]},
-  ledang:{ scene:"勒當日・村口", cast:FIVE.concat(["hai"]), tint:"", bg:"village", lines:[
-    ["narrator","幾天後，五人抵達山腳下的村子勒當日。村裡的氣氛，比山路還要沉。"],
-    ["rosemary","特莎閉門不出，草藥師赫伯外出求援……這村子發生了什麼事？"],
-    ["hai","特莎的臉，一夜之間就變了。大家都說是詛咒。"],
-    ["gus","妳是？"],
-    ["hai","海茵潔，赫伯的學徒。白斗篷草能治她——口袋湖邊就有，我帶你們上山採。"],
-    ["xiang","白斗篷草真的能解詛咒嗎？"],
-    ["hai","……試了才知道。跟我走，山路我熟。"],
-    ["carlin","她身上有草藥味，也有別的味道。"],
-    ["hermann","先說好，採草是榜單的錢，治病是另一回事。"],
-    ["gus","走吧走吧！救人要緊，錢的事路上再說！"],
+  ledang:{ scene:"勒當日・村口至特莎房門口", cast:FIVE.concat(["hai"]), tint:"", bg:"village", fgo:true, initial:["hermann", "gus", "rosemary"], lines:[
+    ["narrator", "夜營狼群退走後的隔天，五人走了一天的路，總算抵達山腳下的村子[[勒當日]]。這裡從以前就是個很普通的鄉下村莊，現在依然也是，好像沒有什麼不同。"],
+    ["narrator", "五人剛出現在村口，一個年輕人就迎了上來。他有朝氣地打了招呼，話說到一半卻遲疑了起來，看起來是對這群人的年紀有點懷疑。"],
+    ["ambulus", "「各位好！你們就是[[貝通內]]派遣來的冒險者了吧？我是[[安布盧斯]]……」"],
+    ["gus", "「終於抵達繁華的[[安布盧斯]]了！以前都只有經過附近沒來過呢。」"],
+    ["ambulus", "「不好意思，我是[[阿爾巴‧德沃]]爵士的侍從，[[安布盧斯]]，各位可以叫我安就好。」"],
+    ["narrator", "[[安布盧斯]]帶著五人往村裡最大的茅舍前進，一邊一直打量著他們。"],
+    ["carlin", "「你首領呢？外地人來作客不是首領要出來接待嗎？」"],
+    ["ambulus", "「爵士就在裡頭，很快就能見到。」"],
+    ["ambulus", "「我只是在村外負責接待的。」"],
+    ["gus", "「欸，那底迪滿帥的。」"],
+    ["gus", "「這個你可以嗎？」"],
+    ["xiang", "「...........」"],
+    ["narrator", "五人跟著[[安布盧斯]]進入村裡最大的建築物。說是大廳，其實就是個村人家裡；卡林一臉不滿地東聞西聞。"],
+    ["gus", "「卡林你幹嘛？」"],
+    ["gus", "「是很臭嗎？」"],
+    ["carlin", "「去一個新的地方要聞聞土地的味道」"],
+    ["narrator", "本地的領主[[阿爾巴]]爵士已經在裡頭等著。這是一個四五十歲的中年人，看起來就是個普通的中年人。"],
+    ["alba", "「各位請坐，我是[[阿爾巴]]。」"],
+    ["ambulus", "「[[阿爾巴‧德沃]]爵士。」"],
+    ["narrator", "[[阿爾巴]]苦笑，揮了揮手上的馬鞭。"],
+    ["alba", "「說是什麼爵士，也不過就是這小村子的長老而已。」"],
+    ["alba", "「不過各位還真年輕啊……」"],
+    ["narrator", "[[阿爾巴]]看向五人——又有妖精又有刺青仔，這樣的三女二男組合。他不住揮動的馬鞭停了下來，朝五人點了點頭。"],
+    ["alba", "「首先我要感謝各位願意幫助我們。」"],
+    ["alba", "「這次要麻煩各位護衛我們村裡的草藥師學徒海茵潔，前往[[口袋湖]]尋找[[白斗篷草]]。」"],
+    ["alba", "「我的女兒能否康復，就指望各位了……」"],
+    ["rosemary", "「[[白斗篷草]]長甚麼樣子？大概需要多少呢？」"],
+    ["alba", "「這……」"],
+    ["narrator", "[[阿爾巴]]看向[[安布盧斯]]。"],
+    ["alba", "「海茵潔呢？請她出來說明！」"],
+    ["ambulus", "「海茵潔在[[特莎]]……小姐房裡。」"],
+    ["alba", "「海茵潔、[[安布盧斯]]都是我女兒從小到大最好的朋友，我們去看海茵潔怎麼說吧。」"],
+    ["narrator", "[[阿爾巴]]說著，又不住揮著馬鞭，帶五人來到他女兒[[特莎]]的房門口。房門關著，裡頭的人誰也不願意見。"],
+    ["alba", "「唉……我女兒[[特蕾西亞]]原本是個美麗的少女。」"],
+    ["narrator", "在門口等待時，這爵士似乎耐不了尷尬，一面揮著馬鞭一面跟五人解釋。"],
+    ["alba", "「八天前，[[特莎]]她忽然不願意從房裡出來，說是自己變醜了。我還以為只是小女孩多愁善感，但她甚至不肯讓我進去看看。」"],
+    ["alba", "「她媽媽進去了一下卻哭著出來，直要我快去找[[赫伯]]，就是村裡的草藥師來，我這才知道事情不對勁。」"],
+    ["alba", "「[[特莎]]起初也不願意讓[[赫伯]]進門，但不進去怎麼知道到底是什麼狀況呢？我們好說歹說才說服[[特莎]]讓[[赫伯]]看看。」"],
+    ["alba", "「[[赫伯]]出來後，說這是什麼病他也不知道，他得去[[雅施]]請求協助才行。」"],
+    ["alba", "「[[赫伯]]走了之後，[[赫伯]]的學徒海茵潔──[[特莎]]從小和海茵潔、[[安布盧斯]]三人最是要好──回去翻了書，說[[白斗篷草]]可以治療[[特莎]]的病。」"],
+    ["alba", "「三天前，[[赫伯]]從[[雅施]]寄了信來，說[[雅施]]的牧師們都去[[尼布格靈汀]]集會了，他得再趕去[[尼布格靈汀]]找人才行。」"],
+    ["alba", "「我們想這樣不知道要多久，於是就請認識的商人幫忙去[[貝通內]]發布了消息。」"],
+    ["alba", "「你們願意來幫忙，還真是感謝。」"],
+    ["rosemary", "「所以大概需要怎樣的量呢？」"],
+    ["narrator", "過了半晌，面前的房門打開，一個人從房間裡出來，闔上了門。那是個女孩子，臉上滿佈疤痕，像是燒燙傷一樣。五人嚇了一跳。"],
+    ["hai", "「……」"],
+    ["gus", "「嗨，你好啊。」"],
+    ["narrator", "香卓莉爾舉起長杖，準備放魔法飛彈。"],
+    ["xiang", "「[[哥布林]]！」"],
+    ["ambulus", "「不要！她是海茵潔！」"],
+    ["narrator", "[[阿爾巴]]連忙阻止眾人。眼前這個臉上長滿疤痕的女孩，就是草藥師的學徒海茵潔。"],
+    ["rosemary", "「．．．哇」"],
+    ["gus", "「香卓莉爾！你怎麼可以說這個可愛的小女孩是[[哥布林]]！」"],
+    ["xiang", "「原來不是嗎?」"],
+    ["alba", "「海茵潔她命不好……」"],
+    ["alba", "「從小沒了媽媽」"],
+    ["alba", "「長相也……」"],
+    ["alba", "「但她現在是[[赫伯]]的學徒，正在學習如何成為一個草藥師幫助大家。」"],
+    ["alba", "「希望大家能夠用正常的眼光看待她。」"],
+    ["gus", "「怎麼可以這樣說。」"],
+    ["hai", "「……」"],
+    ["gus", "「那是你們審美觀不同。」"],
+    ["gus", "「在不同的文化有不同的審美觀。」"],
+    ["gus", "「如果在[[哥布林]]中，海茵潔應該也算美的。」"],
+    ["narrator", "[[安布盧斯]]溫柔地看向海茵潔。"],
+    ["ambulus", "「海茵潔心地善良，是世界上最好的人了。」"],
+    ["rosemary", "「夠了，古斯比琪妳閉嘴。」"],
+    ["rosemary", "「海茵潔小姐，抱歉我們剛剛失禮了。」"],
+    ["hai", "「我需要一籃的[[白斗篷]]。」"],
+    ["hai", "「能讓我煮成一壺茶的量就夠了。」"],
+    ["rosemary", "「只要取回來就好嗎？我們有需要用任何特殊的保存手段嗎？」"],
+    ["hai", "「只是前往[[口袋湖]]的路上可能會碰到危險。」"],
+    ["hai", "「[[半獸人]]什麼的。」"],
+    ["narrator", "海茵潔說著，露出了戀愛中的少女的眼神看向[[安布盧斯]]。"],
+    ["hai", "「雖然我覺得[[安布盧斯]]也已經足夠保護我。」"],
+    ["hai", "「但還是請大家多多指教了。」"],
+    ["carlin", "「等等，女巫海茵潔，我想請教一下，你們說的[[白斗篷]]就是[[斗篷草]]嗎？專治腹瀉的那種？」"],
+    ["gus", "「[[半獸人]]什麼的就交給赫曼，他最會打[[半獸人]]的頭了。」"],
+    ["hai", "「我不是女巫，我只是草藥師的學徒。」"],
+    ["hai", "「[[白斗篷]]就是白色的[[斗篷草]]。」"],
+    ["xiang", "「所以小姐[[特莎]]是拉肚子拉到變形了嗎???」"],
+    ["carlin", "「首領的女兒拉肚子這麼嚴重嗎？」"],
+    ["hai", "「[[白斗篷]]是……是治這種怪病的……」"],
+    ["rosemary", "「方便請教病名嗎？」"],
+    ["hai", "「我……我不知道病名……」"],
+    ["hai", "「我只看過人們吃了[[白斗篷]]就好了……」"],
+    ["xiang", "「蘿絲還是你要不要幫忙看看小姐的狀況？」"],
+    ["hermann", "「我說...人家是請我們來找[[白斗篷草]]的，不是來治病的」"],
+    ["carlin", "「反正我不太懂治病，草藥跟符咒你們女巫說了算」"],
+    ["rosemary", "「就算我看了也沒用，這不是我的專業領域。」"],
+    ["hai", "「我不是女巫……」"],
+    ["rosemary", "「人家說甚麼我們就做甚麼好了。」"],
+    ["hermann", "「海茵潔小姐既然說[[白斗篷草]]能治病，那我們找來便是」"],
+    ["gus", "「欸不過，」"],
+    ["gus", "「說不定香香懂啊？」"],
+    ["gus", "「這樣不用跑去拔草又可以賺錢不是更棒？」"],
+    ["xiang", "「我們可以看看小姐嗎?」"],
+    ["gus", "「還是赫曼的意思是如果治病要收更多錢？」"],
+    ["gus", "「喔？原來如此。我懂了。」"],
+    ["alba", "「[[特莎]]她誰也不願意見……」"],
+    ["alba", "「你們知道，思春期的少女」"],
+    ["narrator", "[[阿爾巴]]呵呵尷尬笑。"],
+    ["alba", "「麻煩各位護衛[[安布盧斯]]和海茵潔上山去尋找[[白斗篷]]了。」"],
+    ["gus", "「粗花！」"],
+    ["rosemary", "「走吧。」"],
+    ["narrator", "五人就這樣離開了[[勒當日]]，開始往山裡前進。陪伴他們的，是[[安布盧斯]]和海茵潔；海茵潔在前面帶路，往[[口袋湖]]的方向走。"],
+    ["narrator", "眾人慢慢進入荒野，接著進入山地，逐漸開始出現偶爾要手腳並用才能前進的山崖，或是必須披荊斬棘才能前進的荒道。"],
+    ["narrator", "走著走著，眼前赫然出現一個類似木樁的東西，上面插著的是[[半獸人]]的屍體。那[[半獸人]]生前飽受折磨，是被殘殺致死的。"],
+    ["ambulus", "「[[食靈部]]在我們幾次討伐之後，已經愈來愈少見了，相信這次也不會碰到。」"],
+    ["narrator", "[[安布盧斯]]的聲音聽起來有點顫抖。"],
+    ["carlin", "「這圖騰你們搞的啊？」"],
+    ["ambulus", "「呃……應該不是……」"],
+    ["narrator", "眾人正對眼前的[[半獸人]]圖騰感到驚訝，不遠處卻傳來了打鬥聲。"],
+    ["gus", "「我們是不是要趕快躲起來！」"],
+    ["rosemary", "「小聲點，你們想把兩邊都引來嗎？」"],
+    ["carlin", "「欸小老弟你帶女巫躲遠點」"],
+    ["hai", "「我是草藥師！」"],
+    ["ambulus", "「好！」"],
+    ["narrator", "[[安布盧斯]]抓著海茵潔躲到一旁。打打殺殺的聲音並沒有接近這裡，而是在遠處進行；卡林一馬當先往前查看。"],
+    ["narrator", "卡林看到一群[[哥布林]]正在圍殺兩三個[[半獸人]]。[[半獸人]]甚是悍勇，但[[哥布林]]比[[半獸人]]多上十數倍，[[半獸人]]很快就陷入了絕境。"],
+    ["narrator", "[[哥布林]]對屠殺這些[[半獸人]]異常熱中，眾人若能在[[半獸人]]還沒死光之前繞道離開，應該能夠避開。卡林帶著大家，經過戰鬥側邊一坨看起來像是雜草、其實是低谷的側溝，遠離戰場。"],
+    ["narrator", "就在眾人以為避開了亂鬥的時候，側溝上方傳來[[哥布林]]的叫聲——繞路的人，被發現了。"],
     { sys:"海茵潔以嚮導身分同行：不佔站位格，戰鬥中自動以藥草支援隊伍。藥草與治療是隊伍續戰的關鍵。" }
   ]},
-  confession:{ scene:"山路夜營・營火邊", cast:FIVE.concat(["hai"]), tint:"night", bg:"nightcamp", lines:[
-    ["narrator","採到白斗篷草的夜裡，海茵潔坐在營火邊，很久沒有說話。"],
-    ["hai","特莎的醜貌……是我下的詛咒。用黑魔法。"],
-    ["xiang","妳學過黑魔法？"],
-    ["hai","只學了幾天，只會一兩招。我愛安布盧斯，嫉妒特莎。我想讓他藉採藥立功、迎娶特莎，我自己悄悄離村。"],
-    ["gus","所以白斗篷草從頭到尾都是掩護？"],
-    ["hai","嗯。明天我用藥茶掩護解咒，她就會恢復。然後我離開，再也不回來。"],
-    ["rosemary","不行。妳至少要留一封告別信，把話說清楚。"],
-    ["carlin","獸群不會丟下同伴自己走。"],
-    ["hermann","我們配合妳演完這場。之後的事，之後再說。"],
-    ["hai","……謝謝你們。"],
+  confession:{ scene:"山路夜營・營火邊", cast:FIVE.concat(["hai"]), tint:"night", bg:"nightcamp", fgo:true, initial:["carlin", "hai", "gus"], lines:[
+    ["narrator", "打退[[哥布林]]之後，眾人繼續往[[口袋湖]]前進。走著走著，路邊出現了[[白斗篷草]]；卡林認得那草，正要開口，海茵潔卻先把[[白斗篷草]]摘下來塞進袋子裡，還不忘東張西望，像是不想被發現。"],
+    ["narrator", "[[安布盧斯]]傻傻地在前面走，其他不認識[[白斗篷草]]的人也各走各的。只有卡林注意到了這件事。"],
+    ["carlin", "「欸女巫，那不就是[[白斗篷]]嗎？不要收起來，讓其他人照著找啊」"],
+    ["hai", "「……」"],
+    ["hai", "「你在說什麼？」"],
+    ["hai", "「哪裡有[[白斗篷]]？」"],
+    ["rosemary", "「人家就說了她不是...咦？[[白斗篷]]？」"],
+    ["xiang", "「找到了嗎?」"],
+    ["carlin", "「你剛剛收進袋子的草啊」"],
+    ["carlin", "「讓大家看一下長啥樣，不然只有我們兩個要拔到什麼時候」"],
+    ["hai", "「沒有啊，那只是其他的藥草，治……治那個失眠的。」"],
+    ["rosemary", "「海茵潔小姐，雖然不知道你是基於甚麼理由要這樣做，但還是請你把手上的[[白斗篷]]拿給大家認識，讓我們可以早點安全回家吧。」"],
+    ["hai", "「這不是[[白斗篷]]。」"],
+    ["ambulus", "「海茵潔說了這不是，那就不是吧？」"],
+    ["narrator", "[[安布盧斯]]看向卡林。"],
+    ["ambulus", "「海茵潔是在這裡長大的，她說的還會錯嗎？」"],
+    ["rosemary", "「對妳信仰的神祉發誓，妳剛剛藏起來的物品不是我們所需要的[[白斗篷草]]，這樣我就相信妳。」"],
+    ["hai", "「我發誓。」"],
+    ["rosemary", "「好，我相信妳。請你盡快帶我們到[[白斗篷草]]的生長地，好嗎。」"],
+    ["carlin", "「你都發誓了，那我認錯。我相信你，一個受人尊敬的女巫不會對自己修業的知識亂搞」"],
+    ["gus", "「沒事啦沒事啦。」"],
+    ["gus", "「拔到我們要的草我們就可以回去交差了。」"],
+    ["narrator", "話雖如此，海茵潔接下來卻一直把大家往艱難的地形帶。愈走愈難走，還有要雙手雙腳並用才爬得上去的崖；眾人累了大半天，幾無所獲，最後只好在山裡頭紮營。"],
+    ["narrator", "夜裡，海茵潔泡了味道奇妙的茶，給[[安布盧斯]]喝。"],
+    ["gus", "「我也要喝。」"],
+    ["narrator", "喝了茶的人昏昏欲睡，很快就睡著了。昏暗的夜色伴著搖曳的火光，照在海茵潔臉上。"],
+    ["narrator", "海茵潔把剩下的茶倒掉，走到卡林面前。"],
+    ["hai", "「你果然都看穿一切了？」"],
+    ["hai", "「正如你們所看到的，我把[[白斗篷]]藏起來了。一路上，我也故意挑選艱辛難走的路前進。」"],
+    ["narrator", "海茵潔說到此，看了看睡得正熟的[[安布盧斯]]，露出了幸福的笑容。"],
+    ["hai", "「這一切都是為了讓這個任務看起來更加困難，這樣一來當任務完成的時候，[[安布盧斯]]的功勞也就愈大……」"],
+    ["hai", "「[[特莎]]會變醜，不是因為什麼怪病，那是我下的手。」"],
+    ["hai", "「[[特莎]]和我和[[安布盧斯]]從小就認識，她們從來不在意我望而生厭的外表，我和[[安布盧斯]]也從來不會因她的身分而什麼都順著她。」"],
+    ["hai", "「我們是真正的、超越了階級的好朋友……至少表面上是這樣的。」"],
+    ["hai", "「事實上，自從懂事以來，我無時不刻沒有妒忌著她的美貌。她的天真無邪與日俱增，我對她的恨就跟著增長。」"],
+    ["hai", "「我看著[[安布盧斯]]望向[[特莎]]的眼神，心裡卻在詛咒諸神：為什麼諸神讓我長成這個樣子，又讓我沒有母親，卻讓[[特莎]]擁有了富足的家庭，親愛的父母，擁有世界上美好的一切，還能擁有[[安布盧斯]]的愛？」"],
+    ["hai", "「為什麼連[[安布盧斯]]都是[[特莎]]的？」"],
+    ["narrator", "海茵潔一邊講，一邊露出了笑容。"],
+    ["hai", "「……當我意識到的時候，我已經能夠施咒了。」"],
+    ["hai", "「教我黑魔法的，是[[菲莉西雅]]。她只教了我幾天，我只會一兩招。」"],
+    ["hai", "「我用黑魔法詛咒了[[特莎]]，我知道藥師[[赫伯]]沒有辦法對應，他一定會去大城市求救。」"],
+    ["hai", "「這時候我就能出來稱[[白斗篷草]]能夠治癒怪病，讓[[安布盧斯]]立功。」"],
+    ["hai", "「否則，屠戶出身的[[安布盧斯]]一輩子也不可能翻身的，更別說是和[[特莎]]結婚了。」"],
+    ["hai", "「如果他能夠歷經千辛萬苦取得[[白斗篷草]]，替[[特莎]]治好，或許爵士就會青睞[[安布盧斯]]，將[[特莎]]許配給他……」"],
+    ["hai", "「這就是我的目的。」"],
+    ["hai", "「我想撮合[[特莎]]和[[安布盧斯]]。」"],
+    ["hai", "「這大概是心地和外表都醜陋的我唯一能夠替他們做的事情了吧。」"],
+    ["hai", "「我向你們坦承，也是希望你們不要揭穿我，讓我的計劃成功，之後，我會安靜地離開村子，離開所有人。」"],
+    ["hai", "「你們能答應我嗎？」"],
+    ["narrator", "[[安布盧斯]]依然在旁邊鼾聲大作。香卓莉爾踢醒了也喝了茶的古斯比琪，叫她起來聽故事。"],
+    ["gus", "「什麼什麼？我沒有偷東西，不是我偷的......」"],
+    ["carlin", "「一開始這樣講不就好了？」"],
+    ["hai", "「我得等[[安布盧斯]]睡著才能講。」"],
+    ["hai", "「難道要我跟他說，他獲得的幸福，都是我這個比[[哥布林]]還醜的人幫他掙來的嗎？」"],
+    ["gus", "「[[安布盧斯]]喜歡的不是你嗎？」"],
+    ["narrator", "海茵潔搖頭。"],
+    ["hai", "「我們只是朋友。」"],
+    ["rosemary", "「我也這樣覺得，[[安布盧斯]]喜歡的是妳吧？」"],
+    ["gus", "「不是比[[哥布林]]還醜，是在[[哥布林]]中最美的，膚淺的人類不懂而已。」"],
+    ["carlin", "「我不懂女人的心思，但我可以保守秘密」"],
+    ["narrator", "古斯比琪點燃菸草，分了一根給海茵潔。"],
+    ["hai", "「你們沒看過[[特莎]]的樣子。」"],
+    ["gus", "「這含有上等天然草藥。」"],
+    ["carlin", "「你們回去治好病，三個人好好說清楚吧」"],
+    ["hai", "「他們兩個站在一起，那才是神仙眷侶……」"],
+    ["hai", "「我們回去治好病，我會把所有的功勞都歸在[[安布盧斯]]身上。」"],
+    ["hai", "「這樣爵士才有可能對他另眼相看。」"],
+    ["gus", "「我們這邊有[[菲莎]]的牧師喔，愛情女神的牧師怎麼可能坐視你這樣放棄真愛呢？」"],
+    ["carlin", "「我搞不懂，反正，你跟小老弟去跟首領女兒講清楚，到底誰愛誰」"],
+    ["rosemary", "「站在我的立場，我實在是不能贊同你的做法．．．」"],
+    ["narrator", "海茵潔看向[[菲莎]]的牧師。"],
+    ["hai", "「退讓也是一種愛啊。」"],
+    ["carlin", "「而且小老弟又不是不能娶兩個」"],
+    ["xiang", "「你們人類是可以娶兩個的嗎?」"],
+    ["gus", "「對，不愛也是一種愛。」"],
+    ["carlin", "「我們首領的大姑婆以前就是另一個部落的女巫三老婆」"],
+    ["gus", "「但是你可以答應我，先跟[[安布盧斯]]坦誠你的心意嗎？」"],
+    ["gus", "「蘿絲你幫我說說。」"],
+    ["rosemary", "「妳只是自以為自己這樣是對他們兩人最好的方式而已。」"],
+    ["hai", "「我不想要他們心中惦記著我。」"],
+    ["hai", "「我只希望看到他們兩個能夠有情人終成眷屬，不會因為身分的差距而無法得到善果。」"],
+    ["rosemary", "「妳真的確定他們兩人是有情人嗎？我相信我應該沒有看錯才是．．．。」"],
+    ["hai", "「我不坦白的話，你們就不願意配合我嗎？」"],
+    ["hai", "「只要我和他們說明白，你們就願意配合我嗎？」"],
+    ["gus", "「我答應你！」"],
+    ["hai", "「你能代表大家？」"],
+    ["gus", "「古斯比琪說話算話！」"],
+    ["xiang", "「古斯比琪說了就代表我說了。」"],
+    ["gus", "「我跟[[菲莎]]起誓。」"],
+    ["rosemary", "「妳至少應該要給[[安布盧斯]]一個機會。」"],
+    ["carlin", "「我一開始就說了可以保守秘密」"],
+    ["narrator", "海茵潔看向一直沒發言的赫曼。赫曼轉頭繼續睡。"],
+    ["hermann", "「你們開心就好」"],
+    ["carlin", "「我其實覺得應該把小老弟踢起來逼問到底愛誰，不過這裡不是我們部落就算了」"],
+    ["hai", "「這種事情不用問的，你們沒看過[[安布盧斯]]望著[[特莎]]的眼神……」"],
+    ["xiang", "「但我看過你望向[[安布盧斯]]的眼神。」"],
+    ["xiang", "「不知道該怎麼說好......」"],
+    ["hai", "「我留下信給他們可以嗎？」"],
+    ["gus", "「可以。」"],
+    ["hai", "「我不希望他們的好事因為我而有所改變。」"],
+    ["xiang", "「我無法理解你的想法，但既然大家都說會幫忙，我也會幫忙的。」"],
+    ["narrator", "營火漸漸弱了下去。海茵潔的秘密，五人答應替她守住；明天，他們要陪她演完這場採藥救人的戲。"],
     { sys:"營地休息可恢復狀態。人物之間的關係會在旅途中慢慢改變——先記住他們彼此是怎麼說話的。" }
   ]},
-  tessa:{ scene:"勒當日・特莎家", cast:FIVE.concat(["hai","tessa","ambulus"]), tint:"", bg:"home", lines:[
-    ["narrator","返村後，海茵潔以白斗篷草藥茶掩護，悄悄解除了詛咒。"],
-    ["tessa","我的臉……恢復了？真的恢復了！"],
-    ["ambulus","特莎！太好了……海茵潔，謝謝妳，謝謝你們大家！"],
-    ["hai","不用謝我。這本來就是……我該做的。"],
-    ["gus","皆大歡喜！今晚是不是該慶祝一下？"],
-    ["rosemary","古斯比琪，先把榜單的報酬結清再說。"],
-    ["narrator","就在眾人鬆一口氣時，村外傳來馬蹄聲。兩個披著斗篷的人，停在了路口。"]
+  tessa:{ scene:"勒當日・特莎家", cast:FIVE.concat(["hai"]), tint:"", bg:"home", fgo:true, initial:["hai", "gus", "rosemary"], lines:[
+    ["narrator", "次日，海茵潔在五人的掩護下，順利在各種困難的角落找到了[[白斗篷]]，在中午之前就找齊了足夠的劑量。眾人離開山區，回到了[[勒當日]]。"],
+    ["ambulus", "「我們回來了！」"],
+    ["narrator", "[[阿爾巴]]揮舞著馬鞭迎上來。"],
+    ["alba", "「那真是太好了！」"],
+    ["narrator", "眾人來到[[特莎]]的房門前。打從五人來到這裡就一直關著的房門打開了，一個包著頭巾、蒙著臉的女孩向海茵潔揮了揮手——那就是[[特莎]]，[[阿爾巴]]的女兒，海茵潔和[[安布盧斯]]從小到大最好的朋友。"],
+    ["tessa", "「快把藥拿來給我吧！」"],
+    ["rosemary", "「海茵潔，去吧。」"],
+    ["hai", "「……」"],
+    ["rosemary", "「不要辜負了朋友們對你的信賴。」"],
+    ["narrator", "眾人看著海茵潔煮了藥，給包著面目的[[特莎]]吃了下去。蘿絲瑪莉和香卓莉爾都看見了，海茵潔偷偷施展了解咒；古斯比琪也看見了。"],
+    ["narrator", "沒過多久，[[特莎]]就恢復了原本的模樣。看到[[特莎]]的樣子，眾人不禁能夠理解，為什麼海茵潔會覺得[[安布盧斯]]和[[特莎]]才是神仙眷侶。"],
+    ["narrator", "海茵潔鬆了口氣。"],
+    ["hai", "「好了！」"],
+    ["ambulus", "「[[特莎]]恢復了！」"],
+    ["alba", "「這還真是太好了！」"],
+    ["narrator", "[[阿爾巴]]雙目含淚。"],
+    ["alba", "「這還真是太好了啊啊啊啊～～」"],
+    ["alba", "「這都是大家的功勞！」"],
+    ["narrator", "就在眾人的注意力都在[[特莎]]身上時，海茵潔偷偷溜了。"],
+    ["ambulus", "「[[特莎]]……我能幫上忙真是太好了！」"],
+    ["tessa", "「謝謝妳為我做了那麼多……」"],
+    ["narrator", "古斯比琪把海茵潔留下的信交給[[安布盧斯]]。她沒有看過內容，也沒有確認過，單蠢地信了海茵潔。"],
+    ["ambulus", "「這是？」"],
+    ["gus", "「海茵潔說要給你的。」"],
+    ["ambulus", "「海茵潔要去哪？」"],
+    ["ambulus", "「她要我不要去找她……」"],
+    ["ambulus", "「為什麼？」"],
+    ["gus", "「我們也覺得很奇怪啊。」"],
+    ["gus", "「我們跟她聊了一整晚。」"],
+    ["gus", "「唉算了。那我們可以收錢了嗎？」"],
+    ["alba", "「當然可以！」"],
+    ["alba", "「等我一下！」"],
+    ["alba", "「我立刻就算錢給你們，你們千萬可得多留在[[勒當日]]多留幾天！」"],
+    ["alba", "「我們全村都會好好款待你們！」"],
+    ["gus", "「你慢慢來，我們等你。」"],
+    ["narrator", "[[阿爾巴]]拿馬鞭像是扇子一樣一直揮，算錢顯然還要一下。就在眾人鬆一口氣時，村外傳來馬蹄聲，由遠而近，停在了路口——兩個披著斗篷的身影，站在那裡看著這邊。"]
   ]},
-  shadowbane:{ scene:"勒當日・村外山路", cast:FIVE.concat(["hai","laetitia","leofdag"]), tint:"dusk", bg:"road", lines:[
-    ["laetitia","黑魔法的痕跡還沒散。施術者，就是妳吧。"],
-    ["leofdag","滅影者辦事。海茵潔，跟我們走一趟。"],
-    ["hai","我……"],
-    ["gus","等一下！她剛救了人，你們就要抓她？"],
-    ["laetitia","讓開。阻礙滅影者的人，一併帶走。"],
-    ["xiang","香卓站這裡。想帶走她，先過我們這一關。"],
-    ["hermann","嘖，報酬還沒拿到，先打一場硬的。"],
-    ["carlin","我的獸群，退後。前面交給我。"],
+  shadowbane:{ scene:"勒當日・村外山路", cast:FIVE.concat(["hai"]), tint:"dusk", bg:"road", fgo:true, initial:["hai", "gus", "rosemary"], lines:[
+    ["narrator", "兩個披著斗篷的身影停在路口，一個身穿板甲、腰懸長劍，一個手持長杖。"],
+    ["narrator", "歡笑聲慢慢靜了下來。兩人走進屋裡，目光掃過眾人，最後落在海茵潔身上。"],
+    ["laetitia", "「我是[[滅影者]]的莉蒂西雅，這是我的搭檔[[劉夫戴格]]。」"],
+    ["laetitia", "「藥材？」"],
+    ["laetitia", "「我已經替特莎小姐檢查過了，她根本就是中了黑魔法的詛咒。」"],
+    ["laetitia", "「拿那些什麼藥根本沒用。」"],
+    ["gus", "「你確定嗎？」"],
+    ["laetitia", "「用黑魔法詛咒的就是你嗎？你這女巫！」"],
+    ["gus", "「你在共三小？」"],
+    ["laetitia", "「你不承認嗎？女巫！」"],
+    ["gus", "「赫曼，揍他！」"],
+    ["carlin", "「你現在是在對我們獸群挑戰嗎？鐵桶仔。」"],
+    ["leofdag", "「大家冷靜點。」"],
+    ["leofdag", "「不要那麼衝動。」"],
+    ["leofdag", "「這裡可是[[卡蘭塔尼亞]]，你們惹火了滅影者，對你們不會有好處的。」"],
+    ["leofdag", "「同樣的，你也要多聽聽人家講什麼啊。」"],
+    ["leofdag", "「他們既然說這是能夠解除怪病的藥草，那讓他們試試又何妨？」"],
+    ["gus", "「不要吵，你們愛幹啥就幹啥。我們把我們的工作做完就會離開。」"],
+    ["laetitia", "「有什麼好試的？這根本就是黑魔法！這其中必有女巫涉入！」"],
+    ["gus", "「我們是有收訂金的，懂？」"],
+    ["narrator", "趁著眾人爭執，海茵潔悄悄退到門邊，轉身離開了。"],
+    ["narrator", "莉蒂西雅和劉夫戴格立刻追了出去。五人互看一眼，也跟了上去。"],
+    ["narrator", "村外山路上，兩個滅影者圍住了海茵潔，武器已經準備出鞘。"],
+    ["laetitia", "「你的指導者是誰？」"],
+    ["laetitia", "「你可別跟我說是你自學學會這些黑魔法的！」"],
+    ["gus", "「住手！你們圍攻一個女孩算什麼？」"],
+    ["leofdag", "「這事情有問題，我們聽聽她怎麼說吧？」"],
+    ["gus", "「難道說用黑魔法的都不是好人嗎？」"],
+    ["hai", "「……」"],
+    ["rosemary", "「都停手，不要動武。」"],
+    ["narrator", "蘿絲瑪莉衝上前，擋在兩方中間。"],
+    ["rosemary", "「海茵潔，雖然事出有因，但你還是要為自己的行為負起責任。」"],
+    ["laetitia", "「當然，用黑魔法的難道還有好人嗎？」"],
+    ["laetitia", "「喝！難道你們要與滅影者為敵嗎？」"],
+    ["narrator", "莉蒂西雅的手按上了劍柄。山路上的空氣，一下子繃緊了。"],
     { sys:"特殊勝利條件：保護海茵潔，擊倒莉蒂西雅兩次讓她撤退——目標是擊暈，不是擊殺。她的板甲護甲很高，古斯比琪的增傷合音能讓香卓莉爾的魔法飛彈打得更痛；劉夫戴格會在後排治療她。" }
   ]},
-  surrender:{ scene:"勒當日・營地", cast:FIVE.concat(["hai"]), tint:"dusk", bg:"campdusk", lines:[
-    ["narrator","滅影者撤退後，海茵潔把一切都說了出來。"],
-    ["hai","教我黑魔法的老師，是個受傷的女子，自稱菲莉西雅。她試圖喚醒我的仇恨，讓我恨特莎、恨這個村子。"],
-    ["xiang","菲莉西雅……魯易提過這個名字。"],
-    ["hai","我決定自首。詛咒是我下的，我該負責。"],
-    ["gus","我們陪妳去。安布盧斯和特莎，我們也會保護好。"],
-    ["rosemary","把告別信也帶上。該說的話，一句都不要少。"],
-    ["hai","嗯。這次，我不逃了。"]
+  surrender:{ scene:"自首・山路邊", cast:FIVE.concat(["hai"]), tint:"dusk", bg:"campdusk", fgo:true, initial:["hai", "gus", "rosemary"], lines:[
+    ["narrator", "第二發魔法飛彈命中，[[莉蒂西雅]]倒了下去，這次沒有再站起來。"],
+    ["leofdag", "「這……」"],
+    ["leofdag", "「……你們不會攻擊我吧？」"],
+    ["gus", "「你快帶你的同伴離開吧。」"],
+    ["leofdag", "「好，大家就此收手吧。」"],
+    ["gus", "「誰叫她要傷害我們的好朋友。」"],
+    ["carlin", "「你能治療吧？」"],
+    ["narrator", "卡林把一包草藥丟給劉夫戴格。劉夫戴格接住，扶起昏迷的莉蒂西雅。"],
+    ["leofdag", "「當然。」"],
+    ["leofdag", "「我只是怕治好她她又繼續打。」"],
+    ["leofdag", "「你懂得。」"],
+    ["narrator", "劉夫戴格帶著莉蒂西雅離開了山路。"],
+    ["gus", "「蘿絲你沒事吧！」"],
+    ["xiang", "「快點放開我我身上有藥啦！」"],
+    ["hermann", "「你先答應我不准再放飛彈！」"],
+    ["xiang", "「人都走了還要打誰？」"],
+    ["xiang", "「打你嗎？」"],
+    ["narrator", "赫曼放開香卓莉爾。她扶蘿絲瑪莉起身，餵她喝下治療藥水。"],
+    ["rosemary", "「夠了，古斯比琪閉嘴！」"],
+    ["rosemary", "「香卓也是，不要再吵了。」"],
+    ["rosemary", "「我現在要去把她找回來，讓她自己面對自己犯下的錯誤。」"],
+    ["rosemary", "「有想跟著來的就一起來，不然就算了。」"],
+    ["rosemary", "「整件事情搞成這樣真是氣死我了！」"],
+    ["hermann", "「我們也才拿 300 [[盾尼]]耶，有必要這麼拚嗎？」"],
+    ["gus", "「說得好！不愧是我的年度最佳好朋友！」"],
+    ["gus", "「走吧！」"],
+    ["narrator", "海茵潔沒有跑遠。她站在山路邊，看著追上來的眾人。"],
+    ["hai", "「……」"],
+    ["hai", "「你們要抓我回去嗎？」"],
+    ["rosemary", "「我沒有抓妳的責任和義務，但有讓你知道自己做錯事情的必要性。」"],
+    ["hai", "「我知道自己做錯，所以我才離開村子。」"],
+    ["rosemary", "「離開是逃避，不是負責。」"],
+    ["hai", "「那我要怎麼負責？」"],
+    ["rosemary", "「我希望你去跟[[滅影者]]自首，好好面對整件事情。」"],
+    ["hai", "「如果我不願意呢？」"],
+    ["rosemary", "「……我不是滅影者那些人，可能的話，我希望你仔細想想，再決定自己的去向。」"],
+    ["rosemary", "「如果你堅持要走，我也不會動用武力阻止妳，但希望妳不要這樣結束整件事情。」"],
+    ["rosemary", "「即便你現在走了，滅影者如果較真，勢必追蹤妳到天涯海角。」"],
+    ["rosemary", "「沒有找到妳和妳的師承，他們不會停止的。」"],
+    ["hai", "「那就讓我逃一輩子吧。」"],
+    ["hai", "「反正在村裡，除了[[安布盧斯]]和[[特莎]]之外也沒人把我當作人。」"],
+    ["hermann", "「我覺得啦，講義氣是件好事。當然前提是你覺得對方值得讓你這樣相挺。」"],
+    ["hermann", "「又或者你是擔心對方會把你滅口？」"],
+    ["xiang", "「你的黑魔法是誰教你的？」"],
+    ["hai", "「我不知道她是誰。」"],
+    ["hai", "「她說她叫[[菲莉西雅]]。」"],
+    ["hai", "「搞不好是假名也不一定。」"],
+    ["hai", "「她受了傷，逃到[[勒當日]]，我只是救了她而已。」"],
+    ["hai", "「我知道她不是好人，我沒有完全相信她，所以我才想離開，而不是跟著她離開。」"],
+    ["hai", "「她跟我講了很多，只想喚醒我心中的仇恨，但她不知道……」"],
+    ["hai", "「仇恨固然強烈，但還是有些東西比仇恨還要更厲害。」"],
+    ["rosemary", "「菲莉西雅這個名字……是那個據傳跳崖自殺的菲莉西雅？」"],
+    ["carlin", "「所以那個故事是真的？」"],
+    ["rosemary", "「海茵潔，如果教妳黑魔法的自稱是菲莉西雅，這件事情就麻煩大了。」"],
+    ["rosemary", "「妳已經在自己不知道的狀況下捲入了麻煩的事情之中，我們也是。」"],
+    ["rosemary", "「現在離開，妳會害了自己，也害到妳想保護的親友。」"],
+    ["rosemary", "「我強烈的建議妳，由我陪同，一起去跟滅影者把話好好說清楚。」"],
+    ["rosemary", "「這樣至少還能起到一點保護的作用。」"],
+    ["narrator", "海茵潔遲疑了很久。"],
+    ["hai", "「答應我，絕對不讓安布盧斯和特莎他們出事……」"],
+    ["hai", "「你們會盡一切所能保護他們。」"],
+    ["hai", "「我的話，就隨便了，剛才碰到那兩個滅影者我都已經做好死掉的打算了。」"],
+    ["hai", "「反正從來也沒有人把我當人。」"],
+    ["rosemary", "「我會盡我一切可能保護他們兩人。」"],
+    ["gus", "「不許你這樣說自己，我也會保護你的！」"],
+    ["gus", "「我有把你當人看。」"],
+    ["xiang", "「為什麼不把你當人？」"],
+    ["xiang", "「我才不被當人看吧？」"],
+    ["xiang", "「大家都把我當精靈看。」"],
+    ["narrator", "海茵潔看著眾人，終於點了點頭。這一次，她不逃了。"]
   ]},
-  finale:{ scene:"尾聲・拆夥與成團", cast:["rosemary","carlin","hermann","gus","xiang","hai"], tint:"", bg:"forest", lines:[
-    ["narrator","之後的日子像蒙太奇一樣掠過：海茵潔自首、獲釋；菲莉西雅被捕；五人領了三百盾尼的報酬。"],
-    ["rosemary","我要離開了。你們兩個，別再亂揭榜了。"],
-    ["carlin","我和赫曼去塔萊。那邊的獸群在等我。"],
-    ["hermann","有緣再見。古斯比琪，盛宴的錢下次先問過大家。"],
-    ["gus","海茵潔，要不要跟我們一起走？我們正缺一個懂草藥的人！"],
-    ["hai","我……可以嗎？"],
-    ["xiang","當然。還有，我教你和古斯比琪法術——從最基礎的開始。"],
-    ["narrator","三人站在低語霧林的入口。白斗篷旅團的故事，從這裡正式開始。"],
+  finale:{ scene:"尾聲・拆夥與成團", cast:["rosemary","carlin","hermann","gus","xiang","hai"], tint:"", bg:"forest", fgo:true, initial:["hai", "gus", "xiang"], lines:[
+    ["narrator", "幾天後，海茵潔在蘿絲瑪莉陪同下，向[[滅影者]]自首。"],
+    ["hai", "「詛咒是我下的。教我黑魔法的人，自稱[[菲莉西雅]]。」"],
+    ["hai", "「我不逃了，該面對的，我自己面對。」"],
+    ["narrator", "滅影者出兵追捕，菲莉西雅被捕的消息傳回了[[勒當日]]。"],
+    ["narrator", "海茵潔獲釋的那天，[[特莎]]和[[安布盧斯]]都來接她。"],
+    ["narrator", "[[阿爾巴‧德沃爵士]]結清了榜單的賞金，300 [[盾尼]]，一枚不少。"],
+    ["gus", "「三百盾尼！這次真的到手了！」"],
+    ["hermann", "「先說好，盛宴的錢下次先問過大家。」"],
+    ["narrator", "拆夥的日子，還是到了。"],
+    ["rosemary", "「我要離開了。你們兩個，別再亂揭榜了。」"],
+    ["carlin", "「我和赫曼去[[塔萊]]。那邊的獸群在等我。」"],
+    ["hermann", "「有緣再見。」"],
+    ["narrator", "蘿絲瑪莉、卡林和赫曼離開勒當日，往塔萊去了。"],
+    ["narrator", "剩下的人站在村口，一時誰也沒有先開口。"],
+    ["gus", "「海茵潔，要不要跟我們一起走？我們正缺一個懂草藥的人！」"],
+    ["hai", "「我……可以嗎？」"],
+    ["xiang", "「當然。還有，我教你法術——從最基礎的開始。」"],
+    ["narrator", "營火邊，香卓莉爾一招一式地教，海茵潔學得認真。"],
+    ["hai", "「原來法術不只是拿來詛咒人的。」"],
+    ["xiang", "「當然不是。慢慢來，我們有的是時間。」"],
+    ["narrator", "三人站在[[低語霧林]]的入口，霧氣在林間緩緩流動。"],
+    ["narrator", "[[白斗篷旅團]]的故事，從這裡正式開始。"],
     { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。完成獎勵三人各得經驗 600（只發一次，結束後入池）；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
   ]}
 };
+const NOTEBOOK_TERMS = [
+  { name:"貝通內", cat:"地名", desc:"五人護送商隊抵達的城鎮，「老獵人與公鹿」所在地，距勒當日約一天路程。" },
+  { name:"老獵人與公鹿", cat:"地名", desc:"貝通內最有名的旅店，五人揭榜與用餐之處。" },
+  { name:"卡蘭堡", cat:"地名", desc:"五人原本以此為中心、在周遭冒險的地方。" },
+  { name:"勒當日", cat:"地名", desc:"阿爾巴‧德沃爵士的村子，特莎、海茵潔與安布盧斯的家鄉。" },
+  { name:"阿爾巴‧德沃爵士", cat:"人名", desc:"勒當日的爵士，特莎之父，發布 300 盾尼榜單的人。" },
+  { name:"口袋湖", cat:"地名", desc:"白斗篷草生長的山地湖泊附近，食靈部半獸人出沒，一般不建議入山。" },
+  { name:"白斗篷", cat:"物品", desc:"白色的斗篷草，榜單上要前往口袋湖取得之物。" },
+  { name:"白斗篷草／斗篷草", cat:"物品", desc:"耐寒的雜草狀植物，可泡茶也可生食，是治腹瀉的良藥；被稱能治特莎的怪病。" },
+  { name:"盾尼", cat:"物品", desc:"這一帶通行的薄銀幣，10 枚盾尼等於 1 枚第奇（厚銀幣）。" },
+  { name:"朱斯汀", cat:"人名", desc:"「老獵人與公鹿」的侍者，負責為五人點餐。" },
+  { name:"熱拉爾", cat:"人名", desc:"「老獵人與公鹿」的大廚，曾在布諾涅擔任宮廷夜宴名廚，鰻魚串燒出名。" },
+  { name:"布諾涅", cat:"地名", desc:"熱拉爾曾任宮廷夜宴名廚之地，其餘待確認。" },
+  { name:"瘋太子", cat:"人名", desc:"據朱斯汀所說對熱拉爾的鰻魚串燒讚不絕口，身份待確認。" },
+  { name:"食靈部", cat:"組織", desc:"口袋湖附近的半獸人部族，仙靈的死敵，經貝通內幾次討伐後已衰弱許多。" },
+  { name:"手羽仙", cat:"物品", desc:"食靈部把仙靈翅膀活活拔下做成的串燒料理，在黑暗之人中是道小有名氣的料理。" },
+  { name:"魯易", cat:"人名", desc:"「皺眉的」豎琴手，「老獵人與公鹿」駐場表演者，講述塔萊菲莉西雅的故事。" },
+  { name:"北方之星埃佛曼尼恩", cat:"人名", desc:"與暴風公主海兒佳蘇芮的愛情故事家喻戶曉，魯易演奏的詩歌主角。" },
+  { name:"海兒佳蘇芮", cat:"人名", desc:"暴風公主，與北方之星埃佛曼尼恩的愛情故事家喻戶曉。" },
+  { name:"塔萊", cat:"地名", desc:"港都，菲莉西雅暴動事件發生地；尾聲蘿絲瑪莉、卡林與赫曼離開前往之地。" },
+  { name:"菲莉西雅", cat:"人名", desc:"塔萊事件中據傳跳崖自殺的美麗法師，實為末日使徒中人；受傷逃到勒當日、教海茵潔黑魔法的女子自稱此名。" },
+  { name:"帝托", cat:"人名", desc:"年輕英俊的侍劍者，為守護菲莉西雅在塔萊城門口力戰而死。" },
+  { name:"莫寧格", cat:"地名", desc:"塔萊附近偏僻的附屬港口／漁港，塔萊暴動最開始發生之處。" },
+  { name:"末日使徒", cat:"組織", desc:"邪惡組織，菲莉西雅被揭發為其中人。" },
+  { name:"尼布格靈汀男爵", cat:"人名", desc:"據酒客所說曾勇奪御前比試優勝，其餘待確認。" },
+  { name:"特莎", cat:"人名", desc:"阿爾巴‧德沃爵士之女，與海茵潔、安布盧斯自小要好，中黑魔法詛咒變醜後恢復原貌。" },
+  { name:"安布盧斯", cat:"人名", desc:"與特莎、海茵潔自小要好的少年，海茵潔暗戀的對象。" },
+  { name:"赫伯", cat:"人名", desc:"勒當日的草藥師，海茵潔的師父，為特莎的怪病外出求援。" },
+  { name:"滅影者", cat:"組織", desc:"尼布格靈汀有名的聖騎士團，追查黑魔法與女巫。" },
+  { name:"莉蒂西雅", cat:"人名", desc:"滅影者聖騎士，劉夫戴格的搭檔，追捕海茵潔；不是首領。" },
+  { name:"劉夫戴格", cat:"人名", desc:"滅影者牧師，莉蒂西雅的搭檔，行事較冷靜、多次勸和。" },
+  { name:"低語霧林", cat:"地名", desc:"尼布格靈汀近郊的霧林，哥布林盤踞；三人成團後前往之地。" },
+  { name:"尼布格靈汀", cat:"地名", desc:"滅影者來自之地，牧師集會之處，低語霧林位於其近郊。" },
+  { name:"卡蘭塔尼亞", cat:"地名", desc:"勒當日所在的地區，劉夫戴格警告眾人惹火滅影者不會有好處時提及；範圍待確認。" },
+  { name:"白斗篷旅團", cat:"組織", desc:"古斯比琪、香卓莉爾與海茵潔三人成團後的旅團名，故事自低語霧林入口正式開始。" },
+  /* 以下十條補齊劇本正文已標記、附錄未收的名詞，確保每個上色名詞都能在筆記本查到 */
+  { name:"半獸人", cat:"生物", desc:"口袋湖附近山地出沒的族群；食靈部是其中一支部族，與仙靈是死敵。" },
+  { name:"哥布林", cat:"生物", desc:"山路與低語霧林一帶出沒的敵對生物，會圍攻半獸人，也襲擊繞路的旅人。" },
+  { name:"惡狼", cat:"生物", desc:"夜營襲擊五人的飢餓狼群；因半獸人與哥布林交戰、獵物逃散而餓壞了。" },
+  { name:"仙靈", cat:"生物", desc:"食靈部半獸人的死敵；據說翅膀會被活活拔下，做成串燒手羽仙。" },
+  { name:"侍劍者", cat:"稱號", desc:"塔萊故事中守護菲莉西雅的年輕武士帝托的身分；他在城門口力戰而死。" },
+  { name:"雅施", cat:"地名", desc:"草藥師赫伯為特莎的怪病外出求援之地；當地牧師當時前往尼布格靈汀集會。" },
+  { name:"菲莎", cat:"神祇", desc:"愛情女神；蘿絲瑪莉是菲莎的牧師。" },
+  { name:"黑暗之人", cat:"組織", desc:"手羽仙在他們之中是道小有名氣的料理；其餘待確認。" },
+  { name:"御前比試", cat:"事件", desc:"尼布格靈汀男爵據說曾勇奪優勝的比試；其餘待確認。" },
+  { name:"麵包", cat:"物品", desc:"古斯比琪丟給最後一隻惡狼的食物，惡狼叼著它退走。" }
+];
+const TERM_CAT_CLASS = { "人名":"person", "地名":"place", "組織":"org", "物品":"item",
+  "生物":"creature", "稱號":"title", "神祇":"god", "事件":"event" };
+/* [[名詞]] 別名 → 筆記本正名：縮稱、稱號與拆開標記的複合名都解鎖同一條目 */
+const TERM_ALIASES = {
+  "阿爾巴":"阿爾巴‧德沃爵士", "阿爾巴‧德沃":"阿爾巴‧德沃爵士", "德沃爵士":"阿爾巴‧德沃爵士",
+  "白斗篷草":"白斗篷草／斗篷草", "斗篷草":"白斗篷草／斗篷草",
+  "北方之星":"北方之星埃佛曼尼恩", "埃佛曼尼恩":"北方之星埃佛曼尼恩",
+  "暴風公主":"海兒佳蘇芮", "末日魔女":"菲莉西雅", "特蕾西亞":"特莎"
+};
+const TERM_BY_NAME = {};
+NOTEBOOK_TERMS.forEach(t => { TERM_BY_NAME[t.name] = t; });
+function canonicalTerm(name){ return TERM_ALIASES[name] || name; }
+function unlockTerm(rawName){
+  const name = canonicalTerm(rawName);
+  if (!TERM_BY_NAME[name]) return;
+  if (!G.notebookTerms || typeof G.notebookTerms !== "object") G.notebookTerms = {};
+  G.notebookTerms[name] = true;
+}
+const SPEAKER_TERMS = { justin:"朱斯汀", louie:"魯易", alba:"阿爾巴‧德沃爵士",
+  tessa:"特莎", ambulus:"安布盧斯", laetitia:"莉蒂西雅", leofdag:"劉夫戴格" };
+/* 對話文字渲染：[[名詞]] 上色並解鎖筆記本，其餘文字以 text node 放入 */
+function renderProText(el, text){
+  el.textContent = "";
+  const re = /\[\[([^\]]+)\]\]/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null){
+    if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const term = TERM_BY_NAME[canonicalTerm(m[1])];
+    const span = document.createElement("span");
+    span.className = "pro-term" + (term ? " cat-" + (TERM_CAT_CLASS[term.cat] || "person") : "");
+    span.textContent = m[1];
+    el.appendChild(span);
+    unlockTerm(m[1]);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+  el.scrollTop = 0;
+}
+/* 筆記本頁：分類篩選＋未解鎖問號；解鎖狀態在 G.notebookTerms（進存檔） */
+let _notebookFilter = "全部";
+function renderNotebook(){
+  const grid = $id("notebookGrid"), tools = $id("notebookTools"), sum = $id("notebookSummary");
+  if (!grid || !tools) return;
+  const unlocked = NOTEBOOK_TERMS.filter(t => G.notebookTerms && G.notebookTerms[t.name]).length;
+  if (sum) sum.textContent = "已解鎖 " + unlocked + "／" + NOTEBOOK_TERMS.length;
+  tools.innerHTML = "";
+  ["全部", "人名", "地名", "組織", "物品", "生物", "稱號", "神祇", "事件"].forEach(cat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "notebook-filter" + (_notebookFilter === cat ? " cur" : "");
+    btn.textContent = cat;
+    btn.setAttribute("aria-pressed", _notebookFilter === cat ? "true" : "false");
+    btn.addEventListener("click", () => { _notebookFilter = cat; renderNotebook(); });
+    tools.appendChild(btn);
+  });
+  const count = document.createElement("span");
+  count.className = "notebook-count";
+  count.textContent = "序章名詞 " + unlocked + "／" + NOTEBOOK_TERMS.length;
+  tools.appendChild(count);
+  grid.innerHTML = "";
+  NOTEBOOK_TERMS.filter(t => _notebookFilter === "全部" || t.cat === _notebookFilter).forEach(t => {
+    const open = !!(G.notebookTerms && G.notebookTerms[t.name]);
+    const card = document.createElement("article");
+    card.className = "note-card" + (open ? "" : " locked");
+    const top = document.createElement("div"); top.className = "note-top";
+    const name = document.createElement("span"); name.className = "note-name";
+    name.textContent = open ? t.name : "？？？";
+    const cat = document.createElement("span");
+    cat.className = "note-cat cat-" + (TERM_CAT_CLASS[t.cat] || "person");
+    cat.textContent = t.cat;
+    top.appendChild(name); top.appendChild(cat);
+    const desc = document.createElement("div"); desc.className = "note-desc";
+    desc.textContent = open ? t.desc : "尚未在劇情中遇到。";
+    card.appendChild(top); card.appendChild(desc);
+    grid.appendChild(card);
+  });
+}
+window.renderNotebook = renderNotebook;
 const BATTLES = {
   wolves:{ title:"夜營狼群", tint:"night", guide:false, bg:"nightcamp",
     objective:"擊退飢餓狼群（三波：2／4／6 隻）",
@@ -10413,10 +11040,10 @@ function renderAll(){
     .forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} } });
   const st = $id("prologueState");
   if (st) st.textContent = G.prologueXpGranted
-    ? "序章經驗獎勵已領（完成序章三人各得 600，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯立繪待補，對話中以字牌標示。"
+    ? "序章經驗獎勵已領（完成序章三人各得 600，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
     : G.prologueDone
-    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章，三人各得經驗 600（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯立繪待補，對話中以字牌標示。"
-    : "新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯立繪待補，對話中以字牌標示。";
+    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章，三人各得經驗 600（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
+    : "新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。";
 }
 function startPrologue(){
   if (P.active) return;
@@ -10492,14 +11119,54 @@ function setSceneBg(bg){
   const el = $id("proBg");
   if (el) el.className = "pro-bg bg-" + (bg || "forest");
 }
-function castHTML(cast, speaker){
+/* ---------- FGO 式舞台（序章九段統一）：最多三人同框 ----------
+   說話者在前全亮、陪襯壓暗約 38% 並小一號、其他人退場；旁白／系統提示
+   不壓暗、不出名字牌；無 tachie 的 NPC 講話時在場主角全數陪襯壓暗，
+   只出名字牌（明標立繪待補），不借用他人圖。節點常駐只切 class，
+   進退場有滑動過場；同一基準縮放，身高差已烘進 tachie 畫布。 */
+const FGO_ORDER = ["hermann","carlin","hai","gus","rosemary","xiang"];
+function fgoBuildHTML(cast){
   return cast.map(id => {
-    const c = CAST[id]; if (!c) return "";
-    const pic = c.portrait ? '<img src="' + c.portrait + '" alt="' + c.name + '立繪" style="object-position:' + (c.pos || "50%") + ' top">'
-      : '<div class="pc-medal" aria-label="' + c.name + '立繪待補">' + c.medal + '</div>';
-    return '<div class="pc' + (id === speaker ? " on" : "") + (c.missing ? " missing" : "") + '">' + pic +
-      '<span>' + (c.name || "旁白") + '</span>' + (c.missing ? '<small class="pc-missing-tag">立繪待補</small>' : '') + '</div>';
-  }).join("");
+    const c = CAST[id]; if (!c || !c.tachie) return "";
+    return '<div class="pc" data-fgo="' + id + '">' +
+      '<img src="' + c.tachie + '" alt="' + c.name + '立繪"><span>' + c.name + '</span></div>';
+  }).join("") + '<div class="pro-nameplate" id="proNameplate" aria-hidden="true"><b></b><small></small></div>';
+}
+function fgoDraw(seg, speaker){
+  if (!P.fgoStage) P.fgoStage = (seg.initial || ["hermann","gus","rosemary"]).filter(id => seg.cast.includes(id) && CAST[id] && CAST[id].tachie);
+  if (!P.fgoRecent) P.fgoRecent = P.fgoStage.slice();
+  const isMain = speaker && seg.cast.includes(speaker) && CAST[speaker] && CAST[speaker].tachie;
+  if (isMain){
+    if (!P.fgoStage.includes(speaker)){
+      if (P.fgoStage.length >= 3){
+        const drop = P.fgoStage.slice().sort((a,b) =>
+          P.fgoRecent.indexOf(a) - P.fgoRecent.indexOf(b))[0];
+        P.fgoStage = P.fgoStage.filter(id => id !== drop);
+      }
+      P.fgoStage.push(speaker);
+    }
+    P.fgoRecent = P.fgoRecent.filter(id => id !== speaker); P.fgoRecent.push(speaker);
+  }
+  const ordered = FGO_ORDER.filter(id => P.fgoStage.includes(id));
+  const slots = ordered.length === 1 ? [1] : ordered.length === 2 ? [0,2] : [0,1,2];
+  seg.cast.forEach(id => {
+    const el = $id("proCast").querySelector('[data-fgo="' + id + '"]');
+    if (!el) return;
+    const idx = ordered.indexOf(id);
+    el.className = "pc" + (idx >= 0 ? " stage slot-" + slots[idx] : "") +
+      (speaker && speaker !== "narrator" ? (id === speaker ? " on" : " dim") : "");
+  });
+  const plate = $id("proNameplate");
+  if (plate){
+    const c = speaker && speaker !== "narrator" ? CAST[speaker] : null;
+    const showPlate = !!(c && c.missing);
+    plate.classList.toggle("show", showPlate);
+    plate.setAttribute("aria-hidden", showPlate ? "false" : "true");
+    if (showPlate){
+      plate.querySelector("b").textContent = c.name;
+      plate.querySelector("small").textContent = c.plateNote != null ? c.plateNote : "立繪待補";
+    }
+  }
 }
 function showDialogue(seg, onDone){
   window.__atbHoverUnit = null; /* 對話蓋住戰場時清掉 hover，不留黃圈／名字 */
@@ -10509,7 +11176,9 @@ function showDialogue(seg, onDone){
   setSceneBg(seg.bg);
   $id("proScene").hidden = false;
   $id("proPrep").hidden = true; $id("proBox").hidden = false; $id("proCast").hidden = false; $id("proCtl").hidden = false;
-  $id("proCast").classList.toggle("many", (seg.cast || []).length > 6);
+  $id("proCast").classList.add("fgo");
+  P.fgoStage = null; P.fgoRecent = null;
+  $id("proCast").innerHTML = fgoBuildHTML(seg.cast);
   $id("prologueOverlay").classList.add("show");
   drawLine();
   if (typeof syncControls === "function") syncControls();
@@ -10519,17 +11188,19 @@ function drawLine(){
   const line = seg.lines[P.line];
   if (!line){ endDialogue(); return; }
   $id("proScene").textContent = seg.scene || "";
+  const box = $id("proBox");
   $id("proCast").classList.toggle("no-speaker", !!line.sys || line[0] === "narrator");
+  fgoDraw(seg, line.sys ? null : line[0]);
   if (line.sys){
-    $id("proCast").innerHTML = castHTML(seg.cast, null);
-    const sys = $id("proSys"); sys.innerHTML = "<b>系統提示</b>　" + line.sys; sys.classList.add("show");
-    $id("proName").textContent = "";
-    $id("proText").textContent = "（點一下繼續）";
+    /* 系統提示進固定高度對話框（藍框），不另佔高度、人物不跳 */
+    box.classList.add("sys-mode");
+    $id("proName").textContent = "系統提示";
+    renderProText($id("proText"), line.sys);
   } else {
-    $id("proSys").classList.remove("show");
-    $id("proCast").innerHTML = castHTML(seg.cast, line[0]);
+    box.classList.remove("sys-mode");
     $id("proName").textContent = CAST[line[0]] ? CAST[line[0]].name : "";
-    $id("proText").textContent = line[1];
+    if (SPEAKER_TERMS[line[0]]) unlockTerm(SPEAKER_TERMS[line[0]]);
+    renderProText($id("proText"), line[1]);
   }
   scheduleAdvance();
 }
@@ -10551,7 +11222,6 @@ function endDialogue(){
   clearTimer();
   const done = P.mini; P.seg = null; P.mini = null;
   $id("prologueOverlay").classList.remove("show");
-  $id("proSys").classList.remove("show");
   if (done) done(); /* 戰鬥中插話的回呼會解除暫停；段落對話接整備／下一段，維持暫停 */
 }
 /* ---------- 整備＋教學引導（v0.3.2，Joyce 2026-12-27） ----------
@@ -10566,7 +11236,6 @@ function showPrep(b, retry){
   setSceneBg(b.bg);
   $id("proScene").hidden = true;
   $id("proBox").hidden = true; $id("proCast").hidden = true; $id("proCtl").hidden = true;
-  $id("proSys").classList.remove("show");
   const needTeach = P.battle === "wolves" && !P.tutorialDone && !retry;
   const prep = $id("proPrep"); prep.hidden = false;
   prep.innerHTML =
@@ -10811,13 +11480,30 @@ function tick(dt){
           P.blockDone = true;
           const rosemary = hero("rosemary"), carlin = hero("carlin");
           G.paused = true;
-          showDialogue({ scene:"滅影者・擋劍", cast:FIVE.concat(["hai","laetitia","leofdag"]), bg:"road", lines:[
-            ["laetitia","還沒完！先解決這頭熊！"],
-            ["rosemary","卡林，小心——！"],
-            ["narrator","蘿絲瑪莉撲到卡林身前，替他擋下這一劍，自己重傷倒退。"],
-            ["leofdag","莉蒂西雅，冷靜！目標是海茵潔，不是殺人！"],
-            ["gus","蘿絲瑪莉！香卓，趁現在——再擊倒她一次！"]
-          ]}, () => {
+          showDialogue({ scene:"滅影者・擋劍", cast:FIVE.concat(["hai"]), tint:"dusk", bg:"road", fgo:true, initial:["carlin", "gus", "rosemary"], lines:[
+              ["narrator", "魔法飛彈正中[[莉蒂西雅]]，她被打倒在地。"],
+              ["narrator", "[[劉夫戴格]]搶上前扶住她，聖光落在她身上——她咬著牙，又站了起來。"],
+              ["laetitia", "「反賊！竟敢攻擊[[滅影者]]！」"],
+              ["xiang", "「滅影者到底是什麼東西？」"],
+              ["gus", "「滅影者算什麼！你知道我們是誰嗎？」"],
+              ["gus", "「我們這團叫什麼？」"],
+              ["hermann", "「她剛從森林出來，搞不太清楚狀況，沒事沒事！」"],
+              ["narrator", "赫曼擋在滅影者和香卓莉爾中間，蘿絲瑪莉高舉雙手。"],
+              ["rosemary", "「誤會！她真的只是沒有搞懂滅影者在做甚麼而已！」"],
+              ["rosemary", "「沒讓同行夥伴多了解一點社會常識是我們的錯，但拜託不要動武，彼此好好把話講清楚，拜託。」"],
+              ["leofdag", "「你們不要再動手了！」"],
+              ["leofdag", "「再動手我就不得不出手了！」"],
+              ["laetitia", "「他們可是已經動手了！」"],
+              ["narrator", "莉蒂西雅拔劍衝上前。卡林撲過去想撞開她，蘿絲瑪莉卻先跳了出去。"],
+              ["rosemary", "「卡林，小心——！」"],
+              ["narrator", "蘿絲瑪莉撲到卡林身前，替他擋下這一劍，自己重傷倒退，差點被劈成兩段。"],
+              ["rosemary", "「好了不要再打了你們這群混蛋都給我停手！！」"],
+              ["gus", "「竟然傷害我的年度重點好朋友！」"],
+              ["carlin", "「我沒事！香卓莉爾你去照顧瑪莉！」"],
+              ["leofdag", "「莉蒂西雅，冷靜！目標是海茵潔，不是殺人！」"],
+              ["gus", "「蘿絲瑪莉！香卓，趁現在——再擊倒她一次！」"],
+              ["narrator", "蘿絲瑪莉捂著傷口還站著。戰鬥，還沒有結束。"]
+            ]}, () => {
             if (rosemary && rosemary.alive){
               rosemary.hp = Math.max(3, Math.min(rosemary.hp, 4));
               floatText(rosemary.x, rosemary.y - 150, "擋劍重傷！", "#ff9a7a", true);
@@ -10835,12 +11521,29 @@ function tick(dt){
     P.wolfTalk = true;
     const wolf = aliveEnemies()[0];
     G.paused = true;
-    showDialogue({ scene:"夜營狼群・溝通", cast:FIVE, bg:"nightcamp", lines:[
-      ["carlin","等一下。牠不是來拚命的，是餓壞了。"],
-      ["narrator","卡林蹲下身，與最後一隻狼對視。狼群退走的原因，慢慢清楚了：哥布林與半獸人交戰，獵物全逃散了。"],
-      ["gus","來，這塊麵包給你。山裡沒吃的，就別再襲擊營地了。"],
-      ["rosemary","生態異變……這趟採草，恐怕沒那麼簡單。"]
-    ]}, () => {
+    showDialogue({ scene:"夜營狼群・溝通", cast:FIVE, tint:"night", bg:"nightcamp", fgo:true, initial:["carlin", "gus", "rosemary"], lines:[
+              ["narrator", "狼群幾乎全滅了，只剩古斯比琪面前的最後一隻[[惡狼]]。古斯比琪收回了攻擊架勢，看起來沒有要對[[惡狼]]繼續攻擊。"],
+              ["gus", "「有點於心不忍......」"],
+              ["gus", "「竟然這樣全滅了......」"],
+              ["narrator", "剛起身的蘿絲瑪莉看到這狀況，追上去想補上一杖，卻沒有打中。赫曼也停了手。"],
+              ["hermann", "「狼有要走的話就讓他走」"],
+              ["narrator", "古斯比琪揮手趕[[惡狼]]走。"],
+              ["gus", "「咻咻！」"],
+              ["narrator", "卡林卻想把牠叼回來問問：怎麼膽大到攻擊一群人的營地？是棲地被人佔了，還是怎樣？他聽得懂獸語，知道牠們是真的餓壞了。"],
+              ["narrator", "仍是棕熊模樣的卡林蹲下身，與最後一隻[[惡狼]]對視，把狼語轉述給大家。"],
+              ["wolf", "「啊就真的很餓嘛……」"],
+              ["wolf", "「都是那些[[半獸人]]啦～」"],
+              ["wolf", "「[[半獸人]]和[[哥布林]]打了起來，大家都跑光了」"],
+              ["wolf", "「肚子餓」"],
+              ["wolf", "「好餓」"],
+              ["wolf", "「餓」"],
+              ["wolf", "「可以吃嗎那個妖精？」"],
+              ["gus", "「不可以吃妖精！」"],
+              ["xiang", "「不可以!!!!!」"],
+              ["carlin", "「不可以，這是我的獸群」"],
+              ["narrator", "古斯比琪丟了一個[[麵包]]給牠。"],
+              ["narrator", "[[惡狼]]夾著尾巴，叼著[[麵包]]跑掉了。夜裡的營地，重新安靜下來。"]
+            ]}, () => {
       wolf.alive = false; wolf.deadT = 0; wolf.pending = null;
       log("🐺 最後一隻惡狼叼著麵包退走，狼群散去。", "good");
       G.paused = false;
