@@ -1679,6 +1679,12 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.6（2026-12-29）</h3>
+          <ul>
+            <li>香卓莉爾呼吸眨眼：戰場待機與裝備頁都會輕輕呼吸、眨眼，人物活了起來。</li>
+            <li>六人戰場 pixel 換原圖去背版：不再用 300px 加工版，邊緣更乾淨銳利，顯示高度維持身高表。</li>
+            <li>客座三人去背修復（WCT-049）：赫曼、卡林、蘿絲瑪莉的白色盔甲與白袍不再被挖成半透明或變暗變淡，腳部（鞋子、靴子）完整保留、腳底貼齊同一基準線。</li>
+          </ul>
           <h3>v0.3.5（2026-12-28）</h3>
           <ul>
             <li>滅影者三票處理（Sakura v0.3.4 複測回報；WCT-040／041 已修復、WCT-042 結案（正確口徑、未改程式））：①聖療未觸發（WCT-040）——招式原本在行動條起跑時就選定，跑條期間血量掉到 20% 以下不重選，莉蒂西雅照樣把攻擊打完；現在選招、跑條中、出手當下三層重查，自己或劉夫戴格剩 20% 以下必改放聖療（門檻維持 20%、紀錄寫明取消攻擊理由），全力攻擊也不壓過聖療；若輪到行動前就被擊倒，擊倒紀錄會註明是正常擊倒、不是聖療未觸發。②觸發攻擊漏重斬（WCT-041）——重斬 Smite 原本靠各攻擊路徑自己標記，被引發攻擊與被煽動攻擊漏標；改結算層統一判定，莉蒂西雅任何長劍命中（一般、衝鋒、反擊、被引發、被煽動、救起後 1d10）都 +1d4，紀錄算術寫明。③治療中傷未加祝福（WCT-042）結案、不是 bug：祝福只加受祝福者本人。祝福加在莉蒂西雅身上，只有她自己的擲骰 +1；治療中傷是劉夫戴格擲的骰，他自己沒受祝福，治療不加 +1 是正確的，程式不改。施法者本人受祝福時治療 +1 已驗證正確（例如受祝福的莉蒂西雅放聖療會 +1）。Debug 面板新增「WCT-040～042 滅影者自動測試」逐項驗證（聖療注入 3/26、5/26、Smite 逐路徑、祝福只加本人之口徑）。</li>
@@ -1973,7 +1979,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.5（2026-12-28）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.6（2026-12-29）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -6058,6 +6064,16 @@ function loadHeroSprites(){
   });
 }
 loadHeroSprites();
+/* 香卓莉爾呼吸眨眼待機（2026-12-29 Joyce 核准試看）：12 格精靈圖，戰場待機用；
+   攻擊 lunge／受擊閃白／倒下／鏡影維持靜態圖。載入失敗自動退回靜態。 */
+const XIANG_IDLE = { img:new Image(), ready:false, fw:448, fh:556, durs:[360,90,180,180,90,540,90,90,90,90,180,180] };
+XIANG_IDLE.img.onload=()=>{ XIANG_IDLE.ready=true; };
+XIANG_IDLE.img.src="assets/chandrelle-idle-sheet.png";
+function xiangIdleFrame(t){
+  const total=2160; let ms=((t*1000)%total+total)%total;
+  for(let i=0;i<XIANG_IDLE.durs.length;i++){ if(ms<XIANG_IDLE.durs[i]) return i; ms-=XIANG_IDLE.durs[i]; }
+  return 0;
+}
 
 /* --- 哥布林戰場圖：Joyce 2026-12-23 新圖五張（像素、去背透明、朝左不翻轉） ---
    依武器組合對應（短劍／短矛／短矛破網／短弓／彎刀破網），無圖變體共用最接近的一張；
@@ -6180,7 +6196,12 @@ function drawHeroSprite(u, x, groundY){
     }
   }
   ctx.globalAlpha = baseAlpha;
-  ctx.drawImage(flash && rec.white ? rec.white : rec.img, cx - w/2, top, w, h);
+  if ((u._spriteKey || u.defId) === "xiang" && u.alive && !flash && !(u.lungeT > 0) && !(u.mirror > 0) && XIANG_IDLE.ready && !REDUCED){
+    const iw = h * (XIANG_IDLE.fw / XIANG_IDLE.fh);
+    ctx.drawImage(XIANG_IDLE.img, xiangIdleFrame(G.time) * XIANG_IDLE.fw, 0, XIANG_IDLE.fw, XIANG_IDLE.fh, cx - iw/2, top, iw, h);
+  } else {
+    ctx.drawImage(flash && rec.white ? rec.white : rec.img, cx - w/2, top, w, h);
+  }
   ctx.restore();
   return top;
 }
@@ -7435,7 +7456,7 @@ function renderGear(){
       '<span class="gc-name">' + it.name + '</span></button>';
   };
   const worn = '<div class="paperdoll">' +
-    '<img class="pd-body" data-pd-body="1" src="' + u.sprite + '" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false">' +
+    '<img class="pd-body" data-pd-body="1" src="' + (u.defId === "xiang" ? "assets/chandrelle-idle.gif" : u.sprite) + '" onerror="this.onerror=null;this.src=\'' + u.sprite + '\'" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false">' +
     slotCell("armor") + slotCell("melee") + slotCell("shield") + slotCell("bow") +
     (__gearSpeech ? '<div class="pd-speech" role="status">' + u.name + '：' + __gearSpeech.text + '</div>' : '') + '</div>' +
     '<div class="gear-row"><span class="slot">護甲</span><span class="it">' + armorOf(u) +
