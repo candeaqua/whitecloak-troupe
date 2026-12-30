@@ -1571,7 +1571,7 @@
           </section>
           <section class="panel">
             <h2 class="pxfont">序章《崖上的白斗篷》</h2>
-            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。</p>
+            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095（第一章開始即 Lv.2），海茵潔只得哥布林場 495（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。</p>
             <button class="btn" id="btnPrologueReplay" type="button">📖 重玩序章</button>
           </section>
           <section class="panel">
@@ -1679,6 +1679,13 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.7（2026-12-31）</h3>
+          <ul>
+            <li>香卓莉爾施法／走路／受擊動畫實裝：施法出手播施法八格一次（約 0.8 秒，左手持杖、右手空手施法）；波段間行進播走路八格循環，戰鬥中回呼吸待機；實際扣血時播受擊八格一次（約 0.72 秒），播完回呼吸待機，連續受擊重新播。優先序受擊＞施法＞走路＞待機——施法中被打先播受擊，播完施法還沒結束就接著播。護甲完全擋下、沒扣血只閃白，不播受擊；倒下照舊變淡。</li>
+            <li>魔法飛彈特效：琥珀色飛彈兩顆錯開、直線快速飛向目標，命中播光環消散；純視覺，傷害結算與必中規則不變。</li>
+            <li>回到原位預設修復：新局預設三人本來都有「回到原來位置」，但序章預設組合漏排，序章結束保留該組戰術後，古斯比琪與香卓莉爾的回位被洗掉（海茵潔不進序章，所以只有她有）。序章六組預設與一鍵最佳化都補上回位；既有存檔若戰術仍是舊預設或序章預設原樣，載入時自動補進回位列並寫進紀錄，自己改過的排法不動。</li>
+            <li>序章湊成十波＋經驗比照 Pathfinder 單體實算：拿掉固定 600。狼群四波 2／4／6／6 隻共 18 隻，卡林變棕熊移到第四波，溝通退走在最後一波最後一隻；哥布林四波 3／5／7／7 隻共 22 隻，盾矛指揮移到第四波；滅影者兩波（擊倒、救起再戰）；三場合計十波。對話九段不動，只挪觸發點。經驗：惡狼 CR 1 每隻 400×18 隻（含溝通退走的最後一隻，溝通退走照樣獎勵經驗）＝7200，五人平分 7200÷5＝1440；哥布林 CR 1/3 每隻 135×22 隻＝2970，六人平分（含海茵潔）2970÷6＝495；滅影者兩人各 2 級玩家職業、CR 1，每人 400×2＝800，五人平分 800÷5＝160。古斯比琪、香卓莉爾各得 2095，入池即升 Lv.2、第一章開始就是 Lv.2；海茵潔只在哥布林場同行、只得 495，不補齊。各場結算逐場顯示算術；只發一次、跳過不發、重玩完成才領的規則不變，不給貨幣。</li>
+          </ul>
           <h3>v0.3.6（2026-12-29）</h3>
           <ul>
             <li>香卓莉爾呼吸眨眼：戰場待機與裝備頁都會輕輕呼吸、眨眼，人物活了起來。</li>
@@ -1979,7 +1986,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.6（2026-12-29）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.7（2026-12-31）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -2390,7 +2397,7 @@ defaultTactics:[
 ];
 
 /* ---------------- 序章客座友軍（v0.3.0）：固定數值、固定戰術、無操縱權 ----------------
-   不升級、不穿裝備（起始配裝寫死）、不分經驗；makeUnit 共用，guest 旗標在
+   不升級、不穿裝備（起始配裝寫死）；序章經驗平分人數含客座（狼群／滅影者五人、哥布林六人含海茵潔），入池只給主角三人；makeUnit 共用，guest 旗標在
    序章模組建立時加上。站位由序章整備決定，客座三人不進 formation 存檔。
    數值照 Joyce 2026-12-28 提供的原作角色卡（NPC 數據檔）：卡林德魯伊 Lv1
    HP19（6+體質13）力15敏12體13智9睿16魅8、基礎傷害 d6、生皮甲護甲1、
@@ -2417,7 +2424,7 @@ hp:19, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"橡木長杖", rang
 equip:{ kind:"armor", name:"生皮甲", armor:1, weight:1, price:10 },
 attrs:{ str:15, dex:12, con:13, int:9, wis:16, cha:8},
 skills:["hackLongstaff","defend"], allSkills:["hackLongstaff","defend"],
-passive:"德魯伊（原作角色卡：德魯伊 Lv1、HP19、基礎傷害 d6，生皮甲護甲 1、長杖近身雙手）。序章客座友軍：固定戰術前排作戰，狼群第三波變棕熊，不可操控。",
+passive:"德魯伊（原作角色卡：德魯伊 Lv1、HP19、基礎傷害 d6，生皮甲護甲 1、長杖近身雙手）。序章客座友軍：固定戰術前排作戰，狼群第四波變棕熊，不可操控。",
 look:{ skin:"#e8b88a", hair:"#5a3a22", hairLong:true, ear:"human", outfit:"#6e4a32", accent:"#4a7ab8", eye:"#5a3a22", hat:"none", weapon:"longstaff"},
 defaultTactics:[
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
@@ -2623,29 +2630,29 @@ barghest:{ name:"犬魔", tier:1200, hp:20, armor:2, xp:1200, gold:90, dex:12,
   coord:"不參與哥布林指揮；優先吞食瀕死哥布林，其次恐懼嚎叫，再打最前排",
   drops:"經驗 1200・金幣約 90・首領斗篷草（本趟首殺 20、重複 8）；菁英／首領額外掉消耗品／本趟加成／永久裝備" }
 ,
-/* --- 序章敵人（v0.3.0）：單隻經驗／金幣 0、不進圖鑑、不掉落；經驗改三場完成獎勵合計 600／人、只發一次（v0.3.2 Joyce 裁示） --- */
-wolfLight:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:0, gold:0, dex:12, prologue:true,
+/* --- 序章敵人（v0.3.0）：金幣 0、不進圖鑑、不掉落；經驗比照 Pathfinder 單體實算（2026-12-31 Joyce 裁示）：惡狼 CR 1 每隻 400、滅影者 2 級玩家職業 CR 1 每人 400，各場結算平分、完成序章後一次入池、只發一次 --- */
+wolfLight:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:400, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"wolf-light", face:"assets/wolf-light.png", color:"#9aa2a8",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"close", defy:"str" }],
-  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"序章完成給經驗（只發一次）、不給貨幣" },
-wolfBrown:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:0, gold:0, dex:12, prologue:true,
+  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"經驗 400（CR 1）・序章各場結算平分（只發一次）、不給貨幣" },
+wolfBrown:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:400, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"wolf-brown", face:"assets/wolf-brown.png", color:"#7a5230",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"close", defy:"str" }],
-  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"序章完成給經驗（只發一次）、不給貨幣" },
-wolfDark:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:0, gold:0, dex:12, prologue:true,
+  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"經驗 400（CR 1）・序章各場結算平分（只發一次）、不給貨幣" },
+wolfDark:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:400, gold:0, dex:12, prologue:true,
   kind:"wolf", behavior:"wolf", rank:1, sprite:"warg", color:"#4a4a52",
   weapons:[{ k:"wolfBite", label:"撲咬", die:6, range:"close", defy:"str" }],
-  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"序章完成給經驗（只發一次）、不給貨幣" },
-laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:0, gold:0, dex:12, prologue:true, named:true,
+  behaviorText:"普通惡狼（不分顏色，數據相同；不是座狼）：HP 4–6（生成隨機）、護甲 0，撲咬 1d6 近身，撲咬前排、數量多時繞向後排。命中造成傷害時目標倒地（行動條退後一半、起身解除、不疊加）；場上還有其他惡狼時，攻擊者與另一隻惡狼同時各追加一次 1d6 傷害（扣護甲、追加不連鎖）", summon:"不呼喚", coord:"狼群各自撲咬、不集火指揮；撲倒目標時雙狼追加", drops:"經驗 400（CR 1）・序章各場結算平分（只發一次）、不給貨幣" },
+laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:400, gold:0, dex:12, prologue:true, named:true,
   kind:"shadowbane", behavior:"laetitia", rank:1, sprite:"laetitia", face:"assets/laetitia-face.jpg", color:"#c8ccd4",
   weapons:[{ k:"knightSword", label:"長劍", die:8, flat:1, range:"reach", defy:"str" }],
   behaviorText:"滅影者前排：高護甲板甲，長劍 1d8+1 及遠（2.7 秒），衝向香卓莉爾與海茵潔（避開被定身者，不替劉夫戴格解定身）；重斬 Smite 常駐（不是冷卻技能，每次長劍命中傷害 1d8+1 再 +1d4，永遠生效）；聖療（3.6 秒，無冷卻、無次數上限）：自己或劉夫戴格血量剩 20% 以下才緊急治療 1d8、優先比例低者，主要靠劉夫戴格補血；第一次擊倒救起後長劍升為 1d10；擊倒兩次才撤退（目標是擊暈，不是擊殺）",
-  summon:"不呼喚", coord:"劉夫戴格在後排祝福、治療與定身支援她；她也會聖療自己或劉夫戴格", drops:"序章完成給經驗（只發一次）、不給貨幣" },
-leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:0, gold:0, dex:10, prologue:true, named:true,
+  summon:"不呼喚", coord:"劉夫戴格在後排祝福、治療與定身支援她；她也會聖療自己或劉夫戴格", drops:"經驗 400（CR 1，2 級玩家職業）・序章各場結算平分（只發一次）、不給貨幣" },
+leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:400, gold:0, dex:10, prologue:true, named:true,
   kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/leofdag-face.jpg", color:"#2c3a5a",
   weapons:[{ k:"mace", label:"釘頭槌", die:6, range:"close", defy:"str" }],
   behaviorText:"滅影者後排牧師，優先序：祝福術（4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，受祝福者本人所有擲骰 +1，傷害骰、治療骰皆 +1，不含護甲；只加本人，劉夫戴格自己沒受祝福時他的治療不加）＞治療中傷 2d8（4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）＞人類定身術（4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到任何傷害立刻解除，部分成功行動條退後一半，完全成功沒事；施放後專注維持、不能施法，改以釘頭槌攻擊，定身解除後恢復施法）＞治療輕傷 1d8（3.6 秒、冷卻 2 次行動，目標低於 60%）＞釘頭槌 1d6 近身（2.2 秒，避開被定身者；被逼近戰也用釘頭槌）",
-  summon:"不呼喚", coord:"開場先祝福莉蒂西雅，其後照優先序治療中傷、定身睿智最低者、治療輕傷、釘頭槌；莉蒂西雅倒下時把她救起再戰", drops:"序章完成給經驗（只發一次）、不給貨幣" }
+  summon:"不呼喚", coord:"開場先祝福莉蒂西雅，其後照優先序治療中傷、定身睿智最低者、治療輕傷、釘頭槌；莉蒂西雅倒下時把她救起再戰", drops:"經驗 400（CR 1，2 級玩家職業）・序章各場結算平分（只發一次）、不給貨幣" }
 };
 /* ---------------- 敵人全詳細資料集中表結束 ---------------- */
 const ZONES = [
@@ -3072,7 +3079,7 @@ potions: typeof def.potions === "number"? def.potions: (def.id === "xiang"? 1: 0
 buffs: { atkUp: 0, atkAmt: 0}, debuffs: { atkDown: 0, spdDown: 0}, mirror: 0, mirrorT: 0, shield: 0, dazed: 0, holyT: 0, reactions: [], netted: null, fear: false, prone: false, held: null, /* 人類定身術：無法行動、受傷解除（戰鬥暫態） */ /* 倒地（被狼撲倒）：戰鬥暫態，不進存檔 */ /* 破網絆住（物理）／恐懼（心智）：戰鬥暫態，不進存檔 */
 cds: {}, actedOnce: false, tactics: JSON.parse(JSON.stringify(def.defaultTactics)).map(r => { if (!r.cond2) r.cond2 = 'none'; if (!r.cond) r.cond = 'always'; return r;}),
 stats: defaultHeroStats(),
-x: 0, y: 348, flashT: 0, lungeT: 0, deadT: 0, lastAct: "待命中",
+x: 0, y: 348, flashT: 0, lungeT: 0, castT: 0, hitT: 0, deadT: 0, lastAct: "待命中",
 isEnemy: false
 };
 }
@@ -3093,6 +3100,7 @@ function clearBattleState(u){
   u.nextRollMod = 0; u.nextCastFast = false; u.nextArcaneFast = false;
   u.mageArmor = false; u.mirror = 0; u.parryArmor = 0; u.cageTarget = null;
   u.netted = null; u.fear = false; u.dazed = 0; u.prone = false; u.held = null;
+  u.castT = 0; u.hitT = 0;
 }
 function totalPending(){ return G.party.reduce((s,u) => s + u.pendingExp, 0); }
 function totalSP(){ return G.party.reduce((s,u) => s + u.skillPoints, 0); }
@@ -3527,6 +3535,7 @@ if (target.sleeping && raw > 0){ target.sleeping = false; logConsequence("💤 <
 if (target.parryArmor && raw > 0) target.parryArmor = 0; /* 決鬥者招架：下次受擊護甲 +1 已用掉 */
 const hpBeforeHit = target.hp; /* WCT-040：擊倒紀錄區分聖療未觸發與正常擊倒用 */
 target.hp = Math.max(0, target.hp - amount);
+if (amount > 0 && target.defId === "xiang" && !target.isEnemy) target.hitT = XIANG_HIT.dur; /* 香卓莉爾受擊動畫：實際扣血才播八格一次，連續受擊重新播 */
 if (amount > 0 && target.held) releaseHold(target, "受到 " + amount + " 點傷害"); /* 定身：受到任何實際傷害立刻解除 */
 target.flashT = 0.18;
 floatText(target.x, target.y - 118, (opts.prefix || "") + "-" + amount + (armor && raw > 0 ? "（護甲擋" + Math.min(armor, raw) + "）" : ""), opts.color || (target.isEnemy ? "#ffffff" : "#ff9a7a"), amount >= 8);
@@ -3613,7 +3622,7 @@ if (typeof renderRelics === "function") renderRelics();
 function killUnit(u, source){
 if (!u.alive) return;
 u.alive = false; u.deadT = 0; u.gauge = 0; u.pending = null;
-if (G._prologueActive && typeof window.__prologueOnDown === "function" && window.__prologueOnDown(u, source)) return; /* v0.3.0 序章擊倒由序章模組接手：單隻不給經驗貨幣、不掉落、不全滅結算（經驗為完成獎勵） */
+if (G._prologueActive && typeof window.__prologueOnDown === "function" && window.__prologueOnDown(u, source)) return; /* v0.3.0 序章擊倒由序章模組接手：單隻不即時給經驗貨幣、不掉落、不全滅結算（經驗各場結算實算、完成序章後一次入池） */
 if (u.isEnemy){
 if (u.caged){ u.caged = false; G.party.forEach(h => { if (h.cageTarget === u) h.cageTarget = null; }); }
 G.kills++;
@@ -3834,6 +3843,31 @@ return any;
 /* ---------------- Skill execution ---------------- */
 function fireProjectile(from, to, kind, cb){
 G.projectiles.push({ x: from.x + 26, y: from.y - 62, tx: to.x, ty: to.y - 55, t: 0, dur: 0.28, kind, cb, target: to});
+}
+/* 香卓莉爾魔法飛彈（2026-12-30 Joyce 裁示實裝，先上 Space）：素材
+   assets/magic-missile-amber.png 量測 1248×240＝8 欄×4 列、每格 156×60；
+   第 0 列飛彈成形（火花→彗星長大、頭往右移），第 1 列前兩格完整彗星，
+   第 1 列第 3 格起命中光環→星屑消散（第 3 列後段空白）。顏色在圖裡，
+   程式不染色；顆數／錯開間隔／速度／軌跡（直線）都是下面參數。
+   飛行以飛彈頭（headX）對齊投射點，成形格依飛行進度播、末格保持；
+   命中在目標點播光環格。純視覺，傷害結算時機不動。載入失敗退回琥珀色塊。 */
+const MAGIC_MISSILE = { img:new Image(), ready:false, fw:156, fh:60, cols:8,
+count:2, launchDelay:0.12, gap:0.16, speed:1150, minDur:0.16, maxDur:0.42,
+drawW:132, flyFrames:[5,6,7,8,8,8], headX:[66,87,107,123,123,123], headY:28,
+impactFrames:[10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+impactDur:0.5, impactCX:127, impactCY:30 };
+MAGIC_MISSILE.img.onload=()=>{ MAGIC_MISSILE.ready=true; };
+MAGIC_MISSILE.img.src="assets/magic-missile-amber.png";
+function fireMagicMissiles(from, to){
+const sx = from.x + 26, sy = from.y - 62, tx = to.x, ty = to.y - 55;
+const dist = Math.hypot(tx - sx, ty - sy);
+const flight = Math.min(MAGIC_MISSILE.maxDur, Math.max(MAGIC_MISSILE.minDur, dist / MAGIC_MISSILE.speed));
+for (let i = 0; i < MAGIC_MISSILE.count; i++){
+const delay = MAGIC_MISSILE.launchDelay + i * MAGIC_MISSILE.gap;
+G.projectiles.push({ x:sx, y:sy, tx, ty, t:0, delay, flight, dur:delay + flight,
+kind:"mmissile", target:to,
+cb:()=>{ G.projectiles.push({ x:tx, y:ty, tx, ty, t:0, delay:0, dur:MAGIC_MISSILE.impactDur, kind:"mmImpact" }); } });
+}
 }
 function tagFor(u, ruleIdx, rule){
 if (ruleIdx == null || ruleIdx < 0) return "[保底]";
@@ -4152,6 +4186,7 @@ const skName = moveName(u, pending.skill);
 if (!u._skillUses) u._skillUses = {};
 u._skillUses[pending.skill] = (u._skillUses[pending.skill] || 0) + 1; /* 計數條件：出手即計一次 */
 u.lungeT = 0.25;
+if (u.defId === "xiang" && SPELL_TYPES.includes(sk.type)) u.castT = XIANG_CAST.dur; /* 施法動畫：出手播 cast 八格一次 */
 u.lastAct = skName;
 floatMove(u, sk.type === "hack"? "砍劈": sk.type === "volley"? "射擊":
   sk.type === "missile"? "魔法飛彈": sk.type === "arcaneHeal"? "奧術治療":
@@ -4245,6 +4280,7 @@ const flat = damageBonus(u); if (flat){ total += flat; parts += "+" + flat;}
 const cx = codexDmgBonus(t); if (cx){ total += cx; parts += "+圖鑑熟悉" + cx; }
 const dealt = dealRawDamage(u, t, total, { prefix: roll.tier === "10+"? "10+ ": ""});
 log(tag + " <b>" + u.name + "</b>「" + sk.name + "」施法 " + roll.text + " → " + ename(t) + " 必中｜傷害 " + parts + "，" + armorArith(total, t, dealt, {}) + "，" + ename(t) + " -" + dealt + " HP", roll.tier === "6−"? "bad": "good");
+if (u.defId === "xiang") fireMagicMissiles(u, t); /* 琥珀魔法飛彈兩顆錯開直線飛向目標（純視覺） */
 castOutcome(u, roll);
 return;
 }
@@ -5895,6 +5931,8 @@ G.time += dt;
 const tickUnit = (u) => {
 if (u.flashT > 0) u.flashT -= dt;
 if (u.lungeT > 0) u.lungeT -= dt;
+if (u.castT > 0) u.castT -= dt;
+if (u.hitT > 0) u.hitT -= dt;
 if (!u.alive){ u.deadT += dt; return;}
 if (u.dazed > 0) u.dazed -= dt;
 };
@@ -6065,7 +6103,8 @@ function loadHeroSprites(){
 }
 loadHeroSprites();
 /* 香卓莉爾呼吸眨眼待機（2026-12-29 Joyce 核准試看）：12 格精靈圖，戰場待機用；
-   攻擊 lunge／受擊閃白／倒下／鏡影維持靜態圖。載入失敗自動退回靜態。 */
+   攻擊 lunge／倒下／鏡影維持靜態圖，受擊改播受擊八格（見 XIANG_HIT）。
+   載入失敗自動退回靜態。 */
 const XIANG_IDLE = { img:new Image(), ready:false, fw:448, fh:556, durs:[360,90,180,180,90,540,90,90,90,90,180,180] };
 XIANG_IDLE.img.onload=()=>{ XIANG_IDLE.ready=true; };
 XIANG_IDLE.img.src="assets/chandrelle-idle-sheet.png";
@@ -6073,6 +6112,30 @@ function xiangIdleFrame(t){
   const total=2160; let ms=((t*1000)%total+total)%total;
   for(let i=0;i<XIANG_IDLE.durs.length;i++){ if(ms<XIANG_IDLE.durs[i]) return i; ms-=XIANG_IDLE.durs[i]; }
   return 0;
+}
+/* 香卓莉爾施法／走路（2026-12-30 Joyce 裁示實裝，先上 Space）：
+   cast 八格出手播一次約 0.8 秒；walk 八格在波段間行進（G.mode==="walk"）循環，
+   戰鬥中回呼吸待機。兩張 sheet 人物本體高與待機同級（cast 本體 560px／
+   walk 本體 628px，待機 555px），縮放以本體高對齊顯示高 83px、腳底貼基準線，
+   不是整格縮到 83px（舉杖格會把人物縮小）。載入失敗自動退回待機／靜態。 */
+const XIANG_CAST = { img:new Image(), ready:false, fw:492, fh:755, bodyH:560, footGap:10, dur:0.8 };
+XIANG_CAST.img.onload=()=>{ XIANG_CAST.ready=true; };
+XIANG_CAST.img.src="assets/chandrelle-cast-sheet.png";
+const XIANG_WALK = { img:new Image(), ready:false, fw:548, fh:648, bodyH:628, footGap:10, frameDur:0.11 };
+XIANG_WALK.img.onload=()=>{ XIANG_WALK.ready=true; };
+XIANG_WALK.img.src="assets/chandrelle-walk-sheet.png";
+/* 香卓莉爾受擊（2026-12-31 Joyce 裁示實裝，先上 Space）：4160×637、八格 520×637
+   透明背景，本體高約 608px（後仰格 616–617）、腳底間距 10、置中，與 cast／walk
+   同規格以本體高對齊顯示高 83px。實際扣血時播一次約 0.72 秒（每格 90ms），
+   播完回呼吸待機；優先序受擊＞施法＞走路＞待機。載入失敗退回閃白靜態。 */
+const XIANG_HIT = { img:new Image(), ready:false, fw:520, fh:637, bodyH:608, footGap:10, dur:0.72 };
+XIANG_HIT.img.onload=()=>{ XIANG_HIT.ready=true; };
+XIANG_HIT.img.src="assets/chandrelle-hit-sheet.png";
+function drawXiangSheet(sheet, frame, cx, groundY, h){
+  const s = h / sheet.bodyH;
+  const dw = sheet.fw * s, dh = sheet.fh * s;
+  ctx.drawImage(sheet.img, frame * sheet.fw, 0, sheet.fw, sheet.fh,
+    cx - dw/2, groundY - dh + sheet.footGap * s, dw, dh);
 }
 
 /* --- 哥布林戰場圖：Joyce 2026-12-23 新圖五張（像素、去背透明、朝左不翻轉） ---
@@ -6196,7 +6259,20 @@ function drawHeroSprite(u, x, groundY){
     }
   }
   ctx.globalAlpha = baseAlpha;
-  if ((u._spriteKey || u.defId) === "xiang" && u.alive && !flash && !(u.lungeT > 0) && !(u.mirror > 0) && XIANG_IDLE.ready && !REDUCED){
+  const isXiang = (u._spriteKey || u.defId) === "xiang" && u.alive && !REDUCED;
+  if (isXiang && u.hitT > 0 && XIANG_HIT.ready){
+    /* 受擊：八格播一次，優先於施法／走路／待機與閃白；播完 hitT 歸零，
+       施法未結束接著播施法，否則回呼吸待機 */
+    const f = Math.min(7, Math.max(0, Math.floor((XIANG_HIT.dur - u.hitT) / XIANG_HIT.dur * 8)));
+    drawXiangSheet(XIANG_HIT, f, x, groundY, h);
+  } else if (isXiang && !flash && u.castT > 0 && XIANG_CAST.ready){
+    /* 施法：八格播一次，不吃 lunge 位移（原地舉杖），播完 castT 歸零回待機 */
+    const f = Math.min(7, Math.max(0, Math.floor((XIANG_CAST.dur - u.castT) / XIANG_CAST.dur * 8)));
+    drawXiangSheet(XIANG_CAST, f, x, groundY, h);
+  } else if (isXiang && !flash && G.mode === "walk" && XIANG_WALK.ready){
+    /* 波段間行進：八格循環，腳步自帶起伏，不疊 bob 以免浮空 */
+    drawXiangSheet(XIANG_WALK, Math.floor(G.time / XIANG_WALK.frameDur) % 8, x, groundY, h);
+  } else if (isXiang && !flash && !(u.lungeT > 0) && !(u.mirror > 0) && XIANG_IDLE.ready){
     const iw = h * (XIANG_IDLE.fw / XIANG_IDLE.fh);
     ctx.drawImage(XIANG_IDLE.img, xiangIdleFrame(G.time) * XIANG_IDLE.fw, 0, XIANG_IDLE.fw, XIANG_IDLE.fh, cx - iw/2, top, iw, h);
   } else {
@@ -6901,8 +6977,30 @@ function drawScene(){
   }
   /* projectiles */
   G.projectiles.forEach(p => {
-    const k = Math.min(1, p.t / p.dur);
-    const x = p.x + (p.tx - p.x) * k, y = p.y + (p.ty - p.y) * k - Math.sin(k * Math.PI) * 26;
+    const isMM = p.kind === "mmissile" || p.kind === "mmImpact";
+    const k = p.flight ? Math.min(1, Math.max(0, (p.t - (p.delay || 0)) / p.flight)) : Math.min(1, p.t / p.dur);
+    const x = p.x + (p.tx - p.x) * k, y = p.y + (p.ty - p.y) * k - (isMM ? 0 : Math.sin(k * Math.PI) * 26); /* 魔法飛彈直線，不走拋物線 */
+    if (isMM){
+      if (p.t < (p.delay || 0)) return; /* 錯開：第二顆還沒出手 */
+      if (!MAGIC_MISSILE.ready){ px(x - 6, y - 2, 12, 4, "#e8a33c"); return; }
+      const s = MAGIC_MISSILE.drawW / MAGIC_MISSILE.fw;
+      const dw = MAGIC_MISSILE.fw * s, dh = MAGIC_MISSILE.fh * s;
+      ctx.save(); ctx.translate(x, y);
+      if (p.kind === "mmissile"){
+        ctx.rotate(Math.atan2(p.ty - p.y, p.tx - p.x)); /* 圖頭朝右，轉向目標 */
+        const fi = Math.min(MAGIC_MISSILE.flyFrames.length - 1, Math.floor(k * MAGIC_MISSILE.flyFrames.length));
+        const f = MAGIC_MISSILE.flyFrames[fi];
+        ctx.drawImage(MAGIC_MISSILE.img, (f % MAGIC_MISSILE.cols) * MAGIC_MISSILE.fw, Math.floor(f / MAGIC_MISSILE.cols) * MAGIC_MISSILE.fh,
+          MAGIC_MISSILE.fw, MAGIC_MISSILE.fh, -MAGIC_MISSILE.headX[fi] * s, -MAGIC_MISSILE.headY * s, dw, dh);
+      } else {
+        const fi = Math.min(MAGIC_MISSILE.impactFrames.length - 1, Math.floor((p.t / p.dur) * MAGIC_MISSILE.impactFrames.length));
+        const f = MAGIC_MISSILE.impactFrames[fi];
+        ctx.drawImage(MAGIC_MISSILE.img, (f % MAGIC_MISSILE.cols) * MAGIC_MISSILE.fw, Math.floor(f / MAGIC_MISSILE.cols) * MAGIC_MISSILE.fh,
+          MAGIC_MISSILE.fw, MAGIC_MISSILE.fh, -MAGIC_MISSILE.impactCX * s, -MAGIC_MISSILE.impactCY * s, dw, dh);
+      }
+      ctx.restore();
+      return;
+    }
     if (p.kind === "arrow"){ px(x - 7, y - 1.5, 14, 3, "#d8c9a3"); px(x + 5, y - 3.5, 5, 7, "#e8e2d2"); }
     else if (p.kind === "bolt"){ px(x - 4, y - 4, 8, 8, "#8fd0f0"); px(x - 2, y - 2, 4, 4, "#eaf7ff"); }
     else if (p.kind === "note"){ ctx.font = "bold 17px sans-serif"; ctx.fillStyle = "#ffd76e"; ctx.fillText("♪", x, y); }
@@ -9181,19 +9279,36 @@ if (valid(t.active)) u.tactics = t.active;
 if (valid(t.reactions)) u.reactions = t.reactions;
 ensureTacticsSplit(u, true); /* 舊戰術相容轉換：避睡 Filter→Sort、8 列上限 */
 });
-/* v0.2.8 預設戰術加「回到原來位置」：戰術仍是舊預設原樣（技能／條件／目標全同）
-   的存檔自動換新預設；自己改過任何一列的完全不動。 */
-const OLD_DEFAULT_SIG = {
-  gus: "arcaneHeal|allyLow50|lowestAlly,arcaneDmg|allyNoBuff|allyXiang,volley|always|lowestEnemy,hackShort|always|frontEnemy",
-  xiang: "missile|always|lowestEnemy,hackStaff|always|frontEnemy",
-  hai: "herb|allyLow65|lowestAlly,hackLongstaff|always|frontEnemy"
+/* v0.2.8 預設戰術加「回到原來位置」；2026-12-31 補漏：序章預設組合原本沒排
+   回位，序章結束又保留該組戰術，古斯比琪／香卓莉爾的回位因此被洗掉（海茵潔
+   不進序章、保留新局預設，所以只有她有）。戰術仍是舊預設或序章預設原樣
+   （技能／條件／目標全同）的存檔，自動插入回位列（支援招之後、攻擊之前，
+   與現行預設同位置）；自己改過任何一列的完全不動。 */
+const NO_HOME_SIGS = { /* 簽名 → 回位列插入位置（與現行預設同位置） */
+  gus: {
+    "arcaneHeal|allyLow50|lowestAlly,arcaneDmg|allyNoBuff|allyXiang,volley|always|lowestEnemy,hackShort|always|frontEnemy": 2,
+    "arcaneDmg|allyNoBuff|allyXiang,volley|always|lowestEnemy,hackShort|always|frontEnemy": 1,
+    "volley|always|lowestEnemy,hackShort|always|frontEnemy": 0
+  },
+  xiang: {
+    "missile|always|lowestEnemy,hackStaff|always|frontEnemy": 0,
+    "missile|always|frontEnemy,hackStaff|always|frontEnemy": 0,
+    "missile|prioArcher|archerEnemy,hackStaff|always|frontEnemy": 0
+  },
+  hai: {
+    "herb|allyLow65|lowestAlly,hackLongstaff|always|frontEnemy": 1
+  }
 };
 G.party.forEach(u => {
-  const sig = (u.tactics || []).map(r => r.skill + "|" + r.cond + "|" + r.target).join(",");
-  if (OLD_DEFAULT_SIG[u.defId] && sig === OLD_DEFAULT_SIG[u.defId]){
-    const def = PARTY_DEF.find(d => d.id === u.defId); /* WCT-017 根因：PARTY_DEF 用 id 不是 defId，之前永遠找不到、舊預設從沒補齊過 */
-    if (def) u.tactics = JSON.parse(JSON.stringify(def.defaultTactics));
-  }
+  const rows = u.tactics || [];
+  if (rows.some(r => r.skill === "returnHome")) return;
+  const sig = rows.map(r => r.skill + "|" + r.cond + "|" + r.target).join(",");
+  const at = (NO_HOME_SIGS[u.defId] || {})[sig];
+  if (at === undefined) return;
+  rows.splice(at, 0,
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true });
+  u.tactics = rows;
+  (G._returnHomeGranted = G._returnHomeGranted || []).push(u.name);
 });
 G.party.forEach(u => refreshMax(u));
 syncPartyPositions();
@@ -9231,6 +9346,11 @@ function loadGame(){
     return false;
   }
   log("💾 已載入" + (window.__debugSession ? "🧪 DEBUG 測試槽存檔（正常存檔未讀未寫）" : "存檔") + "（" + (d.version === 1 ? "舊版存檔已遷移：等級、站位、金幣、斗篷草、祭壇保留，戰術換現行預設" : GAME_VERSION) + "）：三人 Lv." + G.party.map(u => u.lv).join(" / ") + "、金幣 " + G.gold + "、斗篷草 " + G.stardust + (Array.isArray(d.logEntries) && d.logEntries.length ? "；冒險紀錄已還原 " + Math.min(500, d.logEntries.length) + " 條" : "") + (G._restoredMidBattle ? "；上次在第 " + G._restoredMidBattle + " 場戰鬥中離開，該場未完成不計進度，下次出發仍從第 " + G._restoredMidBattle + " 場開始" : "") + (G._voidedBattleExp ? "；未完成場次的暫存經驗 " + G._voidedBattleExp + " 已作廢（重打該場重新計算，不重複計算）" : "") + (G._clearedRelicsOnLoad ? "；本趟加成 " + G._clearedRelicsOnLoad + " 件已清除（回營不保留）" : "") + "——在營地按「出發冒險」接著玩。", "sys");
+  if (G._returnHomeGranted && G._returnHomeGranted.length){
+    log("↩ 預設戰術補齊：「回到原來位置」已補進 " + G._returnHomeGranted.join("、") +
+      " 的戰術（被推到比初始站位更靠前時，支援招之後、攻擊之前先回位）。自己改過的排法不動，可到「隊伍 → 戰術」調整。", "sys");
+    G._returnHomeGranted = null;
+  }
   if (G._rapierGranted){ G._rapierGranted = false;
     log("🤺 古斯比琪起始雙武器補發：決鬥刺劍（精製品，1d6、砍劈+1）已加入——手上原是短劍時已換刺劍裝備、短劍回背包；手上是別的武器時刺劍放背包。到「人物 → 裝備」確認。", "sys"); }
   return true;
@@ -10584,6 +10704,7 @@ if (hasMove(u, "metalRoar")) push("metalRoar", "enemyGe3", "frontEnemy", "sortAw
 if (hasMove(u, "beyondLimit")) push("beyondLimit", "enemyGe2", "frontEnemy", "sortAwake");
 push("arcaneDmg", "allyNoBuff", "allyXiang");
 push("arcaneAid", "allyNoRollBonus", "allyXiang");
+push("returnHome", "selfAheadHome", "self");
 if (hasMove(u, "gusCast")) push("missile", "sortAwake", "shamanEnemy");
 push("volley", "sortAwake", "shamanEnemy");
 push("hackShort", "sortAwake", "frontEnemy");
@@ -10594,6 +10715,7 @@ if (hasMove(u, "invis")) push("invis", "selfLow35", "self");
 if (hasMove(u, "sleepSpell")) push("sleepSpell", "enemyGe3", "frontEnemy");
 if (hasMove(u, "summonElement")) push("summonElement", "selfNoSummon", "self");
 if (hasMove(u, "fireball")) push("fireball", "enemyGe2", "frontEnemy", "sortAwake");
+push("returnHome", "selfAheadHome", "self");
 push("missile", "sortAwake", "shamanEnemy");
 if (u.bow) push("volley", "sortAwake", "shamanEnemy");
 push("hackStaff", "sortAwake", "frontEnemy");
@@ -10602,6 +10724,7 @@ if (hasMove(u, "reviveHerb")) push("reviveHerb", "allyDead", "lowestAlly");
 push("herb", "allyLow65", "lowestAlly");
 if (hasMove(u, "witherCurse")) push("witherCurse", "enemyGe3", "strongestEnemy", "skillUsedLt2");
 if (hasMove(u, "witherLegs")) push("witherLegs", "enemyGe3", "frontEnemy", "skillUsedLt2");
+push("returnHome", "selfAheadHome", "self");
 if (u.bow) push("volley", "sortAwake", "shamanEnemy");
 push("hackLongstaff", "sortAwake", "frontEnemy");
 }
@@ -10677,13 +10800,18 @@ setInterval(() => {
 /* ================================================================
    序章《崖上的白斗篷》（v0.3.0 第一批；v0.3.2 對話與教學改版，Joyce 2026-12-27）
    新遊戲先進序章（可跳過、設定可重玩），完成或跳過解鎖低語霧林；
-   完成給經驗 600／人（只發一次，跳過不發、重玩完成可領）、不給貨幣。
+   經驗比照 Pathfinder 單體實算（2026-12-31 Joyce 裁示，拿掉固定 600）：
+   狼群 400×18＝7200÷5＝1440、哥布林 135×22＝2970÷6＝495、
+   滅影者 400×2＝800÷5＝160；古斯比琪／香卓莉爾各 2095（入池即 Lv.2）、
+   海茵潔只得 495。
+   只發一次，跳過不發、重玩完成可領，不給貨幣。
    古斯比琪、香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼
    客座友軍固定戰術無操縱權，海茵潔嚮導支援不佔格。
    九段對話（揭榜、勒當日、夜營告白、狼群溝通、特莎康復、滅影者、擋劍、自首、
     尾聲拆夥；全屏大立繪＋大字對話框＋分段場景背景，對話時冒險主畫面暫停凍結，
-    自動／快轉／跳過，系統提示分開）＋三場戰鬥（惡狼 2/4/6、哥布林 3/5/7
-    盾矛指揮、滅影者擊倒莉蒂西雅兩次）。第一場戰鬥前教學引導：到隊伍頁
+    自動／快轉／跳過，系統提示分開）＋三場戰鬥共十波（惡狼四波 2/4/6/6、
+    卡林第四波變棕熊、最後一波最後一隻溝通退走；哥布林四波 3/5/7/7、
+    盾矛指揮在第四波；滅影者兩波：擊倒、救起再戰）。第一場戰鬥前教學引導：到隊伍頁
     排站位（客座 NPC 鎖定，只有古斯比琪／香卓莉爾可移動）→ 到戰術頁用
     正式戰術編輯器設置（簡單戰術已拿掉）。
    序章期間不寫存檔；結束還原原進度（古斯比琪／香卓莉爾戰術設置保留）。
@@ -11215,7 +11343,7 @@ const DIALOGUES = {
     ["xiang", "「當然不是。慢慢來，我們有的是時間。」"],
     ["narrator", "三人站在[[低語霧林]]的入口，霧氣在林間緩緩流動。"],
     ["narrator", "[[白斗篷旅團]]的故事，從這裡正式開始。"],
-    { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。完成獎勵三人各得經驗 600（只發一次，結束後入池）；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
+    { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。經驗比照 Pathfinder 單體實算（只發一次，結束後入池）：狼群 7200÷5＝1440、哥布林 2970÷6＝495、滅影者 800÷5＝160，古斯比琪、香卓莉爾各得 2095（入池即升 Lv.2），海茵潔只得哥布林場 495；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
   ]}
 };
 const NOTEBOOK_TERMS = [
@@ -11345,19 +11473,21 @@ function renderNotebook(){
 window.renderNotebook = renderNotebook;
 const BATTLES = {
   wolves:{ title:"夜營狼群", tint:"night", guide:false, bg:"nightcamp",
-    objective:"擊退飢餓狼群（三波：2／4／6 隻）",
+    objective:"擊退飢餓狼群（四波：2／4／6／6 隻）",
     sys:"自動戰鬥會照戰術執行：頭上的字是下一個行動，行動條跑滿就出手。可用暫停與倍速觀察。古斯比琪守護後排、香卓莉爾的魔法飛彈必中。惡狼撲咬命中會撲倒目標（行動條退後一半、起身解除），場上還有其他惡狼時雙狼同時追加傷害——先集火減員，別讓狼群圍住同一人。",
     waves:[["wolfLight","wolfBrown"],
            ["wolfLight","wolfBrown","wolfDark","wolfLight"],
-           ["wolfBrown","wolfDark","wolfLight","wolfBrown","wolfDark","wolfLight"]] },
+           ["wolfBrown","wolfDark","wolfLight","wolfBrown","wolfDark","wolfLight"],
+           ["wolfDark","wolfLight","wolfBrown","wolfDark","wolfLight","wolfBrown"]] },
   goblins:{ title:"山路哥布林", tint:"", guide:true, bg:"forest",
-    objective:"繞路被哥布林斥候發現（三波：3／5／7 隻）",
-    sys:"哥布林會投石、撒網，弓手射後排。開戰前可到「隊伍 → 戰術」把香卓莉爾的魔法飛彈目標改成優先打弓手。第三波盾矛衛兵是指揮者——有他指揮，哥布林會集火被網住的人。波間蘿絲瑪莉與海茵潔只做少量治療。",
+    objective:"繞路被哥布林斥候發現（四波：3／5／7／7 隻）",
+    sys:"哥布林會投石、撒網，弓手射後排。開戰前可到「隊伍 → 戰術」把香卓莉爾的魔法飛彈目標改成優先打弓手。第四波盾矛衛兵是指揮者——有他指揮，哥布林會集火被網住的人。波間蘿絲瑪莉與海茵潔只做少量治療。",
     waves:[["g135SlingSpear","g135SlingSpear","g135SlingSword"],
            ["g135SlingSpear","g135SlingSpear","g135Bow","g135NetBlade","g135NetSpear"],
+           ["g135SlingSpear","g135SlingSpear","g135Bow","g135Bow","g135NetBlade","g135NetSpear","g200SlingBlade"],
            ["g135SlingSpear","g135SlingSpear","g135Bow","g135Bow","g135NetBlade","g200SlingBlade","g600ShieldSpear"]] },
   shadow:{ title:"滅影者追趕", tint:"dusk", guide:true, bg:"road",
-    objective:"保護海茵潔，擊倒莉蒂西雅兩次（第二次她將撤退）",
+    objective:"保護海茵潔，擊倒莉蒂西雅兩次（兩波：擊倒、救起再戰，第二次她將撤退）",
     sys:"莉蒂西雅高護甲前排（長劍 1d8+1、重斬 Smite 常駐 +1d4、聖療），劉夫戴格後排開場先祝福她（她本人擲骰+1，不含護甲；劉夫戴格的治療不吃她身上的祝福），再治療、定身睿智最低的人。被定身者受傷就解除，但兩名滅影者會避開打她；定身成功後劉夫戴格專注不能施法、改釘頭槌。古斯比琪增傷合音＋香卓莉爾魔法飛彈是主要擊倒手段；劉夫戴格有神眼加護，先專心擊倒莉蒂西雅。",
     waves:[["laetitia","leofdag"]] }
 };
@@ -11369,36 +11499,87 @@ const STEPS = [
   { type:"dlg", id:"surrender" }, { type:"dlg", id:"finale" }
 ];
 const GUS_PRESETS = {
-  support:{ label:"支援優先（治療→增傷香卓莉爾→射擊）", tactics:[
+  support:{ label:"支援優先（治療→增傷香卓莉爾→回位→射擊）", tactics:[
     { cond:"allyLow50", cond2:"none", skill:"arcaneHeal", target:"lowestAlly", on:true },
     { cond:"allyNoBuff", cond2:"none", skill:"arcaneDmg", target:"allyXiang", on:true },
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"always", cond2:"none", skill:"volley", target:"lowestEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackShort", target:"frontEnemy", on:true } ],
     reactions:[{ cond:"always", cond2:"none", skill:"defend", target:"allyXiang", on:true }] },
-  guard:{ label:"守護香卓莉爾（增傷→射擊，保衛反應）", tactics:[
+  guard:{ label:"守護香卓莉爾（增傷→回位→射擊，保衛反應）", tactics:[
     { cond:"allyNoBuff", cond2:"none", skill:"arcaneDmg", target:"allyXiang", on:true },
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"always", cond2:"none", skill:"volley", target:"lowestEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackShort", target:"frontEnemy", on:true } ],
     reactions:[{ cond:"always", cond2:"none", skill:"defend", target:"anyAlly", on:true }] },
-  attack:{ label:"進攻優先（射擊血量最低→砍劈）", tactics:[
+  attack:{ label:"進攻優先（回位→射擊血量最低→砍劈）", tactics:[
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"always", cond2:"none", skill:"volley", target:"lowestEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackShort", target:"frontEnemy", on:true } ],
     reactions:[{ cond:"always", cond2:"none", skill:"defend", target:"allyXiang", on:true }] }
 };
 const XIANG_PRESETS = {
-  lowest:{ label:"魔法飛彈打血量最低", tactics:[
+  lowest:{ label:"回位優先，魔法飛彈打血量最低", tactics:[
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"always", cond2:"none", skill:"missile", target:"lowestEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackStaff", target:"frontEnemy", on:true } ] },
-  front:{ label:"魔法飛彈打最前排", tactics:[
+  front:{ label:"回位優先，魔法飛彈打最前排", tactics:[
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"always", cond2:"none", skill:"missile", target:"frontEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackStaff", target:"frontEnemy", on:true } ] },
-  archer:{ label:"優先打弓手（沒有弓手打最前排）", tactics:[
+  archer:{ label:"回位優先，優先打弓手（沒有弓手打最前排）", tactics:[
+    { cond:"selfAheadHome", cond2:"none", skill:"returnHome", target:"self", on:true },
     { cond:"prioArcher", cond2:"none", skill:"missile", target:"archerEnemy", on:true },
     { cond:"always", cond2:"none", skill:"hackStaff", target:"frontEnemy", on:true } ] }
 };
 
-const PROLOGUE_XP = { wolves:150, goblins:250, shadow:200 }; /* 三場合計 600／人，只發一次（Joyce 2026-12-27：序章要給經驗） */
-const P = { active:false, step:0, seg:null, line:0, auto:false, fast:false, timer:null, xpEarned:0,
+/* 序章十波＋經驗比照 Pathfinder 單體實算（2026-12-31 Joyce 裁示，拿掉固定 600）：
+   狼群四波 2/4/6/6 共 18 隻，卡林變棕熊在第四波、溝通退走在最後一波最後一隻；
+   哥布林四波 3/5/7/7 共 22 隻，盾矛指揮在第四波；滅影者兩波（擊倒、救起再戰，
+   機制上是同一場擊倒兩次，波次顯示照兩波計）。三場合計十波，對話九段不動。
+   惡狼 CR 1 每隻 400，18 隻全算（含溝通退走的最後一隻，溝通退走照 D&D 獎勵 EXP），
+   五人平分 7200÷5＝1440；哥布林 CR 1/3 每隻 135，22 隻＝2970，六人平分（含海茵潔）
+   2970÷6＝495；滅影者兩人各 2 級玩家職業、CR 1 每人 400，800÷5＝160。
+   古斯比琪／香卓莉爾三場都在各得 2095，入池即升 Lv.2（門檻 2000）、第一章開始
+   就是 Lv.2；海茵潔村子才跟上、只在哥布林場同行，只得 495、不補齊。
+   平分人數含客座三人，入池只給主角；只發一次、跳過不發、重玩完成才領，
+   完成序章後一次入池。 */
+const PROLOGUE_XP = {
+  wolves:{ unit:"惡狼", cr:"CR 1", per:400, count:18, party:5, recipients:["gus","xiang"],
+    note:"含溝通退走的最後一隻，溝通退走照樣獎勵經驗" },
+  goblins:{ unit:"哥布林", cr:"CR 1/3", per:135, count:22, party:6, recipients:["gus","xiang","hai"],
+    note:"海茵潔嚮導同行，六人平分" },
+  shadow:{ unit:"滅影者", cr:"CR 1（兩人各 2 級玩家職業）", per:400, count:2, party:5, recipients:["gus","xiang"],
+    note:"擊倒撤退照樣給經驗" }
+};
+const PROLOGUE_XP_NAMES = { gus:"古斯比琪", xiang:"香卓莉爾", hai:"海茵潔" };
+function prologueXpShare(id){ const x = PROLOGUE_XP[id]; return x ? Math.floor(x.per * x.count / x.party) : 0; }
+function prologueXpTotals(){ const t = { gus:0, xiang:0, hai:0 };
+  Object.keys(PROLOGUE_XP).forEach(id => { const share = prologueXpShare(id);
+    PROLOGUE_XP[id].recipients.forEach(h => { t[h] += share; }); }); return t; }
+/* 各場結算算術：逐隻單價×隻數＝總額，平分人數與捨去寫明 */
+function prologueXpText(id){ const x = PROLOGUE_XP[id]; if (!x) return "";
+  const total = x.per * x.count, exact = total / x.party, share = prologueXpShare(id);
+  return x.unit + " " + x.cr + "、每隻經驗 " + x.per + " × " + x.count + " 隻（" + x.note + "）＝" + total +
+    "，" + x.party + " 人平分 " + total + "÷" + x.party + "＝" +
+    (Number.isInteger(exact) ? exact : exact + "，小數捨去") + "，每人 +" + share; }
+function prologueXpSummary(){ const t = prologueXpTotals();
+  return "狼群 7200÷5＝" + prologueXpShare("wolves") + "＋哥布林 2970÷6＝" + prologueXpShare("goblins") +
+    "＋滅影者 800÷5＝" + prologueXpShare("shadow") +
+    "，古斯比琪、香卓莉爾各得經驗 " + t.gus + "；海茵潔只在哥布林場同行，得經驗 " + t.hai + "（不補齊）"; }
+window.__prologueXp = { spec:PROLOGUE_XP, share:prologueXpShare, text:prologueXpText, totals:prologueXpTotals };
+/* 十波組成驗證表：狼／哥布林隻數直接由 BATTLES.waves 推導（改波次自動跟上），
+   滅影者兩波＝擊倒＋救起再戰。total 應為 10，隻數應與 PROLOGUE_XP.count 一致。 */
+function prologueWavePlan(){
+  const wolves = BATTLES.wolves.waves.map(w => w.length);
+  const goblins = BATTLES.goblins.waves.map(w => w.length);
+  const shadow = 2;
+  return { wolves, goblins, shadow, total: wolves.length + goblins.length + shadow,
+    wolfCount: wolves.reduce((a, c) => a + c, 0),
+    goblinCount: goblins.reduce((a, c) => a + c, 0) };
+}
+window.__prologueWaves = prologueWavePlan;
+const P = { active:false, step:0, seg:null, line:0, auto:false, fast:false, timer:null, xpEarned:{ gus:0, xiang:0, hai:0 },
   battle:null, wave:0, snapshot:null, guide:false, transition:false,
   laetitiaDowns:0, reviveT:0, wolfTalk:false, blockDone:false,
   guideT:0, skipArmed:false, mini:null, gusPreset:"support", xiangPreset:"lowest",
@@ -11504,10 +11685,10 @@ function renderAll(){
     .forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} } });
   const st = $id("prologueState");
   if (st) st.textContent = G.prologueXpGranted
-    ? "序章經驗獎勵已領（完成序章三人各得 600，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
+    ? "序章經驗獎勵已領（比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
     : G.prologueDone
-    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章，三人各得經驗 600（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
-    : "新遊戲先進序章：五人團的過去、三場教學戰鬥。完成後三人各得經驗 600（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。";
+    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章（三場共十波），經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
+    : "新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095（第一章開始即 Lv.2），海茵潔只得哥布林場 495（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。";
 }
 function startPrologue(){
   if (P.active) return;
@@ -11516,7 +11697,7 @@ function startPrologue(){
   P._haiRef = hero("hai");
   P.active = true; G._prologueActive = true;
   P.step = 0; P.auto = false; P.fast = false; setSkipArmed(false); P.guide = false;
-  P.tutorialDone = false; P.prepOpen = false; P.teachStep = 0; P.xpEarned = 0; window.__prologuePrepOpen = false;
+  P.tutorialDone = false; P.prepOpen = false; P.teachStep = 0; P.xpEarned = { gus:0, xiang:0, hai:0 }; window.__prologuePrepOpen = false;
   hideGuideBar();
   window.__prologueGuide = false;
   setupParty();
@@ -11526,7 +11707,7 @@ function startPrologue(){
   if (typeof __switchMainTab === "function") __switchMainTab("adventure");
   hud("五人團的過去——完成或跳過後解鎖低語霧林");
   log("📖 序章《崖上的白斗篷》開始：五人團參戰，古斯比琪與香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼客座友軍固定戰術。" +
-    (G.prologueXpGranted ? "序章經驗獎勵已領過，重玩不重複發；不給貨幣。" : "打完三場、完成序章後，古斯比琪、香卓莉爾、海茵潔各得經驗 600（只發一次；跳過不發，之後重玩完成可領）；不給貨幣。"), "sys");
+    (G.prologueXpGranted ? "序章經驗獎勵已領過，重玩不重複發；不給貨幣。" : "打完三場共十波、完成序章後經驗比照 Pathfinder 單體實算入池：" + prologueXpSummary() + "（只發一次；跳過不發，之後重玩完成可領）；不給貨幣。"), "sys");
   renderAll();
   runStep();
 }
@@ -11540,19 +11721,19 @@ function finishPrologue(skipped){
   $id("prologueOverlay").classList.remove("show");
   setTint("");
   restore();
-  if (!skipped && !G.prologueXpGranted && P.xpEarned > 0){
-    /* 只入池序章獎勵本身，原有暫時經驗不被順便結算 */
-    G.party.forEach(u => { u._savedPendingExp = u.pendingExp; u.pendingExp = P.xpEarned; });
+  if (!skipped && !G.prologueXpGranted && (P.xpEarned.gus + P.xpEarned.xiang + P.xpEarned.hai) > 0){
+    /* 只入池序章獎勵本身，原有暫時經驗不被順便結算；逐人照各場結算累計 */
+    G.party.forEach(u => { u._savedPendingExp = u.pendingExp; u.pendingExp = P.xpEarned[u.defId] || 0; });
     G.prologueXpGranted = true;
-    log("📥 序章完成獎勵：古斯比琪、香卓莉爾、海茵潔各得經驗 " + P.xpEarned + "（只發一次）。", "good");
+    log("📥 序章完成獎勵（比照 Pathfinder 單體實算）：" + prologueXpSummary() + "（只發一次，已入池）。", "good");
     if (typeof bankExp === "function") bankExp("序章完成獎勵");
     G.party.forEach(u => { u.pendingExp = u._savedPendingExp || 0; delete u._savedPendingExp; });
   }
-  P.xpEarned = 0;
+  P.xpEarned = { gus:0, xiang:0, hai:0 };
   G.prologueDone = true;
   hud(null);
   log(skipped
-    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。" + (G.prologueXpGranted ? "序章可從設定重玩。" : "這次跳過不發經驗獎勵；之後從設定重玩並完成，三人各得經驗 600（只發一次）。")
+    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。" + (G.prologueXpGranted ? "序章可從設定重玩。" : "這次跳過不發經驗獎勵；之後從設定重玩並完成，經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495（只發一次）。")
     : "📖 序章《崖上的白斗篷》完成：三人成團，低語霧林解鎖！在營地按「出發冒險」正式出發。", "good");
   renderAll();
   if (typeof saveGame === "function") saveGame();
@@ -11790,7 +11971,7 @@ function resetPartyForBattle(full){
     carlin._spriteKey = null; carlin._spriteH = null;
     carlin.weapon = { kind:"weapon", slot:"melee", name:"橡木長杖", range:"close", dmgDie:6, twoHanded:true, weight:1, price:10 };
     carlin.tactics = [{ cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true }];
-    carlin.maxHp = 19; /* 原作角色卡 HP19，變熊 +10 只在狼群第三波 */ carlin.hp = Math.min(carlin.hp, carlin.maxHp);
+    carlin.maxHp = 19; /* 原作角色卡 HP19，變熊 +10 只在狼群第四波 */ carlin.hp = Math.min(carlin.hp, carlin.maxHp);
     ensureTacticsSplit(carlin);
   }
 }
@@ -11810,7 +11991,7 @@ function spawnWave(b){
   P.transition = false;
   G.enemies = []; G._tagSeq = {}; G._eliteFocus = null; G.battleExp = 0;
   G.party.forEach(u => { u.gauge = 0; u.pending = null; u.actedOnce = false; u._skillUses = {}; });
-  if (P.battle === "wolves" && P.wave === 3) transformBear();
+  if (P.battle === "wolves" && P.wave === 4) transformBear(); /* Joyce 裁示：變棕熊在狼群第四波 */
   const keys = b.waves[P.wave - 1];
   const sorted = keys.slice().sort((a,c) => (ENEMY_DEF[a].rank || 2) - (ENEMY_DEF[c].rank || 2));
   sorted.forEach((key, i) => {
@@ -11820,10 +12001,13 @@ function spawnWave(b){
     e.gauge = 0; e.x = enemySlotX(e.slot) + 160; e.tx = enemySlotX(e.slot);
   });
   collapseEnemies();
-  hud(b.title + "・第 " + P.wave + "/" + b.waves.length + " 波｜" + b.objective);
-  log("⚔ " + b.title + "第 " + P.wave + " 波（共 " + b.waves.length + " 波）：" +
+  /* 滅影者照兩波顯示（擊倒＝第一波、救起再戰＝第二波），機制仍是同一場 */
+  const waveTotal = P.battle === "shadow" ? 2 : b.waves.length;
+  const waveNow = P.battle === "shadow" ? Math.min(2, P.laetitiaDowns + 1) : P.wave;
+  hud(b.title + "・第 " + waveNow + "/" + waveTotal + " 波｜" + b.objective);
+  log("⚔ " + b.title + "第 " + waveNow + " 波（共 " + waveTotal + " 波）：" +
     G.enemies.map(e => "第" + e.slot + "格" + ename(e) + "（" + e.name + " HP" + e.maxHp + "・護甲" + armorOf(e) + "）").join("、") + "。", "sys");
-  if (P.battle === "goblins" && P.wave === 3)
+  if (P.battle === "goblins" && P.wave === 4)
     log("📯 哥布林盾矛衛兵（指揮）登場：有他指揮，其他哥布林會集火被網住的人——先打指揮者或撒網者。", "bad");
   renderAll();
 }
@@ -11855,11 +12039,16 @@ function onCleared(){
     spawnWave(b);
     return;
   }
-  const xpGain = G.prologueXpGranted ? 0 : (PROLOGUE_XP[P.battle] || 0);
-  P.xpEarned += xpGain;
-  log("✅ 序章戰鬥「" + b.title + "」結束。" + (xpGain
-    ? "本場經驗 +" + xpGain + "（累計 " + P.xpEarned + "／600，完成序章後三人各得）；不給貨幣。"
-    : "序章經驗獎勵已領過，本場不重複給；不給貨幣。"), "good");
+  const xpSpec = PROLOGUE_XP[P.battle];
+  const xpShare = prologueXpShare(P.battle);
+  if (!G.prologueXpGranted && xpSpec)
+    xpSpec.recipients.forEach(h => { P.xpEarned[h] += xpShare; });
+  log("✅ 序章戰鬥「" + b.title + "」結束。本場經驗：" + prologueXpText(P.battle) + "，" +
+    (xpSpec ? xpSpec.recipients.map(h => PROLOGUE_XP_NAMES[h]).join("、") + "各 +" + xpShare : "") +
+    (G.prologueXpGranted
+      ? "（序章經驗獎勵已領過，本場不重複給）；不給貨幣。"
+      : "（累計古斯比琪 " + P.xpEarned.gus + "、香卓莉爾 " + P.xpEarned.xiang + "、海茵潔 " + P.xpEarned.hai +
+        "，完成序章後入池，只發一次）；不給貨幣。"), "good");
   G.mode = "camp"; G.enemies = []; G.summons = [];
   G.party.forEach(u => { u.gauge = 0; u.pending = null; clearBattleState(u); u.alive = true; u.hp = u.maxHp; });
   P.battle = null;
@@ -11881,13 +12070,13 @@ function onDown(u, source){
       if (P.laetitiaDowns === 1){
         P.reviveT = 2.4;
         floatText(u.x, u.y - 150, "莉蒂西雅倒下！", "#ffd76e", true);
-        log("⚔ <b>莉蒂西雅</b> 第一次被擊倒（1/2）！劉夫戴格正在把她救起……" + laetitiaDownNote(u), "good");
+        log("⚔ <b>莉蒂西雅</b> 第一次被擊倒（第一波結束，1/2）！劉夫戴格正在把她救起……" + laetitiaDownNote(u), "good");
       } else {
         const leo = aliveEnemies().find(x => x.defId === "leofdag");
         if (leo && leo._holdTarget && typeof releaseHold === "function") releaseHold(leo._holdTarget, "滅影者撤退");
         if (leo){ leo.alive = false; leo.deadT = 0; leo.pending = null; }
         floatText(u.x, u.y - 150, "滅影者撤退！", "#ffd76e", true);
-        log("⚔ <b>莉蒂西雅</b> 第二次被擊倒（2/2）！劉夫戴格扶起她，兩人撤退了——海茵潔保住了。" + laetitiaDownNote(u), "good");
+        log("⚔ <b>莉蒂西雅</b> 第二次被擊倒（第二波結束，2/2）！劉夫戴格扶起她，兩人撤退了——海茵潔保住了。" + laetitiaDownNote(u), "good");
       }
       return true;
     }
@@ -11943,7 +12132,8 @@ function tick(dt){
         lae.alive = true; lae.hp = 16; lae.gauge = 0; lae.deadT = 0;
         lae.weapons = [{ k:"knightSword", label:"長劍", die:10, range:"reach", defy:"str" }];
         lae.speedJitter = 0.8;
-        log("✨ <b>劉夫戴格</b> 把莉蒂西雅救起（HP 16/26）！她帶傷再戰，劍勢更兇（傷害骰升為 d10）——再擊倒她一次！", "bad");
+        hud(BATTLES.shadow.title + "・第 2/2 波｜" + BATTLES.shadow.objective);
+        log("✨ <b>劉夫戴格</b> 把莉蒂西雅救起（HP 16/26）——滅影者第二波開始！她帶傷再戰，劍勢更兇（傷害骰升為 d10）——再擊倒她一次！", "bad");
         if (!P.blockDone){
           P.blockDone = true;
           const rosemary = hero("rosemary"), carlin = hero("carlin");
@@ -11984,8 +12174,8 @@ function tick(dt){
       }
     }
   }
-  /* 狼群第三波剩最後一隻：溝通退走 */
-  if (P.battle === "wolves" && P.wave === 3 && !P.wolfTalk && aliveEnemies().length === 1){
+  /* 狼群最後一波（第四波）剩最後一隻：溝通退走（Joyce 裁示） */
+  if (P.battle === "wolves" && P.wave === 4 && !P.wolfTalk && aliveEnemies().length === 1){
     P.wolfTalk = true;
     const wolf = aliveEnemies()[0];
     G.paused = true;
