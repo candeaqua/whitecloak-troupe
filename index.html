@@ -630,6 +630,8 @@
       .bt-info .zone-name{ font-size:16px; color:var(--ink); }
       .bt-info b{ color:var(--ink); }
       .bt-progress{ display:flex; align-items:center; gap:8px; }
+      .bt-boss-left{ font-weight:700; color:var(--ink); }
+      .bt-run{ font-weight:700; color:var(--ink); }
       .bt-progress .track{ width:110px; height:10px; background:var(--panel3); border:2px solid var(--line-dark); position:relative; overflow:hidden; }
       .bt-progress .fill{ position:absolute; inset:0; width:0%; background:repeating-linear-gradient(90deg, var(--gauge) 0 10px, #c07f14 10px 20px); transition:width .4s; }
       .bt-res{ display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--ink); }
@@ -1219,7 +1221,7 @@
         }
         var portraitMq = window.matchMedia("(orientation: portrait)");
         var reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        var shown = false, dismissed = false;
+        var shown = false, dismissed = false, hideTimer = null;
         var saveAtShow = false; /* v0.2.7：選單判斷以顯示當下為準，不在點擊時重查（自動存檔會讓狀態翻面） */
         function pickSource(){
           var portrait = portraitMq.matches;
@@ -1232,7 +1234,7 @@
           if (p && p.catch) p.catch(function(){ /* 自動播放被擋或載入失敗：poster 墊底即可 */ });
         }
         window.__showTitleScreen = function(){
-          if (shown || dismissed) return;
+          if (shown) return; /* 可重複顯示：設定頁「回主畫面」就地叫回，不靠重新載入（部分環境 reload 無作用） */
           /* 「開始新遊戲」歸零重載後直接進新局，不再停首頁選一次 */
           try {
             if (sessionStorage.getItem("fz_title_autostart")){
@@ -1240,11 +1242,14 @@
               window.__prologueAutostart = true; /* v0.3.0 歸零後直接進序章（序章模組載入後接手） */
               dismissed = true;
               window.__titleMenuOpen = false;
-              if (screen.parentNode) screen.parentNode.removeChild(screen);
+              screen.classList.remove("show", "leaving"); /* 不移除元素，之後「回主畫面」還叫得回來 */
               return;
             }
           } catch(e){}
           shown = true;
+          dismissed = false;
+          if (hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+          screen.classList.remove("leaving");
           window.__titleMenuOpen = true; /* 首頁期間暫停自動存檔，不寫入全新存檔污染判斷 */
           var save = hasSave();
           saveAtShow = save;
@@ -1263,17 +1268,20 @@
         function dismiss(){
           if (!shown || dismissed) return;
           dismissed = true;
+          shown = false;
           window.__titleMenuOpen = false;
           screen.classList.add("leaving");
           document.body.style.overflow = "";
+          /* 只收起不移除：設定頁「回主畫面」要能就地再顯示（reload 在部分環境無作用）。
+             鍵盤／方向監聽保留，handler 本身以 shown 把關。 */
           var cleanup = function(){
-            try { video.pause(); video.removeAttribute("src"); video.load(); } catch(e){}
-            if (screen.parentNode) screen.parentNode.removeChild(screen);
+            hideTimer = null;
+            if (shown) return; /* 已被「回主畫面」叫回來，不收 */
+            try { video.pause(); } catch(e){}
+            screen.classList.remove("show", "leaving");
           };
           if (reduceMq.matches) cleanup();
-          else setTimeout(cleanup, 480);
-          document.removeEventListener("keydown", onKey, true);
-          if (portraitMq.removeEventListener) portraitMq.removeEventListener("change", onOrient);
+          else hideTimer = setTimeout(cleanup, 480);
         }
         function openReset(autoStart){
           /* 共用設定頁的二次確認卡；autoStart＝開始新遊戲，歸零後直接進新局 */
@@ -1337,10 +1345,12 @@
       <div class="battle-top">
         <div class="bt-info">
           <span class="zone-name pxfont"><span id="zoneName">營地</span><small id="zoneState">隊伍正在休息，寫好戰術就出發吧</small></span>
-          <span>本趟第 <b id="statusWave">0</b> 場</span>
-          <span class="bt-progress"><span class="track"><span class="fill" id="progFill"></span></span><span id="progRight">下一場：第 1 場</span></span>
-          <span class="bt-res"><span class="dot gold"></span>金幣 <b class="pxfont" id="resGold">0</b></span>
-          <span class="bt-res"><span class="dot star"></span>斗篷草 <b class="pxfont" id="resStar">0</b></span>
+          <span id="statusWaveWrap">本趟第 <b id="statusWave">0</b> 場</span>
+          <span class="bt-progress" id="btProgress"><span class="track"><span class="fill" id="progFill"></span></span><span id="progNum">下一場第 1／8 場</span><span id="progRight"></span></span>
+          <span class="bt-boss-left" id="bossLeft">首領還剩 8 場（含首領場）</span>
+          <span class="bt-res"><span class="dot gold"></span>金幣餘額 <b class="pxfont" id="resGold">0</b></span>
+          <span class="bt-res"><span class="dot star"></span>斗篷草餘額 <b class="pxfont" id="resStar">0</b></span>
+          <span class="bt-run" id="runRewards" title="本趟出發後累計獲得的獎勵，與上方餘額分開顯示；暫時經驗回營入池，全滅失去一半。出發新的一趟時歸零。">本趟累計：金幣 +0・斗篷草 +0・暫時經驗 +0</span>
           <span class="test-herb-badge" id="testHerbBadge" hidden>🧪 測試模式已武裝（下一場首敵菁英必掉藥草）</span>
           <span class="debug-badge" id="debugBadge" hidden>🧪 DEBUG 測試槽</span>
         </div>
@@ -1571,7 +1581,7 @@
           </section>
           <section class="panel">
             <h2 class="pxfont">序章《崖上的白斗篷》</h2>
-            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095（第一章開始即 Lv.2），海茵潔只得哥布林場 495（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。</p>
+            <p class="sub" id="prologueState">新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2194（第一章開始即 Lv.2），海茵潔只得哥布林場 594（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。</p>
             <button class="btn" id="btnPrologueReplay" type="button">📖 重玩序章</button>
           </section>
           <section class="panel">
@@ -1679,12 +1689,22 @@
       <div class="notes-card" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
         <h2 class="pxfont" id="notesTitle">📜 更新說明</h2>
         <div class="notes-body">
+          <h3>v0.3.8（2027-01-02）</h3>
+          <ul>
+            <li>古斯比琪／海茵潔走路＋呼吸眨眼：波段間行進播走路動畫，戰場待機與裝備頁播呼吸眨眼；呼吸腳底錨定、腳不浮起，道具不拉伸、無腰部接縫（WCT-051）。</li>
+            <li>設定頁回主畫面修復（WCT-050）：設定頁上方「回主畫面」按鈕修好——先存檔、就地顯示標題畫面，主畫面開啟時戰鬥凍結，按「繼續遊戲」回到原狀態，不再靠重新載入。</li>
+            <li>進度顯示三件：冒險頁上方顯示第 X／8 場＋進度條、首領還剩 X 場、本趟累計獎勵（金幣／斗篷草／暫時經驗）與餘額分開顯示；出發新一趟累計歸零，序章期間不顯示。</li>
+            <li>序章哥布林經驗分階：一般 CR 1/3 每隻 135×19 隻＋披甲 CR 1/2 每隻 200×2 隻＋盾矛指揮 CR 2 每隻 600×1 隻＝3565，六人平分（含海茵潔）3565÷6＝594（小數捨去）；古斯比琪、香卓莉爾序章總計各 2194，海茵潔 594。只發一次、跳過不發、重玩完成才領的規則不變。</li>
+            <li>客座三人 move：赫曼招牌鎚「強力」——砍劈命中造成實際傷害時目標被擊退一格（往敵方後排退，後格有人／首領不可退），紀錄寫明「強力擊退」，保衛反應列不變。卡林藥膏治療：1d8、速度 5.2 秒（藥草類）、每場 2 次、隊友血量低於 50% 才用、優先最虛弱者。蘿絲瑪莉三法術：祝福術開場先放給赫曼（他本人擲骰持續 +1、不含護甲、持續整場，每場 1 次，持續期間她施法擲骰 -1）；治療輕傷 1d8、隊友低於 65% 觸發；魔化武器給自己牧羊長杖 +1d4 傷害、持續整場、每場 1 次，沒人需要治療且祝福已放後才放，持續期間施法 -1 代價寫進紀錄。優先序：祝福＞治療輕傷＞魔化武器＞砍劈長杖，保衛反應列不變。</li>
+            <li>施法速度統一（Joyce 裁示）：聖療最快、所有施放法術速度一樣、持續法術比一般法術久、藥草治療比施法久。聖療（莉蒂西雅，觸及）2.0 秒；一般法術全部 4.2 秒——魔法飛彈、治療輕傷、治療中傷、人類定身術等；持續法術 4.6 秒——祝福術、魔化武器；藥草治療 5.2 秒——海茵潔治療藥草、卡林藥膏治療。奧術技藝 4.2、砍劈照武器距離、喝藥水 2.4 不變。</li>
+          </ul>
           <h3>v0.3.7（2026-12-31）</h3>
           <ul>
+            <li>施法速度統一（Joyce 裁示）：聖療最快、所有施放法術速度一樣、持續法術比一般法術久、藥草治療比施法久。聖療（莉蒂西雅，觸及）2.0 秒；一般法術全部 4.2 秒——魔法飛彈（原 4.6）、隱形術、法師護甲、火球術、鏡影術、睡眠術、力場監牢、怪物招喚術（原皆 4.6）、治療輕傷（蘿絲瑪莉／劉夫戴格，原 3.6）、治療中傷（原 4.6）、人類定身術（原 4.6）、枯槁／萎足詛咒（原 3.6）、呼喚哥布林（以施法計，原 4.6）；持續法術 4.6 秒——祝福術（蘿絲瑪莉／劉夫戴格，原 4.2）、魔化武器（原 4.2）；藥草治療 5.2 秒——海茵潔治療藥草與復甦草藥（原 3.6）、卡林藥膏治療（原 4.6）。奧術技藝 4.2、砍劈照武器距離、喝藥水／解毒劑 2.4 不變。</li>
             <li>香卓莉爾施法／走路／受擊動畫實裝：施法出手播施法八格一次（約 0.8 秒，左手持杖、右手空手施法）；波段間行進播走路八格循環，戰鬥中回呼吸待機；實際扣血時播受擊八格一次（約 0.72 秒），播完回呼吸待機，連續受擊重新播。優先序受擊＞施法＞走路＞待機——施法中被打先播受擊，播完施法還沒結束就接著播。護甲完全擋下、沒扣血只閃白，不播受擊；倒下照舊變淡。</li>
             <li>魔法飛彈特效：琥珀色飛彈兩顆錯開、直線快速飛向目標，命中播光環消散；純視覺，傷害結算與必中規則不變。</li>
             <li>回到原位預設修復：新局預設三人本來都有「回到原來位置」，但序章預設組合漏排，序章結束保留該組戰術後，古斯比琪與香卓莉爾的回位被洗掉（海茵潔不進序章，所以只有她有）。序章六組預設與一鍵最佳化都補上回位；既有存檔若戰術仍是舊預設或序章預設原樣，載入時自動補進回位列並寫進紀錄，自己改過的排法不動。</li>
-            <li>序章湊成十波＋經驗比照 Pathfinder 單體實算：拿掉固定 600。狼群四波 2／4／6／6 隻共 18 隻，卡林變棕熊移到第四波，溝通退走在最後一波最後一隻；哥布林四波 3／5／7／7 隻共 22 隻，盾矛指揮移到第四波；滅影者兩波（擊倒、救起再戰）；三場合計十波。對話九段不動，只挪觸發點。經驗：惡狼 CR 1 每隻 400×18 隻（含溝通退走的最後一隻，溝通退走照樣獎勵經驗）＝7200，五人平分 7200÷5＝1440；哥布林 CR 1/3 每隻 135×22 隻＝2970，六人平分（含海茵潔）2970÷6＝495；滅影者兩人各 2 級玩家職業、CR 1，每人 400×2＝800，五人平分 800÷5＝160。古斯比琪、香卓莉爾各得 2095，入池即升 Lv.2、第一章開始就是 Lv.2；海茵潔只在哥布林場同行、只得 495，不補齊。各場結算逐場顯示算術；只發一次、跳過不發、重玩完成才領的規則不變，不給貨幣。</li>
+            <li>序章湊成十波＋經驗比照 Pathfinder 單體實算：拿掉固定 600。狼群四波 2／4／6／6 隻共 18 隻，卡林變棕熊移到第四波，溝通退走在最後一波最後一隻；哥布林四波 3／5／7／7 隻共 22 隻，盾矛指揮移到第四波；滅影者兩波（擊倒、救起再戰）；三場合計十波。對話九段不動，只挪觸發點。經驗：惡狼 CR 1 每隻 400×18 隻（含溝通退走的最後一隻，溝通退走照樣獎勵經驗）＝7200，五人平分 7200÷5＝1440；哥布林照階級分階實算：一般 CR 1/3 每隻 135×19 隻＋披甲 CR 1/2 每隻 200×2 隻＋盾矛指揮 CR 2 每隻 600×1 隻＝3565，六人平分（含海茵潔）3565÷6＝594（小數捨去）；滅影者兩人各 2 級玩家職業、CR 1，每人 400×2＝800，五人平分 800÷5＝160。古斯比琪、香卓莉爾各得 2194，入池即升 Lv.2、第一章開始就是 Lv.2；海茵潔只在哥布林場同行、只得 594，不補齊。各場結算逐場顯示算術；只發一次、跳過不發、重玩完成才領的規則不變，不給貨幣。</li>
           </ul>
           <h3>v0.3.6（2026-12-29）</h3>
           <ul>
@@ -1968,7 +1988,8 @@ const TARGET_LABEL = {
   anyAlly: "任一隊友（誰被打就守護誰）",
   allyXiang: "只守護香卓莉爾 Chandrelle",
   allyGus: "只守護古斯比琪 Goodspeech",
-  allyHai: "只守護海茵潔 Heintje"
+  allyHai: "只守護海茵潔 Heintje",
+  allyHermann: "赫曼 Hermann（祝福術固定目標）"
 };
 const PRIO_TARGETS = ["shamanEnemy","riderEnemy","wargEnemy","eliteEnemy","hammerEnemy","archerEnemy","bossEnemy"];
 function enemyKindMatch(e, kind){
@@ -1986,7 +2007,7 @@ function enemyKindMatch(e, kind){
 /* ---------------- Dungeon World core ----------------
 2d6 三段判定：10+ 完全成功／7–9 成功但有代價／6− 失敗（敵人反擊）＋斗篷草 +1。
 距離＝我方格＋敵方格−1；五種距離標籤：觸及1／近身2／及遠3／短程5／遠程不限。 */
-const GAME_VERSION = "v0.3.7（2026-12-31）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
+const GAME_VERSION = "v0.3.8（2027-01-02）"; /* 版號規則（Joyce 2026-12-23 定案）：0.1＝舊版、0.2＝DW 版，0.2.x 修訂遞增、0.3＝大系統才跳，正式版才 1.0.0。原 v1.8.0 改標 v0.2.0（同內容）；原始碼註解裡的舊 v1.7.x／v1.8.0 為歷史對照，不回溯改。 */
 /* v0.2.11 WCT-035 Debug 測試模式（Sakura 需求）：網址 #debug=1（或 ?debug=1）
    開啟，整頁切到獨立測試存檔槽（見存檔段 SAVE_KEY），正常存檔不讀不寫；
    畫面常駐紅色徽章、每條紀錄標情境編號。狀態變數宣告在此（主程式最前），
@@ -2092,7 +2113,7 @@ const SKILLS = {
 hackShort: { name:"砍劈・決鬥刺劍", basic:true, type:"hack", stat:"str", range:"close", time:2.2, targets:E_T,
 desc:"用近戰武器砍劈敵人，成功打得更痛，失手會被反擊。"},
 hackHammer: { name:"砍劈・招牌鎚", basic:true, type:"hack", stat:"str", range:"close", time:2.2, targets:E_T,
-desc:"赫曼招牌武器鎚砍劈敵人（近身 d10+1、毀亂、強力；序章客座友軍固定戰術）。"},
+desc:"赫曼招牌武器鎚砍劈敵人（近身 d10+1、毀亂、強力；強力：命中造成實際傷害時目標被擊退一格，往敵方後排退，後面沒空格／首領等不可退時不退；毀亂只留文字標籤。序章客座友軍固定戰術）。"},
 hackClaw: { name:"熊爪撕擊", basic:true, type:"hack", stat:"str", range:"close", time:2.2, targets:E_T,
 desc:"棕熊形態熊爪撕擊（序章卡林變身）。"},
 volley: { name:"射擊", basic:true, type:"volley", stat:"dex", range:"near", time:3.4, targets:E_T,
@@ -2105,13 +2126,13 @@ arcaneAid: { name:"奧術技藝・援助", basic:true, type:"arcaneAid", stat:"c
 desc:"用歌聲讓隊友下一次行動更順。"},
 arcaneDispel: { name:"奧術技藝・解除心智控制", basic:true, type:"arcaneDispel", stat:"cha", time:4.2, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
 desc:"用歌聲解除隊友的心智控制與負面狀態。"},
-missile: { name:"施法・魔法飛彈", basic:true, type:"missile", stat:"int", range:"far", time:4.6, targets:E_T,
+missile: { name:"施法・魔法飛彈", basic:true, type:"missile", stat:"int", range:"far", time:4.2, targets:E_T,
 desc:"必中的魔法飛彈，施法結果決定額外效果。"},
-invis: { name:"施法・隱形術", type:"invis", stat:"int", time:4.6, targets:["self","lowestAlly","allyXiang","allyGus","allyHai"],
+invis: { name:"施法・隱形術", type:"invis", stat:"int", time:4.2, targets:["self","lowestAlly","allyXiang","allyGus","allyHai"],
 desc:"讓目標隱形，直到她主動攻擊。"},
 hackStaff: { name:"砍劈・法杖", basic:true, type:"hack", stat:"str", range:"reach", time:2.7, targets:E_T,
 desc:"用法杖砍劈敵人。"},
-herb: { name:"治療藥草", basic:true, type:"herb", stat:"wis", time:3.6, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
+herb: { name:"治療藥草", basic:true, type:"herb", stat:"wis", time:5.2, targets:["lowestAlly","allyGus","allyHai","allyXiang","self"],
 desc:"消耗藥草治療隊友，也能拉起倒下者。"},
 hackLongstaff: { name:"砍劈・長杖", basic:true, type:"hack", stat:"str", range:"reach", time:2.7, targets:E_T,
 desc:"用長杖砍劈敵人。"},
@@ -2119,17 +2140,17 @@ potion: { name:"喝藥水", basic:true, type:"potion", time:2.4, targets:["lowes
 desc:"喝下自己的治療藥水回復 HP。"},
 antidote: { name:"用解毒劑", basic:true, type:"antidote", time:2.4, targets:["lowestAlly","self","allyGus","allyHai","allyXiang"],
 desc:"用解毒劑解除負面狀態。"},
-mageArmor: { name:"施法・法師護甲", type:"mageArmor", stat:"int", time:4.6, targets:["self"],
+mageArmor: { name:"施法・法師護甲", type:"mageArmor", stat:"int", time:4.2, targets:["self"],
 desc:"法術護甲保護自己到戰鬥結束。"},
-fireball: { name:"施法・火球術", type:"fireball", stat:"int", range:"far", time:4.6, targets:E_T,
+fireball: { name:"施法・火球術", type:"fireball", stat:"int", range:"far", time:4.2, targets:E_T,
 desc:"火球炸傷目標與相鄰的敵人。"},
-mirrorImage: { name:"施法・鏡影術", type:"mirrorImage", stat:"int", time:4.6, targets:["self"],
+mirrorImage: { name:"施法・鏡影術", type:"mirrorImage", stat:"int", time:4.2, targets:["self"],
 desc:"創造幻影，替自己擋下攻擊。"},
-sleepSpell: { name:"施法・睡眠術", type:"sleepSpell", stat:"int", range:"far", time:4.6, targets:E_T,
+sleepSpell: { name:"施法・睡眠術", type:"sleepSpell", stat:"int", range:"far", time:4.2, targets:E_T,
 desc:"讓一群敵人沉睡，受傷或噪音會吵醒。"},
-forceCage: { name:"施法・力場監牢", type:"forceCage", stat:"int", range:"far", time:4.6, targets:E_T,
+forceCage: { name:"施法・力場監牢", type:"forceCage", stat:"int", range:"far", time:4.2, targets:E_T,
 desc:"把目標關進力場，維持期間不能再施法。"},
-summonElement: { name:"施法・怪物招喚術", type:"summonElement", stat:"int", time:4.6, targets:["self"],
+summonElement: { name:"施法・怪物招喚術", type:"summonElement", stat:"int", time:4.2, targets:["self"],
 desc:"招喚元素助戰到戰鬥結束。"},
 logicThink: { name:"邏輯思考", type:"logicThink", stat:"int", time:4.2, targets:["allAllies"],
 desc:"看出環境破綻，讓隊友下一次出手更準。"},
@@ -2137,11 +2158,11 @@ beyondLimit: { name:"超越極限", type:"beyondLimit", stat:"cha", time:4.2, ta
 desc:"瘋狂表演，讓敵人失控攻擊身邊的人。"},
 metalRoar: { name:"金屬咆哮", type:"metalRoar", stat:"con", time:4.2, targets:E_T,
 desc:"驚天咆哮震傷並震聾敵人。"},
-witherCurse: { name:"枯槁詛咒", type:"witherCurse", stat:"wis", time:3.6, targets:E_T,
+witherCurse: { name:"枯槁詛咒", type:"witherCurse", stat:"wis", time:4.2, targets:E_T,
 desc:"讓敵人雙手萎縮，攻擊變弱。"},
-witherLegs: { name:"萎足詛咒", type:"witherLegs", stat:"wis", time:3.6, targets:E_T,
+witherLegs: { name:"萎足詛咒", type:"witherLegs", stat:"wis", time:4.2, targets:E_T,
 desc:"讓敵人雙腿萎縮，行動變慢。"},
-reviveHerb: { name:"復甦草藥", type:"reviveHerb", stat:"wis", time:3.6, targets:["lowestAlly","allyGus","allyHai","allyXiang"],
+reviveHerb: { name:"復甦草藥", type:"reviveHerb", stat:"wis", time:5.2, targets:["lowestAlly","allyGus","allyHai","allyXiang"],
 desc:"消耗藥草，復活倒下的隊友。"},
 spellDefense: { name:"法術防禦", type:"spellDefense", stat:"int", reactive:true, time:0, targets:["self","anyAlly"],
 desc:"被攻擊時用法術能量擋下。"},
@@ -2151,8 +2172,14 @@ returnHome: { name:"回到原來位置", basic:true, type:"returnHome", time:2.2
 desc:"回到開戰編組的站位（隊友倒下塌格時，回到塌格後的位置）。"},
 defend: { name:"保衛", basic:true, type:"defend", stat:"con", reactive:true, time:0, targets:["anyAlly","lowestAlly","allyXiang","allyHai","allyGus"],
 desc:"擋在隊友前面，替她承受攻擊。"},
-divineHeal: { name:"菲莎的治療", basic:true, type:"divineHeal", stat:"wis", time:3.8, targets:["lowestAlly","allyGus","allyXiang","self"],
-desc:"蘿絲瑪莉的牧師治療（序章客座友軍固定戰術）。"}
+divineHeal: { name:"治療輕傷", basic:true, type:"divineHeal", stat:"wis", time:4.2, targets:["lowestAlly","allyGus","allyXiang","self"],
+desc:"蘿絲瑪莉的治療輕傷（Cure Light Wounds，牧師 1 級法術）：治療一名同伴 1d8，速度 4.2 秒，隊友 HP 低於 65% 觸發、優先最虛弱者。維持祝福術／魔化武器期間，施法擲骰各 −1（持續法術代價，紀錄寫明）。序章客座友軍固定戰術。"},
+bless: { name:"祝福術", basic:true, type:"bless", stat:"wis", time:4.6, targets:["allyHermann"],
+desc:"蘿絲瑪莉的祝福術（Bless，牧師 1 級持續法術）：開場先放給赫曼，持續整場（每場 1 次），赫曼本人所有擲骰持續 +1（砍劈／保衛／面對危險／傷害骰皆 +1，不含護甲，只加本人）。維持期間蘿絲瑪莉施法擲骰 −1。序章客座友軍固定戰術。"},
+magicWeapon: { name:"魔化武器", basic:true, type:"magicWeapon", stat:"wis", time:4.6, targets:["self"],
+desc:"蘿絲瑪莉的魔化武器（Magic Weapon，牧師 1 級持續法術）：給自己的牧羊長杖，持續整場（每場 1 次），長杖砍劈傷害額外 +1d4。沒人需要治療、且祝福術已放之後才放；維持期間蘿絲瑪莉施法擲骰 −1（與祝福術合計 −2）。序章客座友軍固定戰術。"},
+salve: { name:"藥膏治療", basic:true, type:"salve", stat:"wis", time:5.2, targets:["lowestAlly","allyGus","allyXiang","self"],
+desc:"卡林的藥膏與草藥：治療一名同伴 1d8，速度 5.2 秒（慢，藥草治療比施法久），每場 2 次，隊友 HP 低於 50% 才用、優先最虛弱者。變棕熊期間不用。序章客座友軍固定戰術。"}
 };
 /* ---- 升級 move 系統（Joyce 2026-12-23 決策單）----
    每升一級：+1 屬性點自由分配（上限 18，體質提升 HP 跟著漲）＋選一個新 move；
@@ -2408,25 +2435,28 @@ defaultTactics:[
    用「牧羊長杖／橡木長杖」保留原作近身距離；蘿絲瑪莉長杖與盾牌並持，
    故不標雙手。 */
 const GUEST_DEF = [
-{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/rosemary-avatar.jpg", face:"assets/rosemary-face.jpg", sprite:"assets/rosemary-pixel.png", title:"菲莎牧師（客座友軍）", basicName:"菲莎的治療",
+{ id:"rosemary", name:"蘿絲瑪莉", en:"Rosemary", avatar:"assets/rosemary-avatar.jpg", face:"assets/rosemary-face.jpg", sprite:"assets/rosemary-pixel.png", title:"菲莎牧師（客座友軍）", basicName:"祝福術・治療輕傷・魔化武器",
 hp:20, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"牧羊長杖", range:"close", dmgDie:6, weight:1, price:10 },
 shieldItem:{ kind:"shield", name:"盾牌", armor:1, weight:2, price:15 }, potions:1, bandages:1,
 attrs:{ str:9, dex:8, con:12, int:13, wis:16, cha:15},
-skills:["divineHeal","hackLongstaff","defend"], allSkills:["divineHeal","hackLongstaff","defend"],
-passive:"菲莎牧師（原作角色卡：牧師 Lv1、HP20、基礎傷害 d6，盾牌護甲 +1、長杖、繃帶、治療藥水）。序章客座友軍：固定戰術治療優先，不可操控。",
+skills:["bless","divineHeal","magicWeapon","hackLongstaff","defend"], allSkills:["bless","divineHeal","magicWeapon","hackLongstaff","defend"],
+passive:"菲莎牧師（原作角色卡：牧師 Lv1、HP20、基礎傷害 d6，盾牌護甲 +1、長杖、繃帶、治療藥水）。序章客座友軍固定戰術：祝福術開場給赫曼（他本人擲骰 +1）＞治療輕傷（隊友低於 65%）＞魔化武器給自己牧羊長杖（+1d4）＞砍劈長杖，保衛反應；維持持續法術期間施法擲骰各 −1。不可操控。",
 look:{ skin:"#f6dcc4", hair:"#eec25e", hairLong:true, ear:"human", outfit:"#efe6d8", accent:"#e58aa5", eye:"#2e8a4a", hat:"none", weapon:"longstaff"},
 defaultTactics:[
+{ cond:"skillUsedLt1", cond2:"none", skill:"bless", target:"allyHermann", on:true},
 { cond:"allyLow65", cond2:"none", skill:"divineHeal", target:"lowestAlly", on:true},
+{ cond:"skillUsedLt1", cond2:"none", skill:"magicWeapon", target:"self", on:true},
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
 { id:"carlin", name:"卡林", en:"Carlin", avatar:"assets/carlin-avatar.jpg", face:"assets/carlin-face.jpg", sprite:"assets/carlin-pixel.png", title:"德魯伊（客座友軍）", basicName:"砍劈・長杖",
 hp:19, dmgDie:6, weapon:{ kind:"weapon", slot:"melee", name:"橡木長杖", range:"close", dmgDie:6, twoHanded:true, weight:1, price:10 },
 equip:{ kind:"armor", name:"生皮甲", armor:1, weight:1, price:10 },
 attrs:{ str:15, dex:12, con:13, int:9, wis:16, cha:8},
-skills:["hackLongstaff","defend"], allSkills:["hackLongstaff","defend"],
-passive:"德魯伊（原作角色卡：德魯伊 Lv1、HP19、基礎傷害 d6，生皮甲護甲 1、長杖近身雙手）。序章客座友軍：固定戰術前排作戰，狼群第四波變棕熊，不可操控。",
+skills:["salve","hackLongstaff","defend"], allSkills:["salve","hackLongstaff","defend"],
+passive:"德魯伊（原作角色卡：德魯伊 Lv1、HP19、基礎傷害 d6，生皮甲護甲 1、長杖近身雙手，帶藥膏與草藥）。序章客座友軍固定戰術：藥膏治療（隊友低於 50%、每場 2 次、1d8）＞砍劈長杖；狼群第四波變棕熊（熊爪撕擊）。不可操控。",
 look:{ skin:"#e8b88a", hair:"#5a3a22", hairLong:true, ear:"human", outfit:"#6e4a32", accent:"#4a7ab8", eye:"#5a3a22", hat:"none", weapon:"longstaff"},
 defaultTactics:[
+{ cond:"allyLow50", cond2:"skillUsedLt2", skill:"salve", target:"lowestAlly", on:true},
 { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true}
 ]},
 { id:"hermann", name:"赫曼", en:"Hermann", avatar:"assets/hermann-avatar.jpg", face:"assets/hermann-face.jpg", sprite:"assets/hermann-pixel.png", title:"戰士（客座友軍）", basicName:"砍劈・招牌鎚",
@@ -2435,7 +2465,7 @@ equip:{ kind:"armor", name:"鏈甲", armor:1, weight:1, price:25 },
 shieldItem:{ kind:"shield", name:"盾牌", armor:1, weight:2, price:15 },
 attrs:{ str:16, dex:13, con:15, int:8, wis:12, cha:9},
 skills:["hackHammer","defend"], allSkills:["hackHammer","defend"],
-passive:"戰士（原作角色卡：戰士 Lv1、HP25、基礎傷害 d10，鏈甲護甲 1＋盾牌護甲 +1 合計 2，招牌武器鎚近身 d10+1、毀亂、強力）。序章客座友軍：固定戰術守前排、保衛隊友，不可操控。",
+passive:"戰士（原作角色卡：戰士 Lv1、HP25、基礎傷害 d10，鏈甲護甲 1＋盾牌護甲 +1 合計 2，招牌武器鎚近身 d10+1、毀亂、強力）。序章客座友軍固定戰術：砍劈招牌鎚（強力命中造成實際傷害時擊退目標一格；毀亂只留標籤）＋保衛反應，守前排。不可操控。",
 look:{ skin:"#f0c69c", hair:"#2e2a26", hairLong:false, ear:"human", outfit:"#8a929c", accent:"#b03327", eye:"#3a2c1e", hat:"none", weapon:"staff"},
 defaultTactics:[
 { cond:"always", cond2:"none", skill:"hackHammer", target:"frontEnemy", on:true}
@@ -2646,12 +2676,12 @@ wolfDark:{ name:"惡狼", tier:135, hp:6, hpRange:[4,6], armor:0, xp:400, gold:0
 laetitia:{ name:"莉蒂西雅", tier:600, hp:26, armor:3, xp:400, gold:0, dex:12, prologue:true, named:true,
   kind:"shadowbane", behavior:"laetitia", rank:1, sprite:"laetitia", face:"assets/laetitia-face.jpg", color:"#c8ccd4",
   weapons:[{ k:"knightSword", label:"長劍", die:8, flat:1, range:"reach", defy:"str" }],
-  behaviorText:"滅影者前排：高護甲板甲，長劍 1d8+1 及遠（2.7 秒），衝向香卓莉爾與海茵潔（避開被定身者，不替劉夫戴格解定身）；重斬 Smite 常駐（不是冷卻技能，每次長劍命中傷害 1d8+1 再 +1d4，永遠生效）；聖療（3.6 秒，無冷卻、無次數上限）：自己或劉夫戴格血量剩 20% 以下才緊急治療 1d8、優先比例低者，主要靠劉夫戴格補血；第一次擊倒救起後長劍升為 1d10；擊倒兩次才撤退（目標是擊暈，不是擊殺）",
+  behaviorText:"滅影者前排：高護甲板甲，長劍 1d8+1 及遠（2.7 秒），衝向香卓莉爾與海茵潔（避開被定身者，不替劉夫戴格解定身）；重斬 Smite 常駐（不是冷卻技能，每次長劍命中傷害 1d8+1 再 +1d4，永遠生效）；聖療（2.0 秒，觸及、無冷卻、無次數上限）：自己或劉夫戴格血量剩 20% 以下才緊急治療 1d8、優先比例低者，主要靠劉夫戴格補血；第一次擊倒救起後長劍升為 1d10；擊倒兩次才撤退（目標是擊暈，不是擊殺）",
   summon:"不呼喚", coord:"劉夫戴格在後排祝福、治療與定身支援她；她也會聖療自己或劉夫戴格", drops:"經驗 400（CR 1，2 級玩家職業）・序章各場結算平分（只發一次）、不給貨幣" },
 leofdag:{ name:"劉夫戴格", tier:600, hp:34, armor:2, xp:400, gold:0, dex:10, prologue:true, named:true,
   kind:"shadowbane", behavior:"leofdag", rank:4, sprite:"leofdag", face:"assets/leofdag-face.jpg", color:"#2c3a5a",
   weapons:[{ k:"mace", label:"釘頭槌", die:6, range:"close", defy:"str" }],
-  behaviorText:"滅影者後排牧師，優先序：祝福術（4.2 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，受祝福者本人所有擲骰 +1，傷害骰、治療骰皆 +1，不含護甲；只加本人，劉夫戴格自己沒受祝福時他的治療不加）＞治療中傷 2d8（4.6 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）＞人類定身術（4.6 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到任何傷害立刻解除，部分成功行動條退後一半，完全成功沒事；施放後專注維持、不能施法，改以釘頭槌攻擊，定身解除後恢復施法）＞治療輕傷 1d8（3.6 秒、冷卻 2 次行動，目標低於 60%）＞釘頭槌 1d6 近身（2.2 秒，避開被定身者；被逼近戰也用釘頭槌）",
+  behaviorText:"滅影者後排牧師，優先序：祝福術（4.6 秒，開戰第一個行動先放、優先給莉蒂西雅，每場 1 次、持續整場，受祝福者本人所有擲骰 +1，傷害骰、治療骰皆 +1，不含護甲；只加本人，劉夫戴格自己沒受祝福時他的治療不加）＞治療中傷 2d8（4.2 秒、冷卻 4 次行動、每場最多 2 次，目標低於 40%）＞人類定身術（4.2 秒、每場最多 2 次、冷卻 5 次行動，優先定睿智最低的英雄；目標睿智面對危險（2d6＋睿智修正）：失敗被定身無法行動、受到任何傷害立刻解除，部分成功行動條退後一半，完全成功沒事；施放後專注維持、不能施法，改以釘頭槌攻擊，定身解除後恢復施法）＞治療輕傷 1d8（4.2 秒、冷卻 2 次行動，目標低於 60%）＞釘頭槌 1d6 近身（2.2 秒，避開被定身者；被逼近戰也用釘頭槌）",
   summon:"不呼喚", coord:"開場先祝福莉蒂西雅，其後照優先序治療中傷、定身睿智最低者、治療輕傷、釘頭槌；莉蒂西雅倒下時把她救起再戰", drops:"經驗 400（CR 1，2 級玩家職業）・序章各場結算平分（只發一次）、不給貨幣" }
 };
 /* ---------------- 敵人全詳細資料集中表結束 ---------------- */
@@ -2794,7 +2824,7 @@ const G = {
   altar: { hp:0, atk:0, xp:0, shards:0 },
   supplies: { atk:0, hp:0, spd:0 },
   healCharges: 0, healPurchases: 0,
-  run: { wave:0, bestWave:0 }, runActive: false, bestWaveAll: 0,
+  run: { wave:0, bestWave:0, rewards:{ gold:0, stardust:0, exp:0 } }, runActive: false, bestWaveAll: 0, /* rewards＝本趟累計獎勵（金幣／斗篷草／暫時經驗，與餘額分開顯示；出發新一趟歸零） */
   barghestKills: 0, barghestKilledThisRun: false,
   codex: {}, /* 怪物圖鑑（v0.2.8）：defId → { seen, kills }，永久保留、進存檔 */
   prologueDone: false, prologueXpGranted: false, _prologueActive: false, /* v0.3.0 序章：完成／跳過解鎖低語霧林（進存檔）；_prologueActive 暫態，序章期間不寫存檔 */
@@ -3048,11 +3078,20 @@ return t;
 }
 /* 敵人一輪秒數：武器依距離標籤（呼喚以施法計）× 敏捷修正 × 個體抖動 ±15% */
 function enemyMoveTime(e, kind){
-const base = kind === "summon"? 4.6: (RANGE_TIME[kind] || 2.2); /* kind＝本次武器的距離標籤 */
+const base = kind === "summon"? 4.2: (RANGE_TIME[kind] || 2.2); /* kind＝本次武器的距離標籤 */
 return base * dexTimeMult(e) * (e.speedJitter || 1) * (e.slowed? 1.25: 1); /* 萎足詛咒：速度 −20%＝時間 ×1.25 */
 }
 /* 斗篷草發放唯一入口：先算基礎值，再乘斗篷草共鳴倍率，最後無條件捨去 */
-function grantStardust(base, reason){ if (G._prologueActive) return 0; /* 序章不給貨幣 */ const v = Math.floor(base * (1 + 0.2 * G.altar.shards)); if (v > 0){ G.stardust += v; G.stats.starsEarned += v; logConsequence("✦ 斗篷草 +" + v + "（" + reason + "）——永久保留，不會因陣亡失去。", "loot");} if (typeof scheduleSave === "function") scheduleSave(); return v;}
+/* 本趟累計獎勵（進度顯示三件，Joyce 2026-12-28 核准）：只計冒險途中（行進／戰鬥／全滅結算）
+   實際獲得的金幣、斗篷草、暫時經驗，與餘額分開；營地買賣與序章不計。出發新一趟歸零。 */
+function addRunReward(kind, amt){
+  if (G._prologueActive || !amt) return;
+  if (G.mode !== "walk" && G.mode !== "battle" && G.mode !== "wipe") return;
+  if (!G.run.rewards) G.run.rewards = { gold:0, stardust:0, exp:0 };
+  G.run.rewards[kind] += amt;
+}
+function resetRunRewards(){ G.run.rewards = { gold:0, stardust:0, exp:0 }; }
+function grantStardust(base, reason){ if (G._prologueActive) return 0; /* 序章不給貨幣 */ const v = Math.floor(base * (1 + 0.2 * G.altar.shards)); if (v > 0){ G.stardust += v; G.stats.starsEarned += v; addRunReward("stardust", v); logConsequence("✦ 斗篷草 +" + v + "（" + reason + "）——永久保留，不會因陣亡失去。", "loot");} if (typeof scheduleSave === "function") scheduleSave(); return v;}
 
 /* 每位主角的個人統計（存檔保存；舊存檔缺欄位時補 0） */
 function defaultHeroStats(){
@@ -3076,7 +3115,7 @@ bow: def.bow? JSON.parse(JSON.stringify(def.bow)): null,
 invisible: false, nextDmgBonus: 0, nextDmgCharges: 0, nextCastBonus: 0, nextRollMod: 0, nextCastFast: false, nextArcaneFast: false, mageArmor: false, parryArmor: 0, cageTarget: null,
 ammo: def.id === "gus"? 3: 0, herbs: def.id === "hai"? 2: 0,
 potions: typeof def.potions === "number"? def.potions: (def.id === "xiang"? 1: 0), bandages: def.bandages || 0, antidotes: def.id === "hai"? 3: 0, rations: RATION_CAP,
-buffs: { atkUp: 0, atkAmt: 0}, debuffs: { atkDown: 0, spdDown: 0}, mirror: 0, mirrorT: 0, shield: 0, dazed: 0, holyT: 0, reactions: [], netted: null, fear: false, prone: false, held: null, /* 人類定身術：無法行動、受傷解除（戰鬥暫態） */ /* 倒地（被狼撲倒）：戰鬥暫態，不進存檔 */ /* 破網絆住（物理）／恐懼（心智）：戰鬥暫態，不進存檔 */
+buffs: { atkUp: 0, atkAmt: 0}, debuffs: { atkDown: 0, spdDown: 0}, mirror: 0, mirrorT: 0, shield: 0, dazed: 0, holyT: 0, reactions: [], netted: null, fear: false, prone: false, held: null, blessed: false, _magicWeapon: false, _ongoingSpells: 0, /* 客座持續法術暫態：祝福（本人擲骰+1）／魔化武器（砍劈+1d4）／維持中持續法術數（施法各−1） */ /* 人類定身術：無法行動、受傷解除（戰鬥暫態） */ /* 倒地（被狼撲倒）：戰鬥暫態，不進存檔 */ /* 破網絆住（物理）／恐懼（心智）：戰鬥暫態，不進存檔 */
 cds: {}, actedOnce: false, tactics: JSON.parse(JSON.stringify(def.defaultTactics)).map(r => { if (!r.cond2) r.cond2 = 'none'; if (!r.cond) r.cond = 'always'; return r;}),
 stats: defaultHeroStats(),
 x: 0, y: 348, flashT: 0, lungeT: 0, castT: 0, hitT: 0, deadT: 0, lastAct: "待命中",
@@ -3100,6 +3139,7 @@ function clearBattleState(u){
   u.nextRollMod = 0; u.nextCastFast = false; u.nextArcaneFast = false;
   u.mageArmor = false; u.mirror = 0; u.parryArmor = 0; u.cageTarget = null;
   u.netted = null; u.fear = false; u.dazed = 0; u.prone = false; u.held = null;
+  u.blessed = false; u._magicWeapon = false; u._ongoingSpells = 0; /* 持續法術不跨場 */
   u.castT = 0; u.hitT = 0;
 }
 function totalPending(){ return G.party.reduce((s,u) => s + u.pendingExp, 0); }
@@ -3372,7 +3412,7 @@ return es[Math.floor(rng()*es.length)];
 }
 function pickAlly(target, self, includeDown){
 if (target === "self") return (self.alive || includeDown) ? self : null;
-const byId = { allyXiang:"xiang", allyGus:"gus", allyHai:"hai" };
+const byId = { allyXiang:"xiang", allyGus:"gus", allyHai:"hai", allyHermann:"hermann", allyCarlin:"carlin", allyRosemary:"rosemary" };
 if (byId[target]){ const u = G.party.find(x => x.defId === byId[target]); return u && (u.alive || includeDown) ? u : null; }
 const ps = includeDown ? G.party.slice() : aliveParty();
 if (!ps.length) return null;
@@ -3388,6 +3428,7 @@ function guardTargetMatches(ruleTarget, guardian, victim){
   if (ruleTarget === "allyXiang") return victim.defId === "xiang";
   if (ruleTarget === "allyGus") return victim.defId === "gus";
   if (ruleTarget === "allyHai") return victim.defId === "hai";
+  if (ruleTarget === "allyHermann") return victim.defId === "hermann";
   if (ruleTarget === "self") return victim === guardian;
   return true;
 }
@@ -3415,7 +3456,8 @@ function tierWord(tier){ return tier === "10+" ? "完全成功" : tier === "7–
 function roll2d6(u, stat, label, extraMod){
 const d1 = rollDie(6), d2 = rollDie(6);
 let rollModNote = "";
-if (!u.isEnemy && u.nextRollMod){ extraMod = (extraMod || 0) + u.nextRollMod; rollModNote = "（含下一次擲骰 " + (u.nextRollMod > 0? "+": "") + u.nextRollMod + "）"; u.nextRollMod = 0; }
+if (!u.isEnemy && u.blessed){ extraMod = (extraMod || 0) + 1; rollModNote += "（含祝福 +1）"; } /* 祝福術：受祝福者本人所有擲骰 +1，不含護甲（滅影者祝福同口徑） */
+if (!u.isEnemy && u.nextRollMod){ extraMod = (extraMod || 0) + u.nextRollMod; rollModNote += "（含下一次擲骰 " + (u.nextRollMod > 0? "+": "") + u.nextRollMod + "）"; u.nextRollMod = 0; }
 const mod = attrMod(u.attrs[stat]) + (extraMod || 0);
 const total = d1 + d2 + mod;
 const tier = tierOf(total);
@@ -3440,13 +3482,15 @@ u.nextDmgCharges = Math.max(0, (u.nextDmgCharges || 1) - 1);
 if (u.nextDmgCharges <= 0) u.nextDmgBonus = 0;
 return { dice, total, left: u.nextDmgCharges };
 }
-function heroDamageRoll(u, extraDice, die, count, target, weaponFlat){
+function heroDamageRoll(u, extraDice, die, count, target, weaponFlat, opts){
 const d = die || u.dmgDie;
 const n = count || 1;
 let total = rollDice(n, d).total;
 let parts = [(n > 1? n: "") + "d" + d + "=" + total];
 if (weaponFlat){ total += weaponFlat; parts.push("+武器+" + weaponFlat); } /* 招牌鎚鋸齒鋒刃 +1 傷害（只在砍劈／衝鋒傳入，射擊與法術不吃） */
 if (extraDice){ const ex = rollDice(extraDice, 6); total += ex.total; parts.push("+" + extraDice + "d6=" + ex.total); }
+if (u._magicWeapon && opts && opts.hack){ const mw = rollDie(4); total += mw; parts.push("+魔化武器1d4=" + mw); } /* 魔化武器：牧羊長杖砍劈額外 +1d4，持續整場 */
+if (u.blessed){ total += 1; parts.push("+祝福1"); } /* 祝福術：本人傷害骰 +1（護甲不加） */
 const buff = consumeDmgBonus(u);
 if (buff){ total += buff.total; parts.push("+增傷" + buff.dice + "d4=" + buff.total + (buff.left > 0 ? "（增傷剩 " + buff.left + " 次）" : "")); }
 const flat = damageBonus(u);
@@ -3602,7 +3646,7 @@ if (testHerbDrop || roll < 0.34){
 if (!testHerbDrop && rng() < 0.5){ const holder = G.party.slice().sort((a,b) => (a.potions||0) - (b.potions||0))[0]; holder.potions = (holder.potions || 0) + 1; logConsequence("🎁 菁英掉落消耗品：治療藥水 +1，給" + holder.name + "（她持有 " + holder.potions + " 瓶）。", "loot"); }
 else { const hai = G.party[2];
 if (hai.herbs < HERB_CAP){ hai.herbs += 1; logConsequence("🎁 菁英掉落消耗品：治療藥草 +1（海茵潔持有 " + hai.herbs + "/" + HERB_CAP + " 份）。" + testNote, "loot"); }
-else { const comp = 3; G.gold += comp; G.stats.goldEarned += comp; logConsequence("🎁 菁英掉落消耗品：治療藥草，但海茵潔藥草已滿 " + HERB_CAP + "/" + HERB_CAP + "，改給等值金幣補償 +" + comp + " 金（藥草不超過上限）。" + testNote, "loot"); } }
+else { const comp = 3; G.gold += comp; G.stats.goldEarned += comp; addRunReward("gold", comp); logConsequence("🎁 菁英掉落消耗品：治療藥草，但海茵潔藥草已滿 " + HERB_CAP + "/" + HERB_CAP + "，改給等值金幣補償 +" + comp + " 金（藥草不超過上限）。" + testNote, "loot"); } }
 } else if (roll < 0.67){
 dropRelic();
 } else {
@@ -3613,7 +3657,7 @@ if (typeof renderRelics === "function") renderRelics();
 }
 function dropRelic(){
 const pool = RELICS.filter(r => !G.relics.includes(r.id));
-if (!pool.length){ G.gold += 15; logConsequence("🎁 本趟加成已集滿，改掉落 15 金幣。", "loot"); return; }
+if (!pool.length){ G.gold += 15; addRunReward("gold", 15); logConsequence("🎁 本趟加成已集滿，改掉落 15 金幣。", "loot"); return; }
 const r = pool[Math.floor(rng()*pool.length)];
 G.relics.push(r.id);
 logConsequence("🎁 拾獲本趟加成 <b>" + r.name + "</b>：" + r.desc + "（回營地／全滅將清除）", "loot");
@@ -3631,11 +3675,12 @@ if (u.isMount && u.riderRef && u.riderRef.alive){ u.riderRef.dismounted = true; 
 if (u.rider && u.mount && u.mount.alive){ u.mount.isMount = false; logConsequence("🐺 " + ename(u) + "倒下，<b>" + ename(u.mount) + "</b> 失控，繼續撕咬前排！", "bad"); }
 codexKillMark(u);
 const gold = Math.max(1, Math.round(u.gold * (1 + relicMod("rGold")*0.25) * (0.8 + rng()*0.5)));
-G.gold += gold; G.stats.goldEarned += gold;
+G.gold += gold; G.stats.goldEarned += gold; addRunReward("gold", gold);
 const share = Math.floor(u.xp / 3 * (1 + 0.2 * G.altar.xp));
 const standing = aliveParty();
 standing.forEach(h => { h.pendingExp += share; h._battlePendingExp = (h._battlePendingExp || 0) + share; }); /* 本場暫存另記一份：重整載入時只作廢未完成場次這份（DW179-001） */
 G.battleExp = (G.battleExp || 0) + share * standing.length;
+addRunReward("exp", share * standing.length);
 logConsequence("⚔ <b>" + ename(u) + "</b> 被擊倒｜金幣 +" + gold + "，經驗 " + u.xp + "÷3，每人 +" + share + (standing.length < 3 ? "（倒下者不分）" : ""), u.boss ? "loot" : "");
 collapseEnemies();
 /* 雙首領（1-8 隊長＋長老，WCT-038）：兩位都倒下才記首領結算；
@@ -4177,6 +4222,31 @@ const heavy = t.behavior === "laetitia" ? rollDie(4) : 0;
 return { total: dmg.total + heavy,
   text: dmg.text + (heavy ? "+重斬1d4=" + heavy + "，合計" + (dmg.total + heavy) : "") };
 }
+/* 強力（Forceful，赫曼招牌鎚）：砍劈命中造成實際傷害時，目標被擊退一格
+   （往敵方後排退）；後一格有人（格位已滿）、已在敵方最後格、首領／具名者
+   （滅影者）不可退。騎兵與座狼共用一格，整組退。不加傷害、不改速度；
+   毀亂只留文字標籤、無效果。擊退後留下的空格照既有塌格規則在下次補位時收合。 */
+function forcefulKnockback(u, t){
+  if (!t || !t.alive) return false;
+  const unit = (t.isMount && t.riderRef && t.riderRef.alive) ? t.riderRef : t;
+  if (unit.boss || unit.named) return false;
+  if (unit.slot >= ENEMY_SLOTS) return false;
+  const occupied = aliveEnemies().some(e => e !== unit && !(e.isMount && e.riderRef && e.riderRef.alive) && e.slot === unit.slot + 1);
+  if (occupied) return false;
+  const from = unit.slot;
+  unit.slot = from + 1;
+  unit.tx = enemySlotX(unit.slot);
+  if (unit.mount && unit.mount.alive){ unit.mount.slot = unit.slot; unit.mount.tx = unit.tx; }
+  floatText(unit.x, unit.y - 140, "強力擊退！", "#ffd76e", true);
+  log("🔨 <b>" + u.name + "</b> 招牌鎚<b>強力擊退</b>：<b>" + ename(unit) + "</b> 被擊退一格（敵方第" + from + "格→第" + unit.slot + "格）。", "good");
+  return true;
+}
+/* 客座牧師施法擲骰：維持中的持續法術（祝福術／魔化武器）各讓施法 −1（DW 原文代價） */
+function guestCastRoll(u, label){
+  const pen = u._ongoingSpells || 0;
+  const roll = roll2d6(u, "wis", label, pen ? -pen : 0);
+  return { roll, pen, penNote: pen ? "（含持續法術代價：施法 −" + pen + "）" : "" };
+}
 function executeMove(u, pending){ return withLogOrder(() => executeMoveInner(u, pending)); }
 function executeMoveInner(u, pending){
 const sk = SKILLS[pending.skill];
@@ -4190,12 +4260,12 @@ if (u.defId === "xiang" && SPELL_TYPES.includes(sk.type)) u.castT = XIANG_CAST.d
 u.lastAct = skName;
 floatMove(u, sk.type === "hack"? "砍劈": sk.type === "volley"? "射擊":
   sk.type === "missile"? "魔法飛彈": sk.type === "arcaneHeal"? "奧術治療":
-  sk.type === "arcaneDmg"? "奧術增傷": sk.type === "arcaneAid"? "奧術援助": sk.type === "arcaneDispel"? "解除心智控制": sk.type === "divineHeal"? "菲莎的治療":
+  sk.type === "arcaneDmg"? "奧術增傷": sk.type === "arcaneAid"? "奧術援助": sk.type === "arcaneDispel"? "解除心智控制": sk.type === "divineHeal"? "治療輕傷": sk.type === "bless"? "祝福術": sk.type === "magicWeapon"? "魔化武器": sk.type === "salve"? "藥膏治療":
   sk.type === "herb"? "治療藥草": sk.type === "reviveHerb"? "復甦草藥": sk.type === "potion"? "喝藥水":
   sk.type === "antidote"? "用解毒劑": sk.type === "invis"? "隱形術": sk.name.replace(/^施法・/, ""), "#ffe9a8");
 if (u.invisible && ["hack","volley","missile","fireball","sleepSpell","forceCage","beyondLimit","metalRoar","witherCurse","witherLegs"].includes(sk.type)){ u.invisible = false; log("👁 <b>" + u.name + "</b> 發動攻擊，隱形解除。");}
 if (ARCANE_TYPES.includes(sk.type)) u.nextArcaneFast = false; /* 安可旗標在出手時用掉 */
-if (typeof sfx === "function") sfx(["arcaneHeal","herb","potion"].includes(sk.type)? "heal": "spell");
+if (typeof sfx === "function") sfx(["arcaneHeal","herb","potion","divineHeal","salve"].includes(sk.type)? "heal": "spell");
 if (sk.type === "returnHome"){
 const home = heroHomeSlot(u);
 if (u.slot === home){ log(tag + " <b>" + u.name + "</b> 已在原來位置（第" + home + "格），不需移動。"); return; }
@@ -4260,9 +4330,10 @@ return;
 }
 const extra = sk.type === "hack" && roll.tier!== "6−"? 1: 0;
 const md = moveDice(u, pending.skill);
-const dmg = heroDamageRoll(u, extra, md.die, md.count, t, sk.type === "hack"? ((u.weapon && u.weapon.dmgBonus) || 0): 0);
+const dmg = heroDamageRoll(u, extra, md.die, md.count, t, sk.type === "hack"? ((u.weapon && u.weapon.dmgBonus) || 0): 0, { hack: sk.type === "hack" });
 const dealt = dealRawDamage(u, t, dmg.total, { prefix: roll.tier === "10+"? "10+ ": ""});
 log(tag + " <b>" + u.name + "</b>「" + skName + "」" + roll.text + (modNotes.length? "（" + modNotes.join("、") + "）": "") + " → " + ename(t) + "（距離" + dist + "）｜傷害 " + dmg.text + "，" + armorArith(dmg.total, t, dealt, {}) + "，" + ename(t) + " -" + dealt + " HP", roll.tier === "6−"? "bad": "good");
+if (sk.type === "hack" && dealt > 0 && u.weapon && Array.isArray(u.weapon.tags) && u.weapon.tags.includes("強力")) forcefulKnockback(u, t); /* 強力：實際扣血才擊退 */
 if (sk.type === "hack" && hasMove(u, "duelistParry")){ u.parryArmor = 1; log("🤺 <b>" + u.name + "</b> 決鬥者招架：下一次受擊護甲 +1。", "good"); }
 if (roll.tier === "7–9" || roll.tier === "6−") counterAttack(t, u, skName + tierWord(roll.tier), sk.type === "hack" ? range : null);
 return;
@@ -4326,13 +4397,41 @@ cleanseUnit(t);
 log(tag + " <b>" + u.name + "</b>「用解毒劑」：解除 <b>" + t.name + "</b> 的負面狀態（" + u.name + "的解毒劑剩 " + u.antidotes + " 份）。", "good");
 return;
 }
+if (sk.type === "bless"){
+const t = pickAlly(pending.target, u);
+if (!t || t.blessed) return;
+const cast = guestCastRoll(u, u.name + "祝福術");
+t.blessed = true;
+u._ongoingSpells = (u._ongoingSpells || 0) + 1;
+floatText(t.x, t.y - 140, "祝福（擲骰+1）", "#ffd76e", true);
+log(tag + " <b>" + u.name + "</b>「祝福術」施法 " + cast.roll.text + cast.penNote + "：菲莎向 <b>" + t.name + "</b> 露出微笑——" + t.name + " 本人所有擲骰持續 +1（砍劈／保衛／面對危險／傷害骰皆 +1，不含護甲，只加本人），持續整場（本場 " + skillUsesOf(u, "bless") + "/1 次）；維持期間 " + u.name + " 施法擲骰 −1。", cast.roll.tier === "6−"? "bad": "good");
+return;
+}
+if (sk.type === "magicWeapon"){
+if (u._magicWeapon) return;
+const cast = guestCastRoll(u, u.name + "魔化武器");
+u._magicWeapon = true;
+u._ongoingSpells = (u._ongoingSpells || 0) + 1;
+floatText(u.x, u.y - 140, "魔化武器（+1d4）", "#ffd76e", true);
+log(tag + " <b>" + u.name + "</b>「魔化武器」施法 " + cast.roll.text + cast.penNote + "：自己的" + (u.weapon ? u.weapon.name : "武器") + "泛起微光，砍劈傷害額外 +1d4，持續整場（本場 " + skillUsesOf(u, "magicWeapon") + "/1 次）；維持期間 " + u.name + " 施法擲骰 −1（與祝福術合計 −" + u._ongoingSpells + "）。", cast.roll.tier === "6−"? "bad": "good");
+return;
+}
 if (sk.type === "divineHeal"){
 const t = pickAlly(pending.target, u, true);
 if (!t) return;
-const roll = roll2d6(u, "wis", u.name + "菲莎的治療");
-const amt = rollDie(8) + 3 + (roll.tier === "10+"? rollDie(6): 0);
+const cast = guestCastRoll(u, u.name + "治療輕傷");
+const amt = rollDie(8);
 const real = healUnit(u, t, amt);
-log(tag + " <b>" + u.name + "</b>「" + sk.name + "」" + roll.text + "：治療 " + t.name + "，回復 " + real + " HP。", roll.tier === "6−"? "bad": "good");
+log(tag + " <b>" + u.name + "</b>「治療輕傷」施法 " + cast.roll.text + cast.penNote + "：治療 " + t.name + " 1d8=" + amt + "，回復 " + real + " HP。", cast.roll.tier === "6−"? "bad": "good");
+return;
+}
+if (sk.type === "salve"){
+const t = pickAlly(pending.target, u, true);
+if (!t) return;
+const roll = roll2d6(u, "wis", u.name + "藥膏治療");
+const amt = rollDie(8);
+const real = healUnit(u, t, amt);
+log(tag + " <b>" + u.name + "</b>「藥膏治療」" + roll.text + "：以藥膏與草藥治療 " + t.name + " 1d8=" + amt + "，回復 " + real + " HP（本場藥膏 " + skillUsesOf(u, "salve") + "/2 次）。", roll.tier === "6−"? "bad": "good");
 return;
 }
 if (sk.type === "arcaneHeal"){
@@ -4668,6 +4767,9 @@ if (sk.type === "reviveHerb") return u.herbs > 0 && G.party.some(x => !x.alive);
 if (sk.type === "arcaneAid"){ const t = pickAlly(targetOpt, u); return!!t && !(t.nextRollMod > 0);}
 if (sk.type === "herb") return u.herbs > 0 && G.party.some(x => x.hp < x.maxHp);
 if (sk.type === "arcaneHeal" || sk.type === "divineHeal") return G.party.some(x => x.alive && x.hp < x.maxHp);
+if (sk.type === "bless"){ const t = pickAlly(targetOpt, u); return !!t && t.alive && !t.blessed && skillUsesOf(u, "bless") < 1; }
+if (sk.type === "magicWeapon") return !u._magicWeapon && skillUsesOf(u, "magicWeapon") < 1 && skillUsesOf(u, "bless") >= 1; /* 祝福已放才魔化；沒人需治療由戰術優先序保證（治療列在前） */
+if (sk.type === "salve") return skillUsesOf(u, "salve") < 2 && G.party.some(x => x.alive && x.hp < x.maxHp);
 if (sk.type === "arcaneDmg"){ const t = pickAlly(targetOpt, u); return!!t &&!(t.nextDmgBonus > 0);}
 if (sk.type === "arcaneDispel") return aliveParty().some(x => hasCleanseable(x));
 if (sk.type === "invis"){ const t = pickAlly(targetOpt, u); return!!t &&!t.invisible;}
@@ -4866,7 +4968,7 @@ return aliveEnemies().filter(x => (x.defId === "laetitia" || x.defId === "leofda
   .sort((a,c) => (a.hp / a.maxHp) - (c.hp / c.maxHp))[0] || null;
 }
 function laetitiaLayOnHandsPending(target){
-return { kind:"shadowHeal", target, label:"聖療", spell:"聖療", dice:1, time:3.6,
+return { kind:"shadowHeal", target, label:"聖療", spell:"聖療", dice:1, time:2.0,
   useKey:null, maxUses:null, cdField:null, cdLen:0 };
 }
 /* 行動條進行中改招：已選攻擊／衝鋒、血量掉到門檻下時改放聖療，
@@ -5000,12 +5102,12 @@ return meleePendingFor(e, t, enemyMeleeAttack(e, t), { chargeMove: e.slot > 1, v
 }
 /* 序章滅影者技能組（Joyce 2026-12-28 裁示，速度／CD 照定案表）：
    莉蒂西雅：長劍 1d8+1 及遠 2.7 秒；重斬 Smite 常駐（每次命中
-   1d8+1 再 +1d4，無冷卻）；聖療 3.6 秒、無冷卻無次數上限，
+   1d8+1 再 +1d4，無冷卻）；聖療 2.0 秒、無冷卻無次數上限，
    自己或劉夫戴格剩 20% 以下才緊急放、優先比例低者。
-   劉夫戴格優先序：祝福（4.2 秒、開場先放給莉蒂西雅、每場 1 次、擲骰+1
-   不含護甲）＞治療中傷 2d8（4.6 秒、冷卻 4、每場 2 次、目標 <40%）
-   ＞人類定身術（4.6 秒、冷卻 5、每場 2 次、優先睿智最低者、睿智檢定，成功後專注
-   不能施法）＞治療輕傷 1d8（3.6 秒、冷卻 2、目標 <60%）＞釘頭槌
+   劉夫戴格優先序：祝福（4.6 秒、開場先放給莉蒂西雅、每場 1 次、擲骰+1
+   不含護甲）＞治療中傷 2d8（4.2 秒、冷卻 4、每場 2 次、目標 <40%）
+   ＞人類定身術（4.2 秒、冷卻 5、每場 2 次、優先睿智最低者、睿智檢定，成功後專注
+   不能施法）＞治療輕傷 1d8（4.2 秒、冷卻 2、目標 <60%）＞釘頭槌
    1d6 近身 2.2 秒。不能施法期間只用釘頭槌。兩人攻擊都避開被定身者，
    不替定身術解控（只剩被定身者搆得到時才打）。 */
 if (b === "laetitia" || b === "leofdag"){
@@ -5042,20 +5144,20 @@ if (e._concentrating && e._holdTarget && e._holdTarget.alive && e._holdTarget.he
 e._concentrating = false; e._holdTarget = null; /* 定身已解除／失效：恢復施法 */
 if ((e._blessUses || 0) < 1){
   const bt = (lae && lae.alive && !lae.blessed) ? lae : (!e.blessed ? e : null);
-  if (bt) return { kind:"bless", target: bt, label:"祝福術", time:4.2 };
+  if (bt) return { kind:"bless", target: bt, label:"祝福術", time:4.6 };
 }
 const critT = hurt.find(x => x.hp < x.maxHp * 0.40);
 if (critT && (e._modHealUses || 0) < 2 && (e._modHealCd || 0) <= 0)
-  return { kind:"shadowHeal", target: critT, label:"治療中傷", spell:"治療中傷", dice:2, time:4.6,
+  return { kind:"shadowHeal", target: critT, label:"治療中傷", spell:"治療中傷", dice:2, time:4.2,
     useKey:"_modHealUses", maxUses:2, cdField:"_modHealCd", cdLen:4 };
 if ((e._holdUses || 0) < 2 && (e._holdCd || 0) <= 0){
   const holdPool = vis.filter(u => !u.isSummon && !u.held);
   const ht = holdPool.slice().sort((a,c) => (a.attrs.wis - c.attrs.wis) || (c.slot - a.slot))[0]; /* 優先睿智最低者 */
-  if (ht) return { kind:"holdPerson", target: ht, label:"人類定身術", time:4.6 };
+  if (ht) return { kind:"holdPerson", target: ht, label:"人類定身術", time:4.2 };
 }
 const lightT = hurt.find(x => x.hp < x.maxHp * 0.60);
 if (lightT && (e._lightHealCd || 0) <= 0)
-  return { kind:"shadowHeal", target: lightT, label:"治療輕傷", spell:"治療輕傷", dice:1, time:3.6,
+  return { kind:"shadowHeal", target: lightT, label:"治療輕傷", spell:"治療輕傷", dice:1, time:4.2,
     useKey:null, maxUses:null, cdField:"_lightHealCd", cdLen:2 };
 return macePending("無可施放法術，釘頭槌近戰") ||
   { kind:"shadowWait", label:"待命", time:2.2 };
@@ -6102,39 +6204,79 @@ function loadHeroSprites(){
   });
 }
 loadHeroSprites();
+/* 動畫精靈圖載入：ready 前／載入失敗一律退回靜態圖，不擋戰鬥。 */
+function loadAnimSheet(src, props){
+  const s = Object.assign({ img:new Image(), ready:false }, props);
+  if (s.durs) s.total = s.durs.reduce((a, b) => a + b, 0);
+  s.img.onload = () => { s.ready = true; };
+  s.img.src = src;
+  return s;
+}
+function idleFrame(sheet, t){
+  let ms = ((t*1000) % sheet.total + sheet.total) % sheet.total;
+  for (let i = 0; i < sheet.durs.length; i++){ if (ms < sheet.durs[i]) return i; ms -= sheet.durs[i]; }
+  return 0;
+}
 /* 香卓莉爾呼吸眨眼待機（2026-12-29 Joyce 核准試看）：12 格精靈圖，戰場待機用；
    攻擊 lunge／倒下／鏡影維持靜態圖，受擊改播受擊八格（見 XIANG_HIT）。
    載入失敗自動退回靜態。 */
-const XIANG_IDLE = { img:new Image(), ready:false, fw:448, fh:556, durs:[360,90,180,180,90,540,90,90,90,90,180,180] };
-XIANG_IDLE.img.onload=()=>{ XIANG_IDLE.ready=true; };
-XIANG_IDLE.img.src="assets/chandrelle-idle-sheet.png";
-function xiangIdleFrame(t){
-  const total=2160; let ms=((t*1000)%total+total)%total;
-  for(let i=0;i<XIANG_IDLE.durs.length;i++){ if(ms<XIANG_IDLE.durs[i]) return i; ms-=XIANG_IDLE.durs[i]; }
-  return 0;
-}
+const XIANG_IDLE = loadAnimSheet("assets/chandrelle-idle-sheet.png",
+  { fw:448, fh:556, durs:[360,90,180,180,90,540,90,90,90,90,180,180] });
 /* 香卓莉爾施法／走路（2026-12-30 Joyce 裁示實裝，先上 Space）：
    cast 八格出手播一次約 0.8 秒；walk 八格在波段間行進（G.mode==="walk"）循環，
    戰鬥中回呼吸待機。兩張 sheet 人物本體高與待機同級（cast 本體 560px／
    walk 本體 628px，待機 555px），縮放以本體高對齊顯示高 83px、腳底貼基準線，
    不是整格縮到 83px（舉杖格會把人物縮小）。載入失敗自動退回待機／靜態。 */
-const XIANG_CAST = { img:new Image(), ready:false, fw:492, fh:755, bodyH:560, footGap:10, dur:0.8 };
-XIANG_CAST.img.onload=()=>{ XIANG_CAST.ready=true; };
-XIANG_CAST.img.src="assets/chandrelle-cast-sheet.png";
-const XIANG_WALK = { img:new Image(), ready:false, fw:548, fh:648, bodyH:628, footGap:10, frameDur:0.11 };
-XIANG_WALK.img.onload=()=>{ XIANG_WALK.ready=true; };
-XIANG_WALK.img.src="assets/chandrelle-walk-sheet.png";
+const XIANG_CAST = loadAnimSheet("assets/chandrelle-cast-sheet.png",
+  { fw:492, fh:755, bodyH:560, footGap:10, dur:0.8 });
+const XIANG_WALK = loadAnimSheet("assets/chandrelle-walk-sheet.png",
+  { fw:548, fh:648, bodyH:628, footGap:10, frameDur:0.11 });
 /* 香卓莉爾受擊（2026-12-31 Joyce 裁示實裝，先上 Space）：4160×637、八格 520×637
    透明背景，本體高約 608px（後仰格 616–617）、腳底間距 10、置中，與 cast／walk
    同規格以本體高對齊顯示高 83px。實際扣血時播一次約 0.72 秒（每格 90ms），
    播完回呼吸待機；優先序受擊＞施法＞走路＞待機。載入失敗退回閃白靜態。 */
-const XIANG_HIT = { img:new Image(), ready:false, fw:520, fh:637, bodyH:608, footGap:10, dur:0.72 };
-XIANG_HIT.img.onload=()=>{ XIANG_HIT.ready=true; };
-XIANG_HIT.img.src="assets/chandrelle-hit-sheet.png";
-function drawXiangSheet(sheet, frame, cx, groundY, h){
+const XIANG_HIT = loadAnimSheet("assets/chandrelle-hit-sheet.png",
+  { fw:520, fh:637, bodyH:608, footGap:10, dur:0.72 });
+/* 古斯比琪／海茵潔呼吸眨眼＋走路（2026-12-31 Joyce 裁示實裝，先上 Space 不推版；
+   2027-01-02 WCT-051 換 Iris 呼吸修正版 v3／v9，Joyce 美術部確認都 OK 後實裝，
+   取代 v2／v8 腰部黑線接縫、魯特琴／長杖跟著拉伸版）：
+   舊版整圖上下位移、腳會浮起；修正版腳底錨定、身體逐列漸變位移無接縫、
+   道具剛性整體移動不拉伸、頭髮晚一格。sheet 為 6×4 共 24 格（gus
+   2334×2568、每格 389×642；hai 2502×2376、每格 417×594），每格 160ms、
+   一輪 3840ms；裝備頁 GIF 為同一序列的 21 格版（重複格併成 320ms：
+   眨眼／停頓格），幀時與 sheet 等效。
+   走路八格在波段間行進（frameDur 0.11 同香卓），顯示高照各自
+   HERO_SPRITE_H（gus 94／hai 92），以本體高縮放、腳底貼基準線
+   （不是整格縮到顯示高）。
+   本體高／腳底間距實測（去背後 alpha bbox，24 格全量）：gus 羽毛到腳底
+   632–633（f0 633、footGap 9、腳底列恆定 632，漂移 0px）、walk 677
+   （673–681、footGap 10）；hai 牧杖頂到腳底 578–582（f0 580、footGap 8、
+   腳底列恆定 585，漂移 0px）、walk 626（牧杖直立格，兜帽到腳底的顯示高
+   與靜態圖／呼吸一致、footGap 10）。
+   v3／v9 原圖帶實色底 #2D3746，已邊緣連通去背（sheet 由 GIF 逐格產生，
+   320ms 格展開成兩格；GIF 同步換透明底）；攻擊 lunge／倒下／受擊閃白
+   維持靜態圖，載入失敗自動退回靜態。 */
+const IDLE_DURS_24 = Array(24).fill(160);
+const HERO_ANIM = {
+  gus: {
+    idle: loadAnimSheet("assets/goodspeech-breathing-v3-sheet.png",
+      { fw:389, fh:642, cols:6, bodyH:633, footGap:9, durs:IDLE_DURS_24 }),
+    walk: loadAnimSheet("assets/goodspeech-walk-sheet.png",
+      { fw:392, fh:701, bodyH:677, footGap:10, frameDur:0.11 })
+  },
+  hai: {
+    idle: loadAnimSheet("assets/heintje-breathing-v9-sheet.png",
+      { fw:417, fh:594, cols:6, bodyH:580, footGap:8, durs:IDLE_DURS_24 }),
+    walk: loadAnimSheet("assets/heintje-walk-sheet.png",
+      { fw:572, fh:646, bodyH:626, footGap:10, frameDur:0.11 })
+  }
+};
+function drawHeroSheet(sheet, frame, cx, groundY, h){
   const s = h / sheet.bodyH;
   const dw = sheet.fw * s, dh = sheet.fh * s;
-  ctx.drawImage(sheet.img, frame * sheet.fw, 0, sheet.fw, sheet.fh,
+  const sx = sheet.cols ? (frame % sheet.cols) * sheet.fw : frame * sheet.fw;
+  const sy = sheet.cols ? Math.floor(frame / sheet.cols) * sheet.fh : 0;
+  ctx.drawImage(sheet.img, sx, sy, sheet.fw, sheet.fh,
     cx - dw/2, groundY - dh + sheet.footGap * s, dw, dh);
 }
 
@@ -6260,21 +6402,28 @@ function drawHeroSprite(u, x, groundY){
   }
   ctx.globalAlpha = baseAlpha;
   const isXiang = (u._spriteKey || u.defId) === "xiang" && u.alive && !REDUCED;
+  const anim = u.alive && !REDUCED ? HERO_ANIM[u._spriteKey || u.defId] : null; /* 古／海呼吸＋走路 */
   if (isXiang && u.hitT > 0 && XIANG_HIT.ready){
     /* 受擊：八格播一次，優先於施法／走路／待機與閃白；播完 hitT 歸零，
        施法未結束接著播施法，否則回呼吸待機 */
     const f = Math.min(7, Math.max(0, Math.floor((XIANG_HIT.dur - u.hitT) / XIANG_HIT.dur * 8)));
-    drawXiangSheet(XIANG_HIT, f, x, groundY, h);
+    drawHeroSheet(XIANG_HIT, f, x, groundY, h);
   } else if (isXiang && !flash && u.castT > 0 && XIANG_CAST.ready){
     /* 施法：八格播一次，不吃 lunge 位移（原地舉杖），播完 castT 歸零回待機 */
     const f = Math.min(7, Math.max(0, Math.floor((XIANG_CAST.dur - u.castT) / XIANG_CAST.dur * 8)));
-    drawXiangSheet(XIANG_CAST, f, x, groundY, h);
+    drawHeroSheet(XIANG_CAST, f, x, groundY, h);
   } else if (isXiang && !flash && G.mode === "walk" && XIANG_WALK.ready){
     /* 波段間行進：八格循環，腳步自帶起伏，不疊 bob 以免浮空 */
-    drawXiangSheet(XIANG_WALK, Math.floor(G.time / XIANG_WALK.frameDur) % 8, x, groundY, h);
+    drawHeroSheet(XIANG_WALK, Math.floor(G.time / XIANG_WALK.frameDur) % 8, x, groundY, h);
   } else if (isXiang && !flash && !(u.lungeT > 0) && !(u.mirror > 0) && XIANG_IDLE.ready){
     const iw = h * (XIANG_IDLE.fw / XIANG_IDLE.fh);
-    ctx.drawImage(XIANG_IDLE.img, xiangIdleFrame(G.time) * XIANG_IDLE.fw, 0, XIANG_IDLE.fw, XIANG_IDLE.fh, cx - iw/2, top, iw, h);
+    ctx.drawImage(XIANG_IDLE.img, idleFrame(XIANG_IDLE, G.time) * XIANG_IDLE.fw, 0, XIANG_IDLE.fw, XIANG_IDLE.fh, cx - iw/2, top, iw, h);
+  } else if (anim && !flash && G.mode === "walk" && anim.walk.ready){
+    /* 古／海波段間行進：八格循環同香卓，腳步自帶起伏，不疊 bob 以免浮空 */
+    drawHeroSheet(anim.walk, Math.floor(G.time / anim.walk.frameDur) % 8, x, groundY, h);
+  } else if (anim && !flash && !(u.lungeT > 0) && !(u.mirror > 0) && anim.idle.ready){
+    /* 古／海呼吸眨眼待機：本體高對齊顯示高、腳底貼基準線；營地 bob 同香卓待機 */
+    drawHeroSheet(anim.idle, idleFrame(anim.idle, G.time), x, groundY - bob, h);
   } else {
     ctx.drawImage(flash && rec.white ? rec.white : rec.img, cx - w/2, top, w, h);
   }
@@ -6698,9 +6847,9 @@ function enemyTipHTML(e){
     e._concentrating? "專注維持定身（不能施法）": "",
     e.enrageHero? "全力攻擊 " + e.enrageHero.name: ""].filter(Boolean).join("・");
   const shadowSkills = e.defId === "laetitia"
-    ? "長劍 1d8+1 及遠 2.7 秒・重斬 Smite 常駐 +1d4（每次命中 1d8+1+1d4）・聖療 1d8（3.6 秒，無冷卻無上限，隊友剩 20% 以下才放）"
+    ? "長劍 1d8+1 及遠 2.7 秒・重斬 Smite 常駐 +1d4（每次命中 1d8+1+1d4）・聖療 1d8（2.0 秒，無冷卻無上限，隊友剩 20% 以下才放）"
     : e.defId === "leofdag"
-    ? "釘頭槌 1d6 近身 2.2 秒・祝福術（4.2 秒，每場 1 次，受祝福者本人擲骰+1、不含護甲；只加本人，劉夫戴格未受祝福時他的治療不加）・治療輕傷 1d8（3.6 秒，冷卻 2）・治療中傷 2d8（4.6 秒，冷卻 4、每場 2 次）・人類定身術（4.6 秒，冷卻 5、每場 2 次，專注期間不能施法）"
+    ? "釘頭槌 1d6 近身 2.2 秒・祝福術（4.6 秒，每場 1 次，受祝福者本人擲骰+1、不含護甲；只加本人，劉夫戴格未受祝福時他的治療不加）・治療輕傷 1d8（4.2 秒，冷卻 2）・治療中傷 2d8（4.2 秒，冷卻 4、每場 2 次）・人類定身術（4.2 秒，冷卻 5、每場 2 次，專注期間不能施法）"
     : "";
   const ha = codexHpArmorText(e);
   const k = codexKills(e.defId);
@@ -6722,7 +6871,10 @@ function heroTipHTML(u){
     (u.bow? "・" + u.bow.name + " " + weaponDiceText(u.bow): "") +
     "・負重 " + loadOf(u) + "/" + loadCap(u) + "</span>" +
     (u.prone? "<br>" + '<span class="pt-sub">狀態：倒地（被狼撲倒，行動條退後一半，起身解除）</span>' : "") +
-    (u.held? "<br>" + '<span class="pt-sub">狀態：定身（人類定身術，無法行動，受到傷害解除）</span>' : "");
+    (u.held? "<br>" + '<span class="pt-sub">狀態：定身（人類定身術，無法行動，受到傷害解除）</span>' : "") +
+    (u.blessed? "<br>" + '<span class="pt-sub">狀態：祝福術（本人所有擲骰 +1，不含護甲，持續整場）</span>' : "") +
+    (u._magicWeapon? "<br>" + '<span class="pt-sub">狀態：魔化武器（牧羊長杖砍劈 +1d4，持續整場）</span>' : "") +
+    ((u._ongoingSpells || 0) > 0? "<br>" + '<span class="pt-sub">狀態：維持持續法術 ' + u._ongoingSpells + ' 個（施法擲骰 −' + u._ongoingSpells + '）</span>' : "");
 }
 function drawScene(){
   const zone = ZONES[G.zone];
@@ -6945,11 +7097,11 @@ function drawScene(){
     const hStagger = (u.slot % 3) * 20;
     if (u.alive && u.pending) drawPendingLabel(u, u.x, top - 22 - hStagger, "#ffd76e"); /* 準備中即顯示，不等行動條跑滿 */
     if (window.__atbHoverUnit === u && u.alive)
-      drawHoverName(u.x, top - ((u.netted || u.fear || u.mageArmor || u.cageTarget || u.prone || u.held) ? 72 : u.pending ? 42 : 24) - hStagger, u.name);
-    /* 破網絆住／恐懼／定身標記 */
-    if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget || u.prone || u.held)){
+      drawHoverName(u.x, top - ((u.netted || u.fear || u.mageArmor || u.cageTarget || u.prone || u.held || u.blessed || u._magicWeapon) ? 72 : u.pending ? 42 : 24) - hStagger, u.name);
+    /* 破網絆住／恐懼／定身／祝福／魔化武器標記 */
+    if (u.alive && (u.netted || u.fear || u.mageArmor || u.cageTarget || u.prone || u.held || u.blessed || u._magicWeapon)){
       ctx.font = "700 11px system-ui,'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign = "center";
-      const label = [u.held? "定身": "", u.prone? "倒地": "", u.netted? "🕸": "", u.fear? "😱": "", u.mageArmor? "🛡": "", u.cageTarget? "🔮": ""].filter(Boolean).join(" ");
+      const label = [u.held? "定身": "", u.prone? "倒地": "", u.blessed? "✨祝福（擲骰+1）": "", u._magicWeapon? "✨魔化武器（+1d4）": "", u.netted? "🕸": "", u.fear? "😱": "", u.mageArmor? "🛡": "", u.cageTarget? "🔮": ""].filter(Boolean).join(" ");
       ctx.fillStyle = "rgba(16,16,12,.65)";
       const lw = ctx.measureText(label).width + 12;
       ctx.fillRect(u.x - lw/2, top - 52 - hStagger, lw, 15);
@@ -7195,6 +7347,9 @@ function renderCharacter(){
   if (u.parryArmor) status.push("🤺 招架（下次受擊護甲 +1）");
   if (u.nextRollMod) status.push("🎲 下一次擲骰 " + (u.nextRollMod > 0? "+": "") + u.nextRollMod);
   if (u.cageTarget) status.push("🔮 維持力場監牢（不能施法）");
+  if (u.blessed) status.push("✨ 祝福術（本人所有擲骰 +1，不含護甲）");
+  if (u._magicWeapon) status.push("✨ 魔化武器（牧羊長杖砍劈 +1d4）");
+  if ((u._ongoingSpells || 0) > 0) status.push("✨ 維持持續法術 " + u._ongoingSpells + " 個（施法擲骰 −" + u._ongoingSpells + "）");
   ensureGear(u);
   const gear = [
     ["站位", "第 " + u.slot + " 格"],
@@ -7472,7 +7627,8 @@ function bagMoveOrSwap(u, fromIdx, targetPos, targetIdx, clickMove){
    CSS 高度＝--pd-eye × ratio，所以三人的眼睛→腳底顯示距離恆等、腳底同線。
    量測失敗（canvas 被擋等）用實測備援值，畫面不跳。 */
 const __pdEyeCache = {};
-const __pdEyeFallback = { gus:{ ratio:1.592, pad:0 }, xiang:{ ratio:1.399, pad:0 }, hai:{ ratio:1.508, pad:0.006 } };
+/* 備援值照裝備頁呼吸 GIF 首格實測（量測成功即以實測值覆蓋） */
+const __pdEyeFallback = { gus:{ ratio:1.6105, pad:0.0226 }, xiang:{ ratio:1.399, pad:0 }, hai:{ ratio:1.5369, pad:0.0207 } };
 function pdSetEyeVars(img, m){
   img.style.setProperty("--pd-ratio", m.ratio.toFixed(4));
   img.style.setProperty("--pd-pad", m.pad.toFixed(4));
@@ -7532,6 +7688,8 @@ function pdApplyEyeAlign(img, u){
   if (img.complete && img.naturalWidth) measure();
   else img.addEventListener("load", measure, { once:true });
 }
+/* 裝備頁全身圖：三人呼吸 GIF（載入失敗 onerror 退回靜態全身圖） */
+const PD_IDLE_GIF = { gus:"assets/goodspeech-breathing-v3.gif", xiang:"assets/chandrelle-idle.gif", hai:"assets/heintje-breathing-v9.gif" };
 function renderGear(){
   const el = $("charGear");
   if (!el) return;
@@ -7554,7 +7712,7 @@ function renderGear(){
       '<span class="gc-name">' + it.name + '</span></button>';
   };
   const worn = '<div class="paperdoll">' +
-    '<img class="pd-body" data-pd-body="1" src="' + (u.defId === "xiang" ? "assets/chandrelle-idle.gif" : u.sprite) + '" onerror="this.onerror=null;this.src=\'' + u.sprite + '\'" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false">' +
+    '<img class="pd-body" data-pd-body="1" src="' + (PD_IDLE_GIF[u.defId] || u.sprite) + '" onerror="this.onerror=null;this.src=\'' + u.sprite + '\'" alt="' + u.name + '（' + u.en + '）全身圖" draggable="false">' +
     slotCell("armor") + slotCell("melee") + slotCell("shield") + slotCell("bow") +
     (__gearSpeech ? '<div class="pd-speech" role="status">' + u.name + '：' + __gearSpeech.text + '</div>' : '') + '</div>' +
     '<div class="gear-row"><span class="slot">護甲</span><span class="it">' + armorOf(u) +
@@ -8811,11 +8969,25 @@ function syncControls(){
     G.mode === "camp" ? "休息中，選好場次就出發" :
     G.mode === "battle" ? "戰鬥中，戰術自動執行" :
     G.mode === "wipe" ? "救援隊趕路中……" : "前進中，尋找敵人";
-  const pct = Math.min(100, G.encountersInZone / BOSS_EVERY * 100);
-  $("progFill").style.width = pct + "%";
-  $("progRight").textContent = G.mode === "battle"
-    ? "本場：區域第 " + (G._curStage || G.encountersInZone) + " 場" + ((G._curStage || G.encountersInZone) >= BOSS_EVERY? "（首領）": "") + "｜本趟第 " + (G.run ? G.run.wave : 0) + " 場"
-    : "下一場：第 " + Math.min(BOSS_EVERY, G.encountersInZone + 1) + " 場" + (G.encountersInZone + 1 >= BOSS_EVERY? "（首領）": "") + "｜最遠到過第 " + (G.maxStage[G.zone] || 0) + " 場";
+  /* 進度顯示三件（Joyce 2026-12-28 核准）：第 X／總數場＋進度條數字、首領還剩 X 場、
+     本趟累計獎勵與餘額分開。X＝戰鬥中本場、其餘下一場；首領還剩含首領場本身。 */
+  const stagePos = (G.mode === "battle" || G.mode === "wipe")
+    ? Math.min(BOSS_EVERY, Math.max(1, G._curStage || G.encountersInZone || 1))
+    : Math.min(BOSS_EVERY, G.encountersInZone + 1);
+  $("progFill").style.width = (stagePos / BOSS_EVERY * 100) + "%";
+  $("progNum").textContent = (G.mode === "battle" || G.mode === "wipe" ? "本場第 " : "下一場第 ") +
+    stagePos + "／" + BOSS_EVERY + " 場" + (stagePos >= BOSS_EVERY ? "（首領）" : "");
+  $("progRight").textContent = (G.maxStage[G.zone] || 0) > 0 ? "最遠到過第 " + G.maxStage[G.zone] + " 場" : "";
+  $("bossLeft").textContent = stagePos >= BOSS_EVERY
+    ? (G.mode === "battle" ? "首領場進行中" : "下一場就是首領")
+    : "首領還剩 " + (BOSS_EVERY - stagePos + 1) + " 場（含首領場）";
+  const rr = (G.run && G.run.rewards) || { gold:0, stardust:0, exp:0 };
+  $("runRewards").textContent = "本趟累計：金幣 +" + rr.gold + "・斗篷草 +" + rr.stardust + "・暫時經驗 +" + rr.exp;
+  const hideProg = !!G._prologueActive; /* 序章進度看序章 HUD，區域進度與本趟累計不顯示 */
+  $("btProgress").style.display = hideProg ? "none" : "";
+  $("bossLeft").style.display = hideProg ? "none" : "";
+  $("runRewards").style.display = hideProg ? "none" : "";
+  $("statusWaveWrap").style.display = hideProg ? "none" : "";
   $("resGold").textContent = G.gold;
   $("resStar").textContent = G.stardust;
   const sw = $("statusWave"); if (sw) sw.textContent = G.run ? G.run.wave : 0;
@@ -8826,7 +8998,7 @@ $("btnGo").addEventListener("click", () => {
   if (G.mode !== "camp" || G.settleOpen) return; /* 結算卡顯示期間不出發（DW175-002） */
   if (!G.prologueDone && typeof window.__startPrologue === "function"){ window.__startPrologue(); return; } /* v0.3.0：完成或跳過序章才解鎖低語霧林 */
   if (G._campfireTalk){ G._campfireTalk = null; renderCampfireTalk(); } /* WCT-034：手動出發視同看完，不留舊檢討 */
-  if (!G.runActive){ G.run.wave = 0; G.run.bestWave = 0; G.barghestKilledThisRun = false; }
+  if (!G.runActive){ G.run.wave = 0; G.run.bestWave = 0; G.barghestKilledThisRun = false; resetRunRewards(); }
   G.runActive = true; G._autoCamped = false;
 syncPartyPositions();
 G.party.forEach(u => { u.alive = true; u.hp = u.maxHp; u.gauge = 0; u.pending = null;});
@@ -8851,8 +9023,8 @@ function frame(now){
   try {
     const rawDt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
-    if (G.paused) _acc = 0; /* 暫停期間不累積步進，恢復時不會一次跳一大段 */
-    if (!G.paused && G.mode !== "wipe" && !G.settleOpen){
+    if (G.paused || window.__titleMenuOpen) _acc = 0; /* 暫停／標題主畫面期間不累積步進，恢復時不會一次跳一大段 */
+    if (!G.paused && !window.__titleMenuOpen && G.mode !== "wipe" && !G.settleOpen){ /* 主畫面開啟時戰鬥凍結，「繼續遊戲」回原狀態 */
       /* 固定步進：倍速只改步數、不改判定順序，1x 與 8x 同節奏同結果、不漏算（rawDt 上限 0.05，步數上限隨倍速放大，掉幀也不丟步） */
       _acc += rawDt * G.speed;
       const step = 1 / 60;
@@ -8915,7 +9087,7 @@ _safeRender("戰術", renderTactics); _safeRender("強化", renderUpgrades); _sa
 _safeRender("區域", renderZoneTabs); _safeRender("隊伍卡", renderPartyCards); _safeRender("統計", renderStats);
 _safeRender("控制列", syncControls); _safeRender("技能樹", renderSkillTree); _safeRender("人物詳細", renderCharacter);
 log("🏕 歡迎來到營地，總監。白斗篷旅團（" + GAME_VERSION + "）：<b>古斯比琪 Goodspeech</b>（吟遊詩人 HP18）、<b>香卓莉爾 Chandrelle</b>（法師 HP13）、<b>海茵潔 Heintje</b>（草藥師 HP18），三人護甲 0。", "sys");
-log("🎲 規則：2d6 三段判定（10+／7–9／6−，6− 給斗篷草 +1）；我方 6 格・敵方 8 格，距離＝我方格＋敵方格−1（打不到後排就先清前排拉近距離）（觸及1／近身2／及遠3／短程5／遠程不限）；每個 move 本身有速度（武器依距離：觸及2.0／近身2.2／及遠2.7／短程3.4／遠程3.8 秒，奧術4.2／施法4.6／藥草3.6／藥水・解毒2.4，敏捷每點 −4% 上限 ±12%），選定後跑完整條、到頂出手重查目標；敵人速度個體抖動 ±15%、起跑錯開。敵人攻擊由被打者擲面對危險，保衛排在戰術反應區（前面擋後面）。", "sys");
+log("🎲 規則：2d6 三段判定（10+／7–9／6−，6− 給斗篷草 +1）；我方 6 格・敵方 8 格，距離＝我方格＋敵方格−1（打不到後排就先清前排拉近距離）（觸及1／近身2／及遠3／短程5／遠程不限）；每個 move 本身有速度（武器依距離：觸及2.0／近身2.2／及遠2.7／短程3.4／遠程3.8 秒，奧術4.2／施法4.2／持續法術4.6／藥草5.2／聖療2.0（觸及）／藥水・解毒2.4，敏捷每點 −4% 上限 ±12%），選定後跑完整條、到頂出手重查目標；敵人速度個體抖動 ±15%、起跑錯開。敵人攻擊由被打者擲面對危險，保衛排在戰術反應區（前面擋後面）。", "sys");
 log("🌲 本關：<b>低語霧林</b>——林緣→霧林深處→座狼獸穴，犬魔盤踞最深處。打怪給經驗（回營入池，Lv.2＝2,000），出發可自由選到過的場次。", "sys");
 log("🧭 <b>踏上危險旅途</b>：出發時領路人／斥候／軍需官各擲 2d6＋睿智一次，整趟有效（回營後下一趟重擲）——領路人決定本趟每一場的行動條起跑、斥候決定本趟每一場開場誰先立即行動、軍需官決定口糧消耗（整趟只耗一次）與每場戰後的治療分級（10+ 全員各回復 1d6、7–9 只回復血量比例最低者（目前 HP ÷ 最大 HP 最低）、6− 不回復）並可能採集藥草給海茵潔。口糧每人上限 5 份（起始 5/5），回營 1 金/份買滿；職責在「隊伍 → 站位」指派（預設香領路人・古斥候・海軍需官）。", "sys");
 log("🎒 <b>負重</b>：上限＝職業基底（香卓莉爾 7、古斯比琪／海茵潔 9）＋力量修正，物品各有重量；已裝備＋背包中屬於她的物品計入，超重所有 move 速度 +10%。掉落進背包由負重最輕者攜帶，營地「戰利品」可賣出（約半價）。", "sys");
@@ -9023,7 +9195,7 @@ altar: { hp:G.altar.hp, atk:G.altar.atk, xp:G.altar.xp, shards:G.altar.shards },
 bonds: JSON.parse(JSON.stringify(G.bonds)),
 inventory: Object.assign({}, G.inventory),
 maxStage: G.maxStage.slice(),
-run: { wave:G.run.wave, bestWave:G.run.bestWave, campSupplies:{ atk:G.supplies.atk, hp:G.supplies.hp, spd:G.supplies.spd }, runActive:G.runActive },
+run: { wave:G.run.wave, bestWave:G.run.bestWave, rewards:Object.assign({ gold:0, stardust:0, exp:0 }, G.run.rewards), campSupplies:{ atk:G.supplies.atk, hp:G.supplies.hp, spd:G.supplies.spd }, runActive:G.runActive },
 waveStartSnapshot: G.snapshot,
 settings: { speed:G.speed, muted:G.settings.muted, volume:(typeof G.settings.volume === "number" ? G.settings.volume : 1), autoRetry:G.settings.autoRetry, autoCampOnDeath:G.settings.autoCampOnDeath, debugOn:!!window.__debugSession, debugGod:!!G.settings.debugGod, debugNext:(Array.isArray(G.settings.debugNext) ? G.settings.debugNext.slice(0, 8) : null), debugNextElite:!!G.settings.debugNextElite, debugNextSlots:(Array.isArray(G.settings.debugNextSlots) ? G.settings.debugNextSlots.slice(0, 8) : null), debugScenario:_dbgScenario, debugLockOrder:!!_dbgLockOrder, debugSeed:{ locked:!!_dbgSeedLocked, value:_dbgSeedValue, state:_dbgSeedState >>> 0, count:_dbgSeedCount } },
 optimizer: { backup:G.optimizer.backup, dirtyByHero:G.optimizer.dirtyByHero },
@@ -9083,6 +9255,9 @@ function applySave(d){
     if (d.run.campSupplies) ["atk","hp","spd"].forEach(k => { G.supplies[k] = Math.max(0, Math.min(3, num(d.run.campSupplies[k], 0))); });
     G.run.wave = Math.max(0, num(d.run.wave, 0));
     G.run.bestWave = Math.max(0, num(d.run.bestWave, 0));
+    G.run.rewards = { gold:Math.max(0, num(d.run.rewards && d.run.rewards.gold, 0)),
+      stardust:Math.max(0, num(d.run.rewards && d.run.rewards.stardust, 0)),
+      exp:Math.max(0, num(d.run.rewards && d.run.rewards.exp, 0)) }; /* 舊存檔無本趟累計欄位＝0 */
     G.healCharges = Math.max(0, Math.min(3, num(d.run.healCharges, 0)));
     G.healPurchases = Math.max(0, num(d.run.healPurchasesThisRun, 0));
     G.runActive = !!d.run.runActive;
@@ -9449,7 +9624,7 @@ function _resetInPlace(autoStart){
     G.formation = ["gus", "hai", null, "xiang", null, null];
     G.stats = { dmgDealt:0, dmgTaken:0, healed:0, goldEarned:0, starsEarned:0, bestZone:0 };
     G.wipeInfo = null; G.altar = { hp:0, atk:0, xp:0, shards:0 }; G.supplies = { atk:0, hp:0, spd:0 };
-    G.healCharges = 0; G.healPurchases = 0; G.run = { wave:0, bestWave:0 }; G.runActive = false;
+    G.healCharges = 0; G.healPurchases = 0; G.run = { wave:0, bestWave:0, rewards:{ gold:0, stardust:0, exp:0 } }; G.runActive = false;
     G.bestWaveAll = 0; G.barghestKills = 0; G.barghestKilledThisRun = false;
     G.codex = {}; G._tagSeq = {}; G.prologueDone = false; G.prologueXpGranted = false; G._prologueActive = false; G.notebookTerms = {};
     G.settings.debugOn = !!window.__debugSession; G.settings.debugGod = false; G.settings.debugNext = null; G.settings.debugNextElite = false; G.settings.debugNextSlots = null;
@@ -10035,7 +10210,8 @@ function renderDebug(){
     '<button class="btn small" type="button" data-dbg="skipWalk">⏩ 跳過走路立刻遇敵</button>' +
     '<button class="btn small" type="button" data-dbg="enemies1hp">敵人全員剩 1 血</button>' +
     '<button class="btn small" type="button" data-dbg="armorTest">🧪 WCT-039 護甲自動測試</button>' +
-    '<button class="btn small" type="button" data-dbg="shadowbaneTest">🧪 WCT-040～042 滅影者自動測試</button></div>' +
+    '<button class="btn small" type="button" data-dbg="shadowbaneTest">🧪 WCT-040～042 滅影者自動測試</button>' +
+    '<button class="btn small" type="button" data-dbg="guestMoveTest">🧪 客座三人 move 自動測試</button></div>' +
     '<p class="dbg-note">強制被逼入近戰（驗 WCT-015）：戰鬥中把弓手移到敵方第 1 格、最前排英雄移到我方第 1 格（距離 1），弓手下一次行動必跳「被逼入近戰！」浮字；場上沒弓手會生成一隻。不在戰鬥中按，會先排入下一場三隻弓手。</p></div>' +
 
     '<div class="dbg-group"><h3>三人經驗／金幣／斗篷草／補給</h3>' +
@@ -10198,12 +10374,12 @@ function dbgShadowbaneSelfTest(){
     /* WCT-042 祝福口徑結案（只加本人；不改程式，只驗證） */
     lae.hp = 10; leo.blessed = true; lae.blessed = false;
     m = mark();
-    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.6,
+    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.2,
       useKey:"_modHealUses", maxUses:2, cdField:"_modHealCd", cdLen:4 });
     checkLog("WCT-042 施法者受祝福時治療中傷 +1", since(m), "+祝福1=");
     lae.hp = 10; leo.blessed = false; lae.blessed = true;
     m = mark();
-    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.6,
+    executeEnemyAction(leo, { kind:"shadowHeal", target:lae, label:"治療中傷", spell:"治療中傷", dice:2, time:4.2,
       useKey:"_modHealUses", maxUses:2, cdField:"_modHealCd", cdLen:4 });
     check("WCT-042 祝福在莉蒂西雅身上時劉夫戴格治療不加（結案口徑：只加本人、非 bug）",
       since(m).indexOf("+祝福1=") >= 0, false);
@@ -10224,6 +10400,112 @@ function dbgShadowbaneSelfTest(){
   return { pass, fail, lines };
 }
 window.__wct040Test = dbgShadowbaneSelfTest;
+/* 客座三人 move 自動測試（Joyce 2027-01-02 裁示：祝福給赫曼、魔化武器給自己）：
+   蘿絲瑪莉優先序 祝福術（開場給赫曼、他本人擲骰 +1）＞治療輕傷 1d8/4.2 秒
+   （隊友 <65%）＞魔化武器給自己牧羊長杖（+1d4）＞砍劈；持續法術代價施法
+   各 −1。卡林藥膏治療 1d8/5.2 秒、每場 2 次、隊友 <50%。赫曼強力擊退
+   一格（首領不可退）。暫存隊伍／敵人／統計，跑完還原，不污染進度。 */
+function dbgGuestMoveSelfTest(){
+  dbgSetScenario("GUEST-MOVE");
+  const lines = []; let pass = 0, fail = 0;
+  const check = (name, got, want) => { const ok = got === want; if (ok) pass++; else fail++;
+    lines.push((ok ? "✅ " : "❌ ") + name + "：預期 " + want + "，實際 " + got); };
+  const checkLog = (name, text, needle) => { const ok = text.indexOf(needle) >= 0; if (ok) pass++; else fail++;
+    lines.push((ok ? "✅ " : "❌ ") + name + "：紀錄" + (ok ? "含「" : "缺「") + needle + "」"); };
+  const savedParty = G.party, savedEnemies = G.enemies, savedSummons = G.summons;
+  const savedStats = Object.assign({}, G.stats), savedStardust = G.stardust;
+  const mark = () => logEntries.length;
+  const since = (m) => logEntries.slice(m).join("\n");
+  try {
+    const guests = GUEST_DEF.map(d => { const u = makeUnit(d); u.guest = true; refreshMax(u); u.hp = u.maxHp; ensureTacticsSplit(u); return u; });
+    const rosemary = guests[0], carlin = guests[1], hermann = guests[2];
+    rosemary.reactions = [{ cond:"always", cond2:"none", skill:"defend", target:"anyAlly", on:true }];
+    hermann.reactions = [{ cond:"always", cond2:"none", skill:"defend", target:"anyAlly", on:true }];
+    hermann.slot = 1; carlin.slot = 2; rosemary.slot = 4;
+    G.party = [hermann, carlin, rosemary];
+    G.party.forEach(u => { u.x = heroSlotX(u.slot); u._skillUses = {}; clearBattleState(u); });
+    const foes = [1, 2, 3].map(slot => { const e = makeEnemy("g135SlingSword", { slot }); e.hp = 999; e.maxHp = 999; e.x = enemySlotX(slot); return e; });
+    G.enemies = foes; G.summons = [];
+    /* 蘿絲瑪莉：開場先祝福赫曼 */
+    let p = chooseHeroAction(rosemary);
+    check("蘿絲瑪莉開場選招", p && p.skill + "/" + p.target, "bless/allyHermann");
+    let m = mark(); executeMove(rosemary, p);
+    check("赫曼受祝福", hermann.blessed, true);
+    check("蘿絲瑪莉持續法術數（祝福後）", rosemary._ongoingSpells, 1);
+    checkLog("祝福術紀錄", since(m), "祝福術");
+    checkLog("祝福術紀錄寫明只加本人", since(m), "只加本人");
+    /* 沒人需治療 → 魔化武器給自己，施法含祝福代價 −1 */
+    p = chooseHeroAction(rosemary);
+    check("祝福後選招（無人低血）", p && p.skill + "/" + p.target, "magicWeapon/self");
+    m = mark(); executeMove(rosemary, p);
+    check("魔化武器生效", rosemary._magicWeapon, true);
+    check("蘿絲瑪莉持續法術數（魔化後）", rosemary._ongoingSpells, 2);
+    checkLog("魔化武器紀錄", since(m), "魔化武器");
+    checkLog("魔化武器施法含持續代價 −1", since(m), "持續法術代價：施法 −1");
+    /* 隊友 <65% → 治療輕傷 1d8，施法代價合計 −2 */
+    hermann.hp = Math.floor(hermann.maxHp * 0.6);
+    p = chooseHeroAction(rosemary);
+    check("隊友 60% 時選招", p && p.skill, "divineHeal");
+    check("治療輕傷速度", SKILLS.divineHeal.time, 4.2);
+    m = mark(); executeMove(rosemary, p);
+    checkLog("治療輕傷紀錄", since(m), "治療輕傷");
+    checkLog("治療輕傷 1d8 算術", since(m), "1d8=");
+    checkLog("治療輕傷施法代價合計 −2", since(m), "持續法術代價：施法 −2");
+    /* 卡林：隊友 60% 不用藥膏，<50% 才用，每場 2 次 */
+    p = chooseHeroAction(carlin);
+    check("卡林隊友 60% 時選招（不用藥膏）", p && p.skill, "hackLongstaff");
+    hermann.hp = Math.floor(hermann.maxHp * 0.4);
+    p = chooseHeroAction(carlin);
+    check("卡林隊友 40% 時選招", p && p.skill + "/" + p.target, "salve/lowestAlly");
+    check("藥膏治療速度", SKILLS.salve.time, 5.2);
+    check("祝福術速度（持續法術）", SKILLS.bless.time, 4.6);
+    check("魔化武器速度（持續法術）", SKILLS.magicWeapon.time, 4.6);
+    check("魔法飛彈速度（一般法術）", SKILLS.missile.time, 4.2);
+    check("治療藥草速度", SKILLS.herb.time, 5.2);
+    m = mark(); executeMove(carlin, p);
+    checkLog("藥膏治療紀錄", since(m), "藥膏治療");
+    checkLog("藥膏 1d8 算術", since(m), "1d8=");
+    hermann.hp = Math.floor(hermann.maxHp * 0.4);
+    p = chooseHeroAction(carlin); executeMove(carlin, p);
+    check("藥膏本場已用次數", skillUsesOf(carlin, "salve"), 2);
+    hermann.hp = Math.floor(hermann.maxHp * 0.4);
+    p = chooseHeroAction(carlin);
+    check("藥膏用完後選招", p && p.skill, "hackLongstaff");
+    /* 赫曼：受祝福砍劈（擲骰／傷害 +1）＋強力擊退（後格有人不可退、空格才退） */
+    hermann.hp = hermann.maxHp;
+    p = chooseHeroAction(hermann);
+    check("赫曼選招", p && p.skill, "hackHammer");
+    const frontBefore = foes[0];
+    m = mark(); executeMove(hermann, p);
+    checkLog("赫曼砍劈含祝福擲骰 +1", since(m), "含祝福 +1");
+    checkLog("赫曼傷害含祝福 +1", since(m), "+祝福1");
+    check("後格有人時強力不退（格位已滿）", frontBefore.slot, 1);
+    G.enemies = [frontBefore]; /* 只剩一隻、後格是空格 */
+    p = chooseHeroAction(hermann);
+    m = mark(); executeMove(hermann, p);
+    checkLog("強力擊退紀錄", since(m), "強力擊退");
+    check("被擊退者退到第 2 格", frontBefore.slot, 2);
+    /* 首領不可退 */
+    const boss = makeEnemy("g135SlingSword", { slot:1 }); boss.boss = true; boss.hp = 999; boss.maxHp = 999;
+    G.enemies = [boss, foes[1]]; foes[1].slot = 2;
+    check("首領強力不可退", forcefulKnockback(hermann, boss), false);
+    check("首領站位不動", boss.slot, 1);
+    /* 蘿絲瑪莉魔化長杖砍劈 +1d4 */
+    G.enemies = foes; foes.forEach((e, i) => { e.slot = i + 1; e.tx = enemySlotX(e.slot); });
+    rosemary.slot = 2;
+    m = mark();
+    executeMove(rosemary, { skill:"hackLongstaff", target:"frontEnemy", ruleIdx:3, rule:rosemary.tactics[3] });
+    checkLog("魔化武器砍劈 +1d4 算術", since(m), "魔化武器1d4=");
+  } finally {
+    G.party = savedParty; G.enemies = savedEnemies; G.summons = savedSummons;
+    Object.assign(G.stats, savedStats); G.stardust = savedStardust;
+  }
+  dbgLog("🧪 客座三人 move 自動測試：祝福給赫曼／魔化武器給自己／治療輕傷／藥膏治療／強力擊退，" + pass + " 通過、" + fail + " 失敗。", fail ? "bad" : "good");
+  lines.forEach(l => dbgLog(l, l.indexOf("✅") === 0 ? "good" : "bad"));
+  return { pass, fail, lines };
+}
+window.__guestMoveTest = dbgGuestMoveSelfTest;
+
 function dbgSetCodex(key, n){
   const c = codexEntry(key);
   c.seen = n > 0 ? true : c.seen;
@@ -10377,6 +10659,8 @@ $("debugPanel").addEventListener("click", (ev) => {
     dbgArmorSelfTest();
   } else if (act === "shadowbaneTest"){
     dbgShadowbaneSelfTest();
+  } else if (act === "guestMoveTest"){
+    dbgGuestMoveSelfTest();
   } else if (act === "queueSlots"){
     dbgQueueSlots();
   } else if (act === "queueClear"){
@@ -10640,8 +10924,12 @@ $("btnManualLoad").addEventListener("click", () => {
   log("📂 已讀檔，回到存檔時的進度——在營地按「出發冒險」接著玩。", "sys");
 });
 $("btnGoTitle").addEventListener("click", () => {
-  saveGame(); /* 回主畫面前先存檔；重新載入即回到標題主畫面，進度保留 */
-  location.reload();
+  saveGame(); /* 回主畫面前先存檔，進度保留；先存再開主選單（主選單期間自動存檔暫停） */
+  /* 就地顯示標題主畫面，不靠 location.reload()——部分環境 reload 沒有作用，
+     按了毫無反應（Joyce 2027-01-01 回報；重置進度 v0.2.7 已改就地，這顆漏改）。
+     主選單開啟期間主迴圈凍結（frame 把關），按「繼續遊戲」回到原狀態。 */
+  if (typeof window.__showTitleScreen === "function") window.__showTitleScreen();
+  else location.reload();
 });
 
 /* v0.3.2：治療藥水手動按鈕拿掉（Joyce 2026-12-27）——回營就補血，
@@ -10681,7 +10969,7 @@ $("btnBossOk").addEventListener("click", () => {
   const needCamp = G._bossCampPending, needJourney = G._bossJourneyPending;
   G._bossJourneyPending = false; G._bossCampPending = false;
   if (needCamp && (G.mode === "walk" || G.mode === "battle")){ log("🏕 首領戰有隊員倒下：結算後自動回營休整。", "sys"); returnToCamp(true); }
-  else if (needJourney && G.mode === "walk") beginJourney();
+  else if (needJourney && G.mode === "walk"){ G.runActive = true; resetRunRewards(); beginJourney(); } /* 首領結算後繼續冒險＝新的一趟，本趟累計歸零重計 */
   syncControls();
 });
 $("btnBossCamp").addEventListener("click", () => {
@@ -10801,9 +11089,9 @@ setInterval(() => {
    序章《崖上的白斗篷》（v0.3.0 第一批；v0.3.2 對話與教學改版，Joyce 2026-12-27）
    新遊戲先進序章（可跳過、設定可重玩），完成或跳過解鎖低語霧林；
    經驗比照 Pathfinder 單體實算（2026-12-31 Joyce 裁示，拿掉固定 600）：
-   狼群 400×18＝7200÷5＝1440、哥布林 135×22＝2970÷6＝495、
-   滅影者 400×2＝800÷5＝160；古斯比琪／香卓莉爾各 2095（入池即 Lv.2）、
-   海茵潔只得 495。
+   狼群 400×18＝7200÷5＝1440、哥布林分階 135×19＋200×2＋600＝3565÷6＝594
+   （小數捨去）、滅影者 400×2＝800÷5＝160；古斯比琪／香卓莉爾各 2194
+   （入池即 Lv.2）、海茵潔只得 594。
    只發一次，跳過不發、重玩完成可領，不給貨幣。
    古斯比琪、香卓莉爾可操控，蘿絲瑪莉、卡林、赫曼
    客座友軍固定戰術無操縱權，海茵潔嚮導支援不佔格。
@@ -11343,7 +11631,7 @@ const DIALOGUES = {
     ["xiang", "「當然不是。慢慢來，我們有的是時間。」"],
     ["narrator", "三人站在[[低語霧林]]的入口，霧氣在林間緩緩流動。"],
     ["narrator", "[[白斗篷旅團]]的故事，從這裡正式開始。"],
-    { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。經驗比照 Pathfinder 單體實算（只發一次，結束後入池）：狼群 7200÷5＝1440、哥布林 2970÷6＝495、滅影者 800÷5＝160，古斯比琪、香卓莉爾各得 2095（入池即升 Lv.2），海茵潔只得哥布林場 495；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
+    { sys:"序章完成：低語霧林已解鎖，海茵潔正式入隊。經驗比照 Pathfinder 單體實算（只發一次，結束後入池）：狼群 7200÷5＝1440、哥布林分階 3565÷6＝594、滅影者 800÷5＝160，古斯比琪、香卓莉爾各得 2194（入池即升 Lv.2），海茵潔只得哥布林場 594；之後可在「隊伍」調整三人站位與戰術，序章可從設定重玩、不給貨幣。" }
   ]}
 };
 const NOTEBOOK_TERMS = [
@@ -11538,34 +11826,45 @@ const XIANG_PRESETS = {
    哥布林四波 3/5/7/7 共 22 隻，盾矛指揮在第四波；滅影者兩波（擊倒、救起再戰，
    機制上是同一場擊倒兩次，波次顯示照兩波計）。三場合計十波，對話九段不動。
    惡狼 CR 1 每隻 400，18 隻全算（含溝通退走的最後一隻，溝通退走照 D&D 獎勵 EXP），
-   五人平分 7200÷5＝1440；哥布林 CR 1/3 每隻 135，22 隻＝2970，六人平分（含海茵潔）
-   2970÷6＝495；滅影者兩人各 2 級玩家職業、CR 1 每人 400，800÷5＝160。
-   古斯比琪／香卓莉爾三場都在各得 2095，入池即升 Lv.2（門檻 2000）、第一章開始
-   就是 Lv.2；海茵潔村子才跟上、只在哥布林場同行，只得 495、不補齊。
+   五人平分 7200÷5＝1440；哥布林照波次組成階級實算（2027-01-02 Joyce 裁示分階）：
+   一般 CR 1/3 每隻 135×19 隻＋披甲 CR 1/2 每隻 200×2 隻＋盾矛指揮 CR 2 每隻
+   600×1 隻＝3565，六人平分（含海茵潔）3565÷6＝594.16…小數捨去，每人 594；
+   滅影者兩人各 2 級玩家職業、CR 1 每人 400，800÷5＝160。
+   古斯比琪／香卓莉爾三場都在各得 2194（1440＋594＋160），入池即升 Lv.2
+   （門檻 2000）、第一章開始就是 Lv.2；海茵潔村子才跟上、只在哥布林場同行，
+   只得 594、不補齊。
    平分人數含客座三人，入池只給主角；只發一次、跳過不發、重玩完成才領，
    完成序章後一次入池。 */
 const PROLOGUE_XP = {
   wolves:{ unit:"惡狼", cr:"CR 1", per:400, count:18, party:5, recipients:["gus","xiang"],
     note:"含溝通退走的最後一隻，溝通退走照樣獎勵經驗" },
-  goblins:{ unit:"哥布林", cr:"CR 1/3", per:135, count:22, party:6, recipients:["gus","xiang","hai"],
+  goblins:{ unit:"哥布林", cr:"照階級分階實算", party:6, recipients:["gus","xiang","hai"],
+    tiers:[ { label:"一般 CR 1/3", per:135, count:19 },
+            { label:"披甲 CR 1/2", per:200, count:2 },
+            { label:"盾矛指揮 CR 2", per:600, count:1 } ],
     note:"海茵潔嚮導同行，六人平分" },
   shadow:{ unit:"滅影者", cr:"CR 1（兩人各 2 級玩家職業）", per:400, count:2, party:5, recipients:["gus","xiang"],
     note:"擊倒撤退照樣給經驗" }
 };
 const PROLOGUE_XP_NAMES = { gus:"古斯比琪", xiang:"香卓莉爾", hai:"海茵潔" };
-function prologueXpShare(id){ const x = PROLOGUE_XP[id]; return x ? Math.floor(x.per * x.count / x.party) : 0; }
+function prologueXpTotal(x){ return x.tiers ? x.tiers.reduce((a, t) => a + t.per * t.count, 0) : x.per * x.count; }
+function prologueXpShare(id){ const x = PROLOGUE_XP[id]; return x ? Math.floor(prologueXpTotal(x) / x.party) : 0; }
 function prologueXpTotals(){ const t = { gus:0, xiang:0, hai:0 };
   Object.keys(PROLOGUE_XP).forEach(id => { const share = prologueXpShare(id);
     PROLOGUE_XP[id].recipients.forEach(h => { t[h] += share; }); }); return t; }
 /* 各場結算算術：逐隻單價×隻數＝總額，平分人數與捨去寫明 */
 function prologueXpText(id){ const x = PROLOGUE_XP[id]; if (!x) return "";
-  const total = x.per * x.count, exact = total / x.party, share = prologueXpShare(id);
-  return x.unit + " " + x.cr + "、每隻經驗 " + x.per + " × " + x.count + " 隻（" + x.note + "）＝" + total +
-    "，" + x.party + " 人平分 " + total + "÷" + x.party + "＝" +
-    (Number.isInteger(exact) ? exact : exact + "，小數捨去") + "，每人 +" + share; }
+  const total = prologueXpTotal(x), exact = total / x.party, share = prologueXpShare(id);
+  const detail = x.tiers
+    ? x.unit + "經驗" + x.cr + "：" + x.tiers.map(t => t.label + " 每隻 " + t.per + "×" + t.count + " 隻").join("＋") +
+      "＝" + total + "（" + x.note + "）"
+    : x.unit + " " + x.cr + "、每隻經驗 " + x.per + " × " + x.count + " 隻（" + x.note + "）＝" + total;
+  return detail + "，" + x.party + " 人平分 " + total + "÷" + x.party + "＝" +
+    (Number.isInteger(exact) ? exact : exact.toFixed(2) + "…，小數捨去") + "，每人 +" + share; }
 function prologueXpSummary(){ const t = prologueXpTotals();
-  return "狼群 7200÷5＝" + prologueXpShare("wolves") + "＋哥布林 2970÷6＝" + prologueXpShare("goblins") +
-    "＋滅影者 800÷5＝" + prologueXpShare("shadow") +
+  return "狼群 " + prologueXpTotal(PROLOGUE_XP.wolves) + "÷5＝" + prologueXpShare("wolves") +
+    "＋哥布林 " + prologueXpTotal(PROLOGUE_XP.goblins) + "÷6＝" + prologueXpShare("goblins") +
+    "＋滅影者 " + prologueXpTotal(PROLOGUE_XP.shadow) + "÷5＝" + prologueXpShare("shadow") +
     "，古斯比琪、香卓莉爾各得經驗 " + t.gus + "；海茵潔只在哥布林場同行，得經驗 " + t.hai + "（不補齊）"; }
 window.__prologueXp = { spec:PROLOGUE_XP, share:prologueXpShare, text:prologueXpText, totals:prologueXpTotals };
 /* 十波組成驗證表：狼／哥布林隻數直接由 BATTLES.waves 推導（改波次自動跟上），
@@ -11685,10 +11984,10 @@ function renderAll(){
     .forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch(e){} } });
   const st = $id("prologueState");
   if (st) st.textContent = G.prologueXpGranted
-    ? "序章經驗獎勵已領（比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
+    ? "序章經驗獎勵已領（比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2194，海茵潔只得哥布林場 594，只發一次）：低語霧林已解鎖。重玩不重複給經驗、不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
     : G.prologueDone
-    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章（三場共十波），經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
-    : "新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2095（第一章開始即 Lv.2），海茵潔只得哥布林場 495（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。";
+    ? "序章已跳過或完成：低語霧林已解鎖。經驗獎勵尚未領——重玩並完成序章（三場共十波），經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2194，海茵潔只得哥布林場 594（只發一次）；不給貨幣，結束後原進度原樣接回。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。"
+    : "新遊戲先進序章：五人團的過去、三場教學戰鬥共十波（狼群四波 2／4／6／6 隻、哥布林四波 3／5／7／7 隻、滅影者兩波擊倒救起再戰）。完成後經驗比照 Pathfinder 單體實算：古斯比琪、香卓莉爾各得 2194（第一章開始即 Lv.2），海茵潔只得哥布林場 594（只發一次；跳過不發，重玩完成可領），完成或跳過都解鎖低語霧林；不給貨幣。特莎、安布盧斯、朱斯汀、魯易、莉蒂西雅、劉夫戴格等立繪待補，對話中只以名字牌標示。";
 }
 function startPrologue(){
   if (P.active) return;
@@ -11733,7 +12032,7 @@ function finishPrologue(skipped){
   G.prologueDone = true;
   hud(null);
   log(skipped
-    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。" + (G.prologueXpGranted ? "序章可從設定重玩。" : "這次跳過不發經驗獎勵；之後從設定重玩並完成，經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2095，海茵潔只得哥布林場 495（只發一次）。")
+    ? "📖 已跳過序章《崖上的白斗篷》：低語霧林解鎖。" + (G.prologueXpGranted ? "序章可從設定重玩。" : "這次跳過不發經驗獎勵；之後從設定重玩並完成，經驗比照 Pathfinder 單體實算，古斯比琪、香卓莉爾各得 2194，海茵潔只得哥布林場 594（只發一次）。")
     : "📖 序章《崖上的白斗篷》完成：三人成團，低語霧林解鎖！在營地按「出發冒險」正式出發。", "good");
   renderAll();
   if (typeof saveGame === "function") saveGame();
@@ -11970,7 +12269,7 @@ function resetPartyForBattle(full){
   if (carlin && P.battle === "wolves" && carlin._spriteKey === "carlinBear"){
     carlin._spriteKey = null; carlin._spriteH = null;
     carlin.weapon = { kind:"weapon", slot:"melee", name:"橡木長杖", range:"close", dmgDie:6, twoHanded:true, weight:1, price:10 };
-    carlin.tactics = [{ cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true }];
+    carlin.tactics = [{ cond:"allyLow50", cond2:"skillUsedLt2", skill:"salve", target:"lowestAlly", on:true}, { cond:"always", cond2:"none", skill:"hackLongstaff", target:"frontEnemy", on:true }];
     carlin.maxHp = 19; /* 原作角色卡 HP19，變熊 +10 只在狼群第四波 */ carlin.hp = Math.min(carlin.hp, carlin.maxHp);
     ensureTacticsSplit(carlin);
   }
@@ -11990,7 +12289,7 @@ function startBattle(b){
 function spawnWave(b){
   P.transition = false;
   G.enemies = []; G._tagSeq = {}; G._eliteFocus = null; G.battleExp = 0;
-  G.party.forEach(u => { u.gauge = 0; u.pending = null; u.actedOnce = false; u._skillUses = {}; });
+  G.party.forEach(u => { u.gauge = 0; u.pending = null; u.actedOnce = false; u._skillUses = {}; u.blessed = false; u._magicWeapon = false; u._ongoingSpells = 0; }); /* 每波重放祝福／魔化武器（次數與持續法術照波重置） */
   if (P.battle === "wolves" && P.wave === 4) transformBear(); /* Joyce 裁示：變棕熊在狼群第四波 */
   const keys = b.waves[P.wave - 1];
   const sorted = keys.slice().sort((a,c) => (ENEMY_DEF[a].rank || 2) - (ENEMY_DEF[c].rank || 2));
